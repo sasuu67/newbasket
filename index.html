@@ -19,6 +19,7 @@
     --crimson: #ff3b6b;
     --cyan: #38bdf8;
     --green: #22c55e;
+    --purple: #c084fc;
   }
 
   * {
@@ -154,6 +155,35 @@
     gap: 8px;
   }
 
+  .step-pill-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .step-pill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--panel-2);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .step-pill.active {
+    background: rgba(255, 107, 26, 0.18);
+    color: var(--accent-2);
+    border-color: var(--accent);
+  }
+
+  .step-pill.done {
+    background: rgba(34, 197, 94, 0.14);
+    color: var(--green);
+    border-color: rgba(34, 197, 94, 0.4);
+  }
+
   .tag {
     display: inline-block;
     font-size: 10.5px;
@@ -171,46 +201,103 @@
     border-color: rgba(255, 209, 102, 0.35);
   }
 
-  .tag.talent {
-    background: rgba(56, 189, 248, 0.16);
+  .rar-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  .rar-R {
+    background: rgba(148, 163, 184, 0.18);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+
+  .rar-SR {
+    background: rgba(56, 189, 248, 0.18);
     color: var(--cyan);
-    border-color: rgba(56, 189, 248, 0.35);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+  }
+
+  .rar-SSR {
+    background: rgba(192, 132, 252, 0.20);
+    color: var(--purple);
+    border: 1px solid rgba(192, 132, 252, 0.5);
+  }
+
+  .rar-UR {
+    background: linear-gradient(90deg, #ffd166, #ff6b1a, #ff3b6b);
+    color: #090c12;
+    box-shadow: 0 0 12px rgba(255, 107, 26, 0.55);
+  }
+
+  .talent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
   }
 
   .talent-card {
     display: flex;
-    align-items: center;
-    gap: 14px;
-    background: linear-gradient(135deg, rgba(255, 107, 26, 0.12), rgba(56, 189, 248, 0.08));
-    border: 1px solid rgba(255, 209, 102, 0.38);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 16px;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 13px;
+  }
+
+  .talent-card.rar-card-SR {
+    border-color: rgba(56, 189, 248, 0.45);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), var(--panel-2));
+  }
+
+  .talent-card.rar-card-SSR {
+    border-color: rgba(192, 132, 252, 0.55);
+    background: linear-gradient(135deg, rgba(192, 132, 252, 0.12), var(--panel-2));
+  }
+
+  .talent-card.rar-card-UR {
+    border-color: #ffd166;
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.18), rgba(255, 59, 107, 0.12), var(--panel-2));
+    box-shadow: 0 0 24px rgba(255, 107, 26, 0.25);
   }
 
   .talent-art {
-    width: 64px;
-    height: 64px;
+    width: 54px;
+    height: 54px;
     flex-shrink: 0;
-    border-radius: 14px;
+    border-radius: 12px;
     background: #0b0f18;
     border: 1px solid var(--border);
     display: grid;
     place-items: center;
-    box-shadow: inset 0 0 18px rgba(255, 107, 26, 0.22);
   }
 
   .talent-name {
-    font-size: 16px;
+    font-size: 14.5px;
     font-weight: 900;
-    color: var(--gold);
-    margin: 2px 0 4px;
+    margin: 4px 0;
   }
 
   .talent-desc {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--text);
-    line-height: 1.48;
+    line-height: 1.45;
+  }
+
+  .prob-note {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
   }
 
   .create-grid {
@@ -783,7 +870,6 @@
 <div class="container">
   <header>
     <div class="brand">
-      <!-- Brand Ball SVG -->
       <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
         <defs>
           <linearGradient id="brandGrad" x1="0" y1="0" x2="1" y2="1">
@@ -809,78 +895,114 @@
     </div>
   </header>
 
-  <!-- SCREEN 1: PLAYER CREATION (1. FIXED TALENT -> 2. BASIC STATS) -->
+  <!-- SCREEN 1: CREATION WIZARD (STEP 1 -> STEP 2 -> STEP 3) -->
   <section id="createScreen" class="panel">
-    <div class="panel-title">
-      <span>1. 生まれた才能（確定） → 2. 基本ステータス決め</span>
-      <span class="tag">CAREER START</span>
+    <div class="step-pill-row">
+      <span class="step-pill active" id="pillStep1">STEP 1. 名前・背番号・難易度</span>
+      <span class="step-pill" id="pillStep2">STEP 2. 才能の出現（1〜2個・まれに3個）</span>
+      <span class="step-pill" id="pillStep3">STEP 3. 基本ステータス配分</span>
     </div>
-    <div class="create-grid">
-      <div>
-        <div class="talent-card">
-          <div class="talent-art" id="createTalentArt"></div>
-          <div>
-            <span class="tag talent">BORN TALENT / 固定</span>
-            <div class="talent-name" id="talentNameDisplay">-</div>
-            <div class="talent-desc" id="talentDescDisplay">-</div>
+
+    <!-- STEP 1: PROFILE & DIFFICULTY -->
+    <div id="step1Panel">
+      <div class="panel-title">
+        <span>STEP 1: 選手プロフィールと難易度を決める</span>
+        <span class="tag">PROFILE & MODE</span>
+      </div>
+      <div class="create-grid">
+        <div>
+          <div class="field">
+            <label>プレイヤー名</label>
+            <input type="text" id="inpName" value="蒼馬 翔" maxlength="16">
+          </div>
+          <div class="field">
+            <label>ポジション</label>
+            <select id="inpPos">
+              <option value="PG">PG（ポイントガード）</option>
+              <option value="SG">SG（シューティングガード）</option>
+              <option value="SF">SF（スモールフォワード）</option>
+              <option value="PF">PF（パワーフォワード）</option>
+              <option value="C">C（センター）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>背番号</label>
+            <input type="number" id="inpNum" value="7" min="0" max="99">
           </div>
         </div>
 
-        <div class="field">
-          <label>プレイヤー名</label>
-          <input type="text" id="inpName" value="蒼馬 翔" maxlength="16">
-        </div>
-        <div class="field">
-          <label>ポジション</label>
-          <select id="inpPos">
-            <option value="PG">PG（ポイントガード）</option>
-            <option value="SG">SG（シューティングガード）</option>
-            <option value="SF">SF（スモールフォワード）</option>
-            <option value="PF">PF（パワーフォワード）</option>
-            <option value="C">C（センター）</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>背番号</label>
-          <input type="number" id="inpNum" value="7" min="0" max="99">
-        </div>
-        <div class="field">
-          <label>難易度モード</label>
-          <div class="mode-cards">
-            <div class="mode-card normal active" id="modeNormal" onclick="selectMode('normal')">
-              <h4>ノーマルモード（シビア）</h4>
-              <p>上限 100。基礎42＋8ptでスタート。低能力デバフ・年齢減衰あり。</p>
-            </div>
-            <div class="mode-card hard" id="modeHard" onclick="selectMode('hard')">
-              <h4>ハードモード（激ムズ・限界突破150）</h4>
-              <p>強敵＆デバフが超厳しい本格難度。その代わり<strong>100→150</strong>へ限界突破可能！</p>
+        <div>
+          <div class="field">
+            <label>難易度モード</label>
+            <div class="mode-cards">
+              <div class="mode-card normal active" id="modeNormal" onclick="selectMode('normal')">
+                <h4>ノーマルモード</h4>
+                <p>上限 100。若年期は自然成長あり、成人後は増減の起伏あり。</p>
+              </div>
+              <div class="mode-card hard" id="modeHard" onclick="selectMode('hard')">
+                <h4>ハードモード（限界突破150）</h4>
+                <p>強敵＆手応えある難度（やや緩和済）。<strong>100→150</strong>へ限界突破可能！</p>
+              </div>
             </div>
           </div>
+          <div class="prob-note">
+            生まれる瞬間の「才能（R / SR / SSR / UR）」が1〜2個（まれに3個）出現します。<br>
+            確率目安：<strong>R 62%</strong> / <strong>SR 25%</strong> / <strong>SSR 10%</strong> / <strong>UR 3%</strong>（URはぶっちぎりの性能！）
+          </div>
+          <button class="btn btn-primary" style="width:100%;padding:12px;" onclick="rollBornTalentsAndGoStep2()">
+            この設定で決定 → 生まれた才能を確認する
+          </button>
         </div>
       </div>
+    </div>
 
-      <div>
-        <label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">
-          与えられた才能に合わせて基本ステータスを配分（ベース42＋8pt）
-        </label>
-        <div class="preset-row">
-          <button class="btn btn-sm" onclick="applyPreset('scorer')">スコアラー型</button>
-          <button class="btn btn-sm" onclick="applyPreset('playmaker')">司令塔型</button>
-          <button class="btn btn-sm" onclick="applyPreset('twoWay')">万能型</button>
-          <button class="btn btn-sm" onclick="applyPreset('bigman')">跳躍＆体格型</button>
-          <button class="btn btn-sm" onclick="resetAllocToBase()">42均等に戻す</button>
-        </div>
-
-        <div class="alloc-header-bar">
-          <span id="remPoints" style="font-size:13.5px;font-weight:900;color:var(--gold);">残りポイント: 8 / 8</span>
-          <button class="btn btn-xs" onclick="autoDistribute()">残りを自動配分</button>
-        </div>
-
-        <div id="allocList"></div>
-
-        <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="startCareer()">
-          この才能とステータスで中学部活へ
+    <!-- STEP 2: BORN TALENTS REVEAL (NO REROLL) -->
+    <div id="step2Panel" class="hidden">
+      <div class="panel-title">
+        <span id="step2Heading">STEP 2: 生まれた瞬間に宿った才能</span>
+        <span class="tag">FIXED TALENTS</span>
+      </div>
+      <p id="step2Subtext" style="font-size:13px;color:var(--muted);"></p>
+      <div class="talent-grid" id="rolledTalentsGrid"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+        <button class="btn btn-primary" style="padding:12px 22px;" onclick="goToStep3()">
+          この才能を胸に → 基本ステータスを決める
         </button>
+      </div>
+    </div>
+
+    <!-- STEP 3: STAT ALLOCATION -->
+    <div id="step3Panel" class="hidden">
+      <div class="panel-title">
+        <span>STEP 3: 基本ステータスを割り振る（ベース42＋8pt）</span>
+        <span class="tag">STAT ALLOCATION</span>
+      </div>
+      <div class="create-grid">
+        <div>
+          <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px;">獲得した才能一覧</div>
+          <div id="step3TalentSummary" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+
+        <div>
+          <div class="preset-row">
+            <button class="btn btn-sm" onclick="applyPreset('scorer')">スコアラー型</button>
+            <button class="btn btn-sm" onclick="applyPreset('playmaker')">司令塔型</button>
+            <button class="btn btn-sm" onclick="applyPreset('twoWay')">万能型</button>
+            <button class="btn btn-sm" onclick="applyPreset('bigman')">跳躍＆体格型</button>
+            <button class="btn btn-sm" onclick="resetAllocToBase()">42均等に戻す</button>
+          </div>
+
+          <div class="alloc-header-bar">
+            <span id="remPoints" style="font-size:13.5px;font-weight:900;color:var(--gold);">残りポイント: 8 / 8</span>
+            <button class="btn btn-xs" onclick="autoDistribute()">残りを自動配分</button>
+          </div>
+
+          <div id="allocList"></div>
+
+          <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="startCareer()">
+            このステータスで中学部活へスタート！
+          </button>
+        </div>
       </div>
     </div>
   </section>
@@ -901,7 +1023,7 @@
             </div>
           </div>
 
-          <div id="pTalentBox" style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:9px 11px;margin-bottom:14px;font-size:11.5px;"></div>
+          <div id="pTalentBox" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
           <div id="statBars"></div>
         </div>
 
@@ -933,7 +1055,7 @@
           </div>
 
           <div class="panel-title">
-            <span>シーズン中の行動（AP練習は基本下がらず成長・年齢で伸び率変化）</span>
+            <span>シーズン中の行動（若年期は自然成長・成人後は増減の起伏）</span>
             <span id="modeIndicator" class="tag">NORMAL</span>
           </div>
 
@@ -1097,68 +1219,237 @@ const STAT_DEBUFF_TEXT = {
   iq: '低値デバフ: 判断ミス増・焦りやすい'
 };
 
+const RARITY_ODDS = [
+  { rarity: 'R',   weight: 62 },
+  { rarity: 'SR',  weight: 25 },
+  { rarity: 'SSR', weight: 10 },
+  { rarity: 'UR',  weight: 3 }
+];
+
+function rollTalentCount() {
+  const r = Math.random() * 100;
+  if (r < 48) return 1;
+  if (r < 92) return 2;
+  return 3;
+}
+
 const TALENTS = [
   {
-    id: 'scorer',
-    name: '天性の点取り屋',
-    desc: 'シュート力の伸びが大幅アップ（1.45倍）。リングを狙う嗅覚に優れる。',
-    color: '#ff6b1a',
-    svg: '<path d="M12 34 L22 12 L32 34 Z" fill="none" stroke="#ff9f43" stroke-width="2.5"/><circle cx="22" cy="26" r="3.5" fill="#ffd166"/>',
-    growthMult: { shoot: 1.45, playmaking: 1.0, defense: 0.95, physical: 1.0, iq: 1.0 },
+    id: 'r_spotUp',
+    rarity: 'R',
+    name: 'キャッチ＆シュート巧者',
+    desc: 'シュート伸び率 1.20倍。基本のアウトサイドシュートを着実に伸ばす。',
+    color: '#cbd5e1',
+    svg: '<circle cx="22" cy="22" r="9" fill="none" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="22" cy="22" r="3" fill="#ff9f43"/>',
+    growthMult: { shoot: 1.20, playmaking: 1.0, defense: 1.0, physical: 1.0, iq: 1.0 },
     ageResist: 0,
-    injuryMod: 1.0
+    injuryMod: 1.0,
+    shootBoost: 0.02
   },
   {
-    id: 'gorilla',
-    name: 'フィジカルゴリラ',
-    desc: '跳躍・パワー・持久力の伸びが大幅アップ（1.45倍）＆負傷耐性アップ。',
-    color: '#ffd166',
-    svg: '<rect x="10" y="16" width="24" height="14" rx="5" fill="none" stroke="#ffd166" stroke-width="2.5"/><path d="M15 16 V11 M29 16 V11 M16 30 V35 M28 30 V35" stroke="#ff6b1a" stroke-width="2.5"/>',
-    growthMult: { shoot: 0.95, playmaking: 0.95, defense: 1.1, physical: 1.45, iq: 1.0 },
-    ageResist: 0.05,
-    injuryMod: 0.72
+    id: 'r_ballMover',
+    rarity: 'R',
+    name: '堅実なパサー',
+    desc: 'パス伸び率 1.20倍。無難な展開でチームを落ち着かせる。',
+    color: '#cbd5e1',
+    svg: '<path d="M12 22 H30 M25 16 L31 22 L25 28" fill="none" stroke="#cbd5e1" stroke-width="2.3"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.20, defense: 1.0, physical: 1.0, iq: 1.05 },
+    ageResist: 0,
+    injuryMod: 1.0,
+    shootBoost: 0
   },
   {
-    id: 'magician',
-    name: 'コートの魔術師',
-    desc: 'ハンドリング＆パスとバスケIQの伸びが大幅アップ（1.35倍）。',
+    id: 'r_grindDef',
+    rarity: 'R',
+    name: '粘り強いフットワーク',
+    desc: 'ディフェンス伸び率 1.20倍。足を使って食らいつく。',
+    color: '#cbd5e1',
+    svg: '<path d="M14 31 L22 14 L30 31" fill="none" stroke="#cbd5e1" stroke-width="2.3"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.20, physical: 1.05, iq: 1.0 },
+    ageResist: 0,
+    injuryMod: 0.95,
+    shootBoost: 0
+  },
+  {
+    id: 'r_staminaPack',
+    rarity: 'R',
+    name: 'スタミナ下地',
+    desc: '身体能力伸び率 1.18倍＆負傷率やや軽減。',
+    color: '#cbd5e1',
+    svg: '<rect x="13" y="15" width="18" height="14" rx="4" fill="none" stroke="#cbd5e1" stroke-width="2.2"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.0, physical: 1.18, iq: 1.0 },
+    ageResist: 0.02,
+    injuryMod: 0.90,
+    shootBoost: 0
+  },
+  {
+    id: 'sr_midRange',
+    rarity: 'SR',
+    name: 'プルアップ・マスター',
+    desc: 'シュート伸び率 1.40倍＆シュート成功率+4%。得意のミドル＆3Pで押し切る。',
     color: '#38bdf8',
-    svg: '<circle cx="22" cy="23" r="9" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M22 10 L24 14 L28 14 L25 17 L26 21 L22 19 L18 21 L19 17 L16 14 L20 14 Z" fill="#ffd166"/>',
-    growthMult: { shoot: 1.0, playmaking: 1.35, defense: 1.0, physical: 0.95, iq: 1.35 },
+    svg: '<path d="M12 32 L22 12 L32 32" fill="none" stroke="#38bdf8" stroke-width="2.6"/><circle cx="22" cy="24" r="3.5" fill="#ffd166"/>',
+    growthMult: { shoot: 1.40, playmaking: 1.05, defense: 1.0, physical: 1.0, iq: 1.05 },
+    ageResist: 0.02,
+    injuryMod: 0.95,
+    shootBoost: 0.04
+  },
+  {
+    id: 'sr_courtVision',
+    rarity: 'SR',
+    name: 'コートの司令塔',
+    desc: 'パス伸び率 1.38倍・IQ伸び率 1.30倍。味方を活かす視野を持つ。',
+    color: '#38bdf8',
+    svg: '<circle cx="22" cy="22" r="10" fill="none" stroke="#38bdf8" stroke-width="2.4"/><circle cx="22" cy="22" r="4" fill="#38bdf8"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.38, defense: 1.0, physical: 1.0, iq: 1.30 },
+    ageResist: 0.04,
+    injuryMod: 0.95,
+    shootBoost: 0.01
+  },
+  {
+    id: 'sr_lockdown',
+    rarity: 'SR',
+    name: 'ペリメーター・ストッパー',
+    desc: 'ディフェンス伸び率 1.40倍・IQ伸び率 1.20倍。相手のエースを追い詰める。',
+    color: '#38bdf8',
+    svg: '<path d="M22 11 L32 16 V24 C32 30 27 34 22 36 C17 34 12 30 12 24 V16 Z" fill="none" stroke="#38bdf8" stroke-width="2.5"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.05, defense: 1.40, physical: 1.10, iq: 1.20 },
+    ageResist: 0.03,
+    injuryMod: 0.88,
+    shootBoost: 0
+  },
+  {
+    id: 'sr_powerFrame',
+    rarity: 'SR',
+    name: '重戦車フィジカル',
+    desc: '身体能力伸び率 1.40倍＆負傷率大幅軽減（0.78倍）。',
+    color: '#38bdf8',
+    svg: '<rect x="10" y="16" width="24" height="12" rx="4" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M15 16 V11 M29 16 V11" stroke="#38bdf8" stroke-width="2.5"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.12, physical: 1.40, iq: 1.0 },
     ageResist: 0.05,
-    injuryMod: 1.0
+    injuryMod: 0.78,
+    shootBoost: 0.01
   },
   {
-    id: 'stopper',
-    name: '鉄壁のストッパー',
-    desc: 'ディフェンスの伸びが大幅アップ（1.45倍）＆相手の攻めを封じやすい。',
-    color: '#22c55e',
-    svg: '<path d="M22 10 L33 15 V24 C33 31 28 35 22 37 C16 35 11 31 11 24 V15 Z" fill="none" stroke="#22c55e" stroke-width="2.5"/>',
-    growthMult: { shoot: 0.95, playmaking: 1.0, defense: 1.45, physical: 1.1, iq: 1.05 },
-    ageResist: 0,
-    injuryMod: 0.9
+    id: 'ssr_deadeye',
+    rarity: 'SSR',
+    name: '無慈悲なスナイパー',
+    desc: 'シュート伸び率 1.65倍・IQ伸び率 1.35倍・シュート成功率+8%。',
+    color: '#c084fc',
+    svg: '<circle cx="22" cy="22" r="11" fill="none" stroke="#c084fc" stroke-width="2.5"/><path d="M22 8 V36 M8 22 H36" stroke="#c084fc" stroke-width="2"/>',
+    growthMult: { shoot: 1.65, playmaking: 1.10, defense: 1.0, physical: 1.05, iq: 1.35 },
+    ageResist: 0.06,
+    injuryMod: 0.90,
+    shootBoost: 0.08
   },
   {
-    id: 'earlyBloom',
-    name: '超早熟の天才',
-    desc: '10代〜若手時代の成長速度が超高い（1.35倍）。ただし年齢を重ねた時の減衰は大きめ。',
-    color: '#ff3b6b',
-    svg: '<path d="M12 29 L20 21 L25 25 L34 13" fill="none" stroke="#ff3b6b" stroke-width="2.8"/><circle cx="34" cy="13" r="3" fill="#ffd166"/>',
-    growthMult: { shoot: 1.25, playmaking: 1.25, defense: 1.25, physical: 1.25, iq: 1.35 },
-    ageResist: -0.08,
-    injuryMod: 1.0
+    id: 'ssr_apexAthlete',
+    rarity: 'SSR',
+    name: '超人アスリート',
+    desc: '身体能力伸び率 1.65倍・DF伸び率 1.35倍・負傷率0.70倍＆加齢耐性+0.08。',
+    color: '#c084fc',
+    svg: '<path d="M12 28 L20 15 L25 22 L33 11" fill="none" stroke="#c084fc" stroke-width="2.8"/><circle cx="33" cy="11" r="3.5" fill="#ffd166"/>',
+    growthMult: { shoot: 1.10, playmaking: 1.05, defense: 1.35, physical: 1.65, iq: 1.10 },
+    ageResist: 0.08,
+    injuryMod: 0.70,
+    shootBoost: 0.02
   },
   {
-    id: 'veteranSoul',
-    name: '老成の求道者',
-    desc: 'バスケIQの伸びが1.4倍。年齢を重ねても成長が落ちにくい粘り強い才能。',
-    color: '#a78bfa',
-    svg: '<circle cx="22" cy="23" r="11" fill="none" stroke="#a78bfa" stroke-width="2.4"/><path d="M22 16 V23 L27 26" fill="none" stroke="#ffd166" stroke-width="2.4"/>',
-    growthMult: { shoot: 1.05, playmaking: 1.1, defense: 1.05, physical: 0.95, iq: 1.4 },
-    ageResist: 0.14,
-    injuryMod: 0.85
+    id: 'ssr_floorGeneral',
+    rarity: 'SSR',
+    name: '天才ゲームメイク',
+    desc: 'パス伸び率 1.65倍・IQ伸び率 1.55倍。試合全体を支配する頭脳。',
+    color: '#c084fc',
+    svg: '<polygon points="22,9 33,22 22,35 11,22" fill="none" stroke="#c084fc" stroke-width="2.5"/><circle cx="22" cy="22" r="4" fill="#ffd166"/>',
+    growthMult: { shoot: 1.10, playmaking: 1.65, defense: 1.10, physical: 1.05, iq: 1.55 },
+    ageResist: 0.08,
+    injuryMod: 0.85,
+    shootBoost: 0.03
+  },
+  {
+    id: 'ur_mambaSoul',
+    rarity: 'UR',
+    name: '【UR】覇王の求道心',
+    desc: '【ぶっちぎり】全能力伸び率 1.75倍／シュート成功率+12%／加齢耐性+0.18／負傷率0.60倍。',
+    color: '#ffd166',
+    svg: '<path d="M22 7 L26 16 L36 17 L28 24 L31 34 L22 29 L13 34 L16 24 L8 17 L18 16 Z" fill="none" stroke="#ffd166" stroke-width="2.6"/><circle cx="22" cy="21" r="3.5" fill="#ff3b6b"/>',
+    growthMult: { shoot: 1.75, playmaking: 1.75, defense: 1.75, physical: 1.75, iq: 1.75 },
+    ageResist: 0.18,
+    injuryMod: 0.60,
+    shootBoost: 0.12
+  },
+  {
+    id: 'ur_godOfHoops',
+    rarity: 'UR',
+    name: '【UR】コートの神域',
+    desc: '【ぶっちぎり】シュート・パス・IQ伸び率 2.00倍・身体/DF 1.65倍／成功率+14%／加齢耐性+0.20。',
+    color: '#ffd166',
+    svg: '<circle cx="22" cy="22" r="13" fill="none" stroke="#ffd166" stroke-width="2.6"/><circle cx="22" cy="22" r="6" fill="none" stroke="#ff6b1a" stroke-width="2.2"/><circle cx="22" cy="22" r="2.5" fill="#ff3b6b"/>',
+    growthMult: { shoot: 2.00, playmaking: 2.00, defense: 1.65, physical: 1.65, iq: 2.00 },
+    ageResist: 0.20,
+    injuryMod: 0.58,
+    shootBoost: 0.14
   }
 ];
+
+function pickRarity() {
+  const total = RARITY_ODDS.reduce((s, o) => s + o.weight, 0);
+  let r = Math.random() * total;
+  for (const o of RARITY_ODDS) {
+    if (r < o.weight) return o.rarity;
+    r -= o.weight;
+  }
+  return 'R';
+}
+
+function rollBornTalents(count) {
+  const chosen = [];
+  const usedIds = new Set();
+  for (let i = 0; i < count; i++) {
+    const rar = pickRarity();
+    let pool = TALENTS.filter(t => t.rarity === rar && !usedIds.has(t.id));
+    if (pool.length === 0) {
+      pool = TALENTS.filter(t => !usedIds.has(t.id));
+    }
+    if (pool.length === 0) pool = TALENTS;
+    const picked = pool[Math.floor(Math.random() * pool.length)];
+    chosen.push(picked);
+    usedIds.add(picked.id);
+  }
+  return chosen;
+}
+
+function getCombinedTalentEffects(talents) {
+  const growthMult = { shoot: 1.0, playmaking: 1.0, defense: 1.0, physical: 1.0, iq: 1.0 };
+  let ageResist = 0;
+  let injuryMod = 1.0;
+  let shootBoost = 0;
+
+  (talents || []).forEach(t => {
+    STAT_KEYS.forEach(k => {
+      const m = t.growthMult[k] || 1.0;
+      if (m >= 1.0) {
+        growthMult[k] *= (1 + (m - 1.0) * 0.85);
+      } else {
+        growthMult[k] *= m;
+      }
+    });
+    ageResist += (t.ageResist || 0);
+    injuryMod *= (t.injuryMod || 1.0);
+    shootBoost += (t.shootBoost || 0);
+  });
+
+  STAT_KEYS.forEach(k => {
+    growthMult[k] = Number(Math.min(2.6, growthMult[k]).toFixed(2));
+  });
+
+  return {
+    growthMult,
+    ageResist: Math.min(0.35, ageResist),
+    injuryMod: Math.max(0.30, injuryMod),
+    shootBoost: Math.min(0.25, shootBoost)
+  };
+}
 
 const BASE_STAT = 42;
 const BONUS_POOL = 8;
@@ -1180,67 +1471,135 @@ const STAGES = [
 ];
 
 const B_LEAGUE_TEAMS = [
-  { name: '千葉ジェッツ', reqOvr: 86, salary: '1.5億円', tier: 'CONTENDER', star: '富樫勇樹' },
-  { name: '宇都宮ブレックス', reqOvr: 84, salary: '1.3億円', tier: 'CONTENDER', star: '比江島慎' },
-  { name: '琉球ゴールデンキングス', reqOvr: 82, salary: '1.15億円', tier: 'TOP', star: '岸本隆一' },
-  { name: 'アルバルク東京', reqOvr: 79, salary: '9,500万円', tier: 'TOP', star: '安藤周人' },
-  { name: '川崎ブレイブサンダース', reqOvr: 75, salary: '7,000万円', tier: 'MID', star: '篠山竜青' },
-  { name: '名古屋ダイヤモンドドルフィンズ', reqOvr: 71, salary: '5,200万円', tier: 'MID', star: '斎藤拓実' },
-  { name: '佐賀バルーナーズ', reqOvr: 65, salary: '3,200万円', tier: 'DEV', star: '角田大希' },
-  { name: '越谷アルファーズ', reqOvr: 61, salary: '2,400万円', tier: 'DEV', star: '松山駿' }
+  { name: '千葉ジェッツ', reqOvr: 84, salary: '1.5億円', tier: 'CONTENDER', star: '富樫勇樹' },
+  { name: '宇都宮ブレックス', reqOvr: 82, salary: '1.3億円', tier: 'CONTENDER', star: '比江島慎' },
+  { name: '琉球ゴールデンキングス', reqOvr: 80, salary: '1.15億円', tier: 'TOP', star: '松脇圭志' },
+  { name: 'アルバルク東京', reqOvr: 77, salary: '9,500万円', tier: 'TOP', star: '安藤周人' },
+  { name: '川崎ブレイブサンダース', reqOvr: 73, salary: '7,000万円', tier: 'MID', star: '松山駿' },
+  { name: '名古屋ダイヤモンドドルフィンズ', reqOvr: 69, salary: '5,200万円', tier: 'MID', star: '齋藤拓実' },
+  { name: '越谷アルファーズ', reqOvr: 63, salary: '2,800万円', tier: 'DEV', star: 'アンソニー・クレモンズ' }
 ];
 
 const NBA_TEAMS = [
-  { name: 'ボストン・セルティックス', reqOvr: 102, salary: '$42M', tier: 'DYNASTY', star: 'ジェイソン・テイタム' },
-  { name: 'ロサンゼルス・レイカーズ', reqOvr: 99, salary: '$38M', tier: 'CONTENDER', star: 'レブロン・ジェームズ' },
-  { name: 'ゴールデンステート・ウォリアーズ', reqOvr: 98, salary: '$35M', tier: 'CONTENDER', star: 'ステフィン・カリー' },
-  { name: 'マイアミ・ヒート', reqOvr: 93, salary: '$26M', tier: 'PLAYOFF', star: 'ジミー・バトラー' },
-  { name: 'シカゴ・ブルズ', reqOvr: 89, salary: '$18M', tier: 'REBUILD', star: 'コービー・ホワイト' },
-  { name: 'ポートランド・トレイルブレイザーズ', reqOvr: 85, salary: '$12M', tier: 'REBUILD', star: 'アンファニー・サイモンズ' }
+  { name: 'ボストン・セルティックス', reqOvr: 98, salary: '$42M', tier: 'DYNASTY', star: 'ジェイソン・テイタム' },
+  { name: 'ロサンゼルス・レイカーズ', reqOvr: 95, salary: '$38M', tier: 'CONTENDER', star: 'ルカ・ドンチッチ' },
+  { name: 'ゴールデンステート・ウォリアーズ', reqOvr: 94, salary: '$35M', tier: 'CONTENDER', star: 'ステフィン・カリー' },
+  { name: 'マイアミ・ヒート', reqOvr: 90, salary: '$26M', tier: 'PLAYOFF', star: 'バム・アデバヨ' },
+  { name: 'シカゴ・ブルズ', reqOvr: 86, salary: '$18M', tier: 'REBUILD', star: 'ジョシュ・ギディー' }
 ];
 
-const REAL_PLAYERS_BY_STAGE = {
-  middle: [
-    { name: '河村勇輝（ユース世代）', num: '5', role: 'PG', power: 72 },
-    { name: '富樫勇樹（ジュニア世代）', num: '2', role: 'PG', power: 71 },
-    { name: '八村塁（ジュニア世代）', num: '8', role: 'PF', power: 74 },
-    { name: '渡邊雄太（ジュニア世代）', num: '12', role: 'SF', power: 72 }
+// Real 2026-27 roster players mapped by team name (for B.League & NBA)
+const REAL_ROSTER_BY_TEAM = {
+  '千葉ジェッツ': [
+    { name: '富樫勇樹', num: '2', role: 'PG', power: 93 },
+    { name: '渡邊雄太', num: '1', role: 'SF', power: 94 },
+    { name: '金近廉', num: '31', role: 'SF', power: 89 },
+    { name: '田代直希', num: '24', role: 'SG', power: 87 }
   ],
-  high: [
-    { name: '河村勇輝（福岡第一）', num: '5', role: 'PG', power: 86 },
-    { name: '八村塁（明成）', num: '8', role: 'PF', power: 88 },
-    { name: '渡邊雄太（尽誠学園）', num: '12', role: 'SF', power: 87 },
-    { name: '馬場雄大', num: '18', role: 'SG', power: 85 }
+  '宇都宮ブレックス': [
+    { name: '比江島慎', num: '6', role: 'SG', power: 92 },
+    { name: '遠藤祐亮', num: '9', role: 'SG', power: 88 },
+    { name: 'アイザック・フォトゥ', num: '25', role: 'PF', power: 90 },
+    { name: 'トレイ・ケル III', num: '3', role: 'SF', power: 89 }
   ],
-  bleague: [
-    { name: '富樫勇樹', num: '2', role: 'PG', power: 98 },
-    { name: '河村勇輝', num: '5', role: 'PG', power: 99 },
-    { name: '比江島慎', num: '6', role: 'SG', power: 96 },
-    { name: '岸本隆一', num: '14', role: 'PG', power: 95 },
-    { name: '渡邊雄太', num: '1', role: 'SF', power: 100 },
-    { name: '馬場雄大', num: '75', role: 'SG', power: 95 }
+  '琉球ゴールデンキングス': [
+    { name: '松脇圭志', num: '15', role: 'SG', power: 89 },
+    { name: '脇真大', num: '18', role: 'SG', power: 88 },
+    { name: 'キーファー・ラベナ', num: '11', role: 'PG', power: 90 },
+    { name: 'ジャック・クーリー', num: '45', role: 'C', power: 90 }
   ],
-  nba: [
-    { name: 'ステフィン・カリー', num: '30', role: 'PG', power: 120 },
-    { name: 'レブロン・ジェームズ', num: '23', role: 'SF', power: 121 },
-    { name: 'ニコラ・ヨキッチ', num: '15', role: 'C', power: 122 },
-    { name: 'ルカ・ドンチッチ', num: '77', role: 'PG', power: 120 },
-    { name: 'ジェイソン・テイタム', num: '0', role: 'SF', power: 119 },
-    { name: 'ヤニス・アデトクンボ', num: '34', role: 'PF', power: 122 },
-    { name: 'シェイ・ギルジャス＝アレクサンダー', num: '2', role: 'PG', power: 119 },
-    { name: 'アンソニー・エドワーズ', num: '5', role: 'SG', power: 118 }
+  'アルバルク東京': [
+    { name: '安藤周人', num: '3', role: 'SG', power: 90 },
+    { name: 'キヨンテ・ジョンソン', num: '12', role: 'SF', power: 91 },
+    { name: 'ディー・ジェイ・ホグ', num: '22', role: 'PF', power: 90 }
+  ],
+  '川崎ブレイブサンダース': [
+    { name: '松山駿', num: '11', role: 'SG', power: 87 },
+    { name: '荒谷裕秀', num: '1', role: 'PG', power: 87 },
+    { name: 'アレックス・カーク', num: '33', role: 'C', power: 90 }
+  ],
+  '名古屋ダイヤモンドドルフィンズ': [
+    { name: '齋藤拓実', num: '2', role: 'PG', power: 90 },
+    { name: 'アイザイア・マーフィー', num: '4', role: 'SG', power: 88 },
+    { name: 'アーロン・ヘンリー', num: '21', role: 'SF', power: 89 }
+  ],
+  '越谷アルファーズ': [
+    { name: 'アンソニー・クレモンズ', num: '10', role: 'PG', power: 87 }
+  ],
+  'ボストン・セルティックス': [
+    { name: 'ジェイソン・テイタム', num: '0', role: 'SF', power: 115 },
+    { name: 'ポール・ジョージ', num: '13', role: 'SF', power: 112 },
+    { name: 'デリック・ホワイト', num: '9', role: 'PG', power: 110 },
+    { name: 'ペイトン・プリチャード', num: '11', role: 'PG', power: 108 }
+  ],
+  'ロサンゼルス・レイカーズ': [
+    { name: 'ルカ・ドンチッチ', num: '77', role: 'PG', power: 116 },
+    { name: 'オースティン・リーブス', num: '15', role: 'SG', power: 112 },
+    { name: 'ウォーカー・ケスラー', num: '14', role: 'C', power: 109 },
+    { name: 'コリン・セクストン', num: '10', role: 'SG', power: 108 }
+  ],
+  'ゴールデンステート・ウォリアーズ': [
+    { name: 'ステフィン・カリー', num: '30', role: 'PG', power: 115 },
+    { name: 'ドレイモンド・グリーン', num: '23', role: 'PF', power: 109 },
+    { name: 'ブランディン・ポジェムスキー', num: '2', role: 'SG', power: 108 },
+    { name: 'クリスタプス・ポルジンギス', num: '7', role: 'C', power: 111 }
+  ],
+  'マイアミ・ヒート': [
+    { name: 'バム・アデバヨ', num: '13', role: 'C', power: 112 },
+    { name: 'ヤニス・アデトクンボ', num: '7', role: 'PF', power: 116 },
+    { name: 'クレイ・トンプソン', num: '11', role: 'SG', power: 108 },
+    { name: 'アンドリュー・ウィギンズ', num: '22', role: 'SF', power: 109 }
+  ],
+  'シカゴ・ブルズ': [
+    { name: 'ジョシュ・ギディー', num: '3', role: 'PG', power: 109 },
+    { name: 'マタス・ブゼリス', num: '14', role: 'SF', power: 107 },
+    { name: 'ニコラス・クラクストン', num: '9', role: 'C', power: 108 },
+    { name: 'バディ・ヒールド', num: '7', role: 'SG', power: 107 }
   ]
 };
 
-const TEAMMATES_POOL = [
-  { name: '富樫勇樹', num: '2', role: 'PG' },
-  { name: '比江島慎', num: '6', role: 'SG' },
-  { name: '渡邊雄太', num: '1', role: 'SF' },
-  { name: '八村塁', num: '8', role: 'PF' },
-  { name: '馬場雄大', num: '75', role: 'SG' },
-  { name: '岸本隆一', num: '14', role: 'PG' },
-  { name: '安藤周人', num: '3', role: 'SG' }
-];
+const ALL_BLEAGUE_PLAYERS = Object.entries(REAL_ROSTER_BY_TEAM)
+  .filter(([t]) => B_LEAGUE_TEAMS.some(bt => bt.name === t))
+  .flatMap(([team, list]) => list.map(p => ({ ...p, team })));
+
+const ALL_NBA_PLAYERS = Object.entries(REAL_ROSTER_BY_TEAM)
+  .filter(([t]) => NBA_TEAMS.some(nt => nt.name === t))
+  .flatMap(([team, list]) => list.map(p => ({ ...p, team })));
+
+function generateYouthPlayer(stageId, idx) {
+  const surnames = ['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村', '小林', '加藤', '吉田', '山田', '佐々木', '斎藤'];
+  const givenNames = ['蓮', '湊', '陽翔', '悠真', '朝陽', '颯太', '陸', '海斗', '瑛太', '結翔', '大和', '蒼'];
+  const roles = ['PG', 'SG', 'SF', 'PF', 'C'];
+  const sur = surnames[Math.floor(Math.random() * surnames.length)];
+  const giv = givenNames[Math.floor(Math.random() * givenNames.length)];
+  const baseP = stageId === 'middle' ? 66 : 80;
+  return {
+    name: `${sur} ${giv}`,
+    num: String(((idx * 7 + Math.floor(Math.random() * 5) + 4) % 90) + 4),
+    role: roles[idx % roles.length],
+    power: baseP + Math.floor(Math.random() * 6)
+  };
+}
+
+function getStagePlayers(stageId, teamName = null) {
+  if (stageId === 'middle' || stageId === 'high') {
+    return Array.from({ length: 6 }, (_, i) => generateYouthPlayer(stageId, i));
+  }
+  if (teamName && REAL_ROSTER_BY_TEAM[teamName]) {
+    return REAL_ROSTER_BY_TEAM[teamName];
+  }
+  return stageId === 'nba' ? ALL_NBA_PLAYERS : ALL_BLEAGUE_PLAYERS;
+}
+
+function getTeammatesForCurrentStage(count = 4) {
+  const stageId = STAGES[game.stageIdx].id;
+  if (stageId === 'middle' || stageId === 'high') {
+    return Array.from({ length: count }, (_, i) => generateYouthPlayer(stageId, i + 10));
+  }
+  const roster = REAL_ROSTER_BY_TEAM[game.team] || (stageId === 'nba' ? ALL_NBA_PLAYERS : ALL_BLEAGUE_PLAYERS);
+  const shuffled = [...roster].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, count);
+}
 
 const ACTIONS = [
   { id: 'shootTrain', label: 'シューティング特訓', sub: 'AP -1 / シュート↑（AP練は基本減らない）', ap: 1, stat: 'shoot' },
@@ -1251,27 +1610,75 @@ const ACTIONS = [
   { id: 'rest',       label: 'ケア＆休養', sub: 'AP -1 / 怪我回復・調子↑', ap: 1, stat: 'rest' }
 ];
 
-let currentTalent = TALENTS[0];
-let draftAlloc = { ...PRESETS.twoWay };
 let selectedMode = 'normal';
+let rolledTalents = [];
+let combinedEffects = getCombinedTalentEffects([]);
+let draftAlloc = { ...PRESETS.twoWay };
 let game = null;
 
 let matchSim = null;
 let animFrameId = null;
 let lastTimestamp = 0;
 
-function pickRandomTalent() {
-  return TALENTS[Math.floor(Math.random() * TALENTS.length)];
+function setWizardStep(stepNum) {
+  document.getElementById('step1Panel').classList.toggle('hidden', stepNum !== 1);
+  document.getElementById('step2Panel').classList.toggle('hidden', stepNum !== 2);
+  document.getElementById('step3Panel').classList.toggle('hidden', stepNum !== 3);
+
+  [1, 2, 3].forEach(n => {
+    const el = document.getElementById(`pillStep${n}`);
+    el.classList.remove('active', 'done');
+    if (n < stepNum) el.classList.add('done');
+    else if (n === stepNum) el.classList.add('active');
+  });
 }
 
-function getTalentSvg(talent, size = 44) {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 44 44" aria-hidden="true">${talent.svg}</svg>`;
+function rollBornTalentsAndGoStep2() {
+  const count = rollTalentCount();
+  rolledTalents = rollBornTalents(count);
+  combinedEffects = getCombinedTalentEffects(rolledTalents);
+
+  document.getElementById('step2Heading').textContent =
+    `STEP 2: 生まれた瞬間に宿った才能（${rolledTalents.length}個出現・再抽選なし）`;
+  document.getElementById('step2Subtext').textContent =
+    rolledTalents.length === 3
+      ? '超レアな3つの才能を授かって誕生！それぞれの効果が重なり合って強力な成長を支える。'
+      : `今回は${rolledTalents.length}つの才能を持って誕生。この才能をそのまま背負って基本ステータスを決めよう。`;
+
+  const grid = document.getElementById('rolledTalentsGrid');
+  grid.innerHTML = rolledTalents.map(t => `
+    <div class="talent-card rar-card-${t.rarity}">
+      <div class="talent-art">
+        <svg width="42" height="42" viewBox="0 0 44 44" aria-hidden="true">${t.svg}</svg>
+      </div>
+      <div>
+        <span class="rar-badge rar-${t.rarity}">${t.rarity}</span>
+        <div class="talent-name" style="color:${t.rarity === 'UR' ? 'var(--gold)' : 'var(--text)'};">${t.name}</div>
+        <div class="talent-desc">${t.desc}</div>
+      </div>
+    </div>
+  `).join('');
+
+  setWizardStep(2);
 }
 
-function renderTalentCreateUI() {
-  document.getElementById('createTalentArt').innerHTML = getTalentSvg(currentTalent, 46);
-  document.getElementById('talentNameDisplay').textContent = currentTalent.name;
-  document.getElementById('talentDescDisplay').textContent = currentTalent.desc;
+function goToStep3() {
+  const sumBox = document.getElementById('step3TalentSummary');
+  sumBox.innerHTML = rolledTalents.map(t => `
+    <div class="talent-card rar-card-${t.rarity}" style="padding:10px;margin:0;">
+      <div class="talent-art" style="width:44px;height:44px;">
+        <svg width="34" height="34" viewBox="0 0 44 44" aria-hidden="true">${t.svg}</svg>
+      </div>
+      <div>
+        <span class="rar-badge rar-${t.rarity}">${t.rarity}</span>
+        <div class="talent-name" style="font-size:13px;margin:2px 0;">${t.name}</div>
+        <div class="talent-desc" style="font-size:11px;">${t.desc}</div>
+      </div>
+    </div>
+  `).join('');
+
+  renderAllocUI();
+  setWizardStep(3);
 }
 
 function getAge() {
@@ -1282,9 +1689,9 @@ function getAge() {
 
 function getAgeGrowthMultiplier() {
   const age = getAge();
-  const resist = game && game.talent ? game.talent.ageResist : 0;
-  const raw = 1.12 - Math.max(0, age - 13) * 0.045 + resist;
-  return Math.max(0.35, raw);
+  const resist = game && game.effects ? game.effects.ageResist : 0;
+  const raw = 1.15 - Math.max(0, age - 13) * 0.042 + resist;
+  return Math.max(0.38, raw);
 }
 
 function getCap() {
@@ -1363,8 +1770,8 @@ function renderAllocUI() {
   list.innerHTML = STAT_KEYS.map(k => {
     const val = draftAlloc[k];
     const maxForThis = Math.min(MAX_DRAFT, val + rem);
-    const mult = currentTalent.growthMult[k] || 1.0;
-    const talentNote = mult > 1.05 ? ` ／ ✨ 才能で伸び率 ${mult}倍` : '';
+    const mult = combinedEffects.growthMult[k] || 1.0;
+    const talentNote = mult > 1.05 ? ` ／ ✨ 才能伸び率 ${mult}倍` : '';
     const debuffSuffix = val < 45 ? ` ／ ⚠️ ${STAT_DEBUFF_TEXT[k]}` : '';
     const perkLine = k === 'physical'
       ? (() => {
@@ -1413,7 +1820,8 @@ function startCareer() {
     name,
     pos,
     num,
-    talent: { ...currentTalent },
+    talents: [...rolledTalents],
+    effects: { ...combinedEffects },
     mode: selectedMode,
     stageIdx: 0,
     seasonInStage: 1,
@@ -1421,9 +1829,9 @@ function startCareer() {
     contractInfo: '中学部活',
     ap: 4,
     maxAp: 4,
-    condition: selectedMode === 'hard' ? 70 : 76,
-    chemistry: 58,
-    reputation: 40,
+    condition: selectedMode === 'hard' ? 74 : 78,
+    chemistry: 60,
+    reputation: 42,
     injured: false,
     playedMatchThisSeason: false,
     stats: { ...draftAlloc },
@@ -1445,8 +1853,9 @@ function startCareer() {
     logs: []
   };
 
+  const tNames = game.talents.map(t => `[${t.rarity}]${t.name}`).join(' / ');
   addLog(
-    `才能【${game.talent.name}】を宿し、${game.name}（${game.pos} #${game.num} / 13歳）の中学生活がスタート！`,
+    `才能【${tNames}】を授かり、${game.name}（${game.pos} #${game.num} / 13歳）の中学生活がスタート！若年期は自然成長しやすい。`,
     'lb'
   );
 
@@ -1489,22 +1898,22 @@ function performAction(actionId) {
 
   const isHard = game.mode === 'hard';
   const physPerk = getPhysPerks(game.stats.physical);
-  const physDebuff = game.stats.physical < 45 ? (45 - game.stats.physical) * 0.25 : 0;
+  const physDebuff = game.stats.physical < 45 ? (45 - game.stats.physical) * 0.22 : 0;
   const fatigueReduction = (physPerk.staminaPct - 52) * 0.05;
-  const staminaCost = Math.max(10, (isHard ? 20 : 14) - fatigueReduction + physDebuff);
+  const staminaCost = Math.max(10, (isHard ? 17 : 14) - fatigueReduction + physDebuff);
   const injuryChance = isHard
-    ? (game.injured ? 0.42 : 0.22 + physDebuff * 0.006)
-    : (game.injured ? 0.30 : 0.12 + physDebuff * 0.004);
-  const finalInjuryChance = Math.max(0.03, injuryChance * (game.talent.injuryMod || 1.0));
+    ? (game.injured ? 0.34 : 0.16 + physDebuff * 0.005)
+    : (game.injured ? 0.28 : 0.11 + physDebuff * 0.004);
+  const finalInjuryChance = Math.max(0.03, injuryChance * (game.effects.injuryMod || 1.0));
 
   game.ap -= act.ap;
   game.condition = Math.max(15, Math.round(game.condition - staminaCost));
 
   if (act.stat === 'rest') {
-    const healGain = isHard ? 18 : 24;
+    const healGain = isHard ? 20 : 25;
     game.condition = Math.min(100, game.condition + healGain);
     game.chemistry = Math.min(100, game.chemistry + 4);
-    if (game.injured && Math.random() < (isHard ? 0.36 : 0.60)) {
+    if (game.injured && Math.random() < (isHard ? 0.45 : 0.62)) {
       game.injured = false;
       addLog('ケアと休養により怪我が完治した！', 'good');
     } else if (game.injured) {
@@ -1514,15 +1923,15 @@ function performAction(actionId) {
     }
   } else {
     const ageMult = getAgeGrowthMultiplier();
-    const talentMult = game.talent.growthMult[act.stat] || 1.0;
-    const rawGain = (isHard ? (1.8 + Math.random() * 2.2) : (1.6 + Math.random() * 1.9)) * ageMult * talentMult;
-    const condFactor = game.injured ? 0.65 : (game.condition < 45 ? 0.80 : 1.0);
-    const d1 = adjustStat(act.stat, Math.max(0.6, rawGain * condFactor), false);
+    const talentMult = game.effects.growthMult[act.stat] || 1.0;
+    const rawGain = (isHard ? (1.9 + Math.random() * 2.2) : (1.7 + Math.random() * 1.9)) * ageMult * talentMult;
+    const condFactor = game.injured ? 0.70 : (game.condition < 45 ? 0.85 : 1.0);
+    const d1 = adjustStat(act.stat, Math.max(0.7, rawGain * condFactor), false);
     let msg = `${act.label}を実施（${STAT_LABELS[act.stat]} +${d1} / 年齢成長補正 ${Math.round(ageMult * 100)}%）`;
 
     if (act.stat === 'playmaking') {
-      const iqTalentMult = game.talent.growthMult.iq || 1.0;
-      const d2 = adjustStat('iq', Math.max(0.5, rawGain * 0.42 * iqTalentMult * condFactor), false);
+      const iqTalentMult = game.effects.growthMult.iq || 1.0;
+      const d2 = adjustStat('iq', Math.max(0.5, rawGain * 0.45 * iqTalentMult * condFactor), false);
       game.chemistry = Math.min(100, game.chemistry + 2);
       msg += `、バスケIQ +${d2}`;
     } else if (act.stat === 'filmStudy') {
@@ -1537,13 +1946,13 @@ function performAction(actionId) {
 
     if (Math.random() < finalInjuryChance) {
       game.injured = true;
-      game.condition = Math.max(15, game.condition - 18);
-      game.chemistry = Math.max(0, game.chemistry - 5);
+      game.condition = Math.max(15, game.condition - 16);
+      game.chemistry = Math.max(0, game.chemistry - 4);
       addLog(`練習中に負傷してしまった！（調子・士気低下）`, 'bad');
     }
   }
 
-  if (Math.random() < (isHard ? 0.56 : 0.48)) {
+  if (Math.random() < (isHard ? 0.50 : 0.46)) {
     triggerRandomEvent();
   }
 
@@ -1553,7 +1962,9 @@ function performAction(actionId) {
 function triggerRandomEvent() {
   const ovr = calcOvr(game.stats);
   const isHard = game.mode === 'hard';
-  const stagePool = REAL_PLAYERS_BY_STAGE[STAGES[game.stageIdx].id] || REAL_PLAYERS_BY_STAGE.nba;
+  const isAdult = getAge() >= 18;
+  const stageId = STAGES[game.stageIdx].id;
+  const stagePool = getStagePlayers(stageId, game.team);
   const star = stagePool[Math.floor(Math.random() * stagePool.length)];
   const ageMult = getAgeGrowthMultiplier();
 
@@ -1566,33 +1977,39 @@ function triggerRandomEvent() {
         {
           text: '真正面から挑み、ステップとシュートでねじ伏せる',
           run: () => {
-            const shootPenalty = game.stats.shoot < 45 ? (45 - game.stats.shoot) * 0.006 : 0;
-            const prob = Math.min(0.75, Math.max(0.08, 0.20 + (ovr - 50) * 0.006 - shootPenalty + (game.stats.shoot > 100 ? 0.12 : 0) - (isHard ? 0.12 : 0.04)));
+            const shootPenalty = game.stats.shoot < 45 ? (45 - game.stats.shoot) * 0.005 : 0;
+            const prob = Math.min(0.84, Math.max(0.12, 0.26 + (ovr - 50) * 0.0065 - shootPenalty + (game.stats.shoot > 100 ? 0.14 : 0) + (game.effects.shootBoost || 0) - (isHard ? 0.07 : 0.03)));
             if (Math.random() < prob) {
-              const g = adjustStat('shoot', 2.4 * ageMult * (game.talent.growthMult.shoot || 1.0), false);
+              const g = adjustStat('shoot', 2.5 * ageMult * (game.effects.growthMult.shoot || 1.0), false);
               game.reputation += 6;
               game.chemistry = Math.min(100, game.chemistry + 4);
               addLog(`${star.name}とのマッチアップを制した！（シュート +${g}）`, 'good');
-            } else {
+            } else if (isAdult) {
               const d = adjustStat('shoot', -(isHard ? 2 : 1), true);
-              game.reputation -= isHard ? 5 : 3;
+              game.reputation -= isHard ? 4 : 3;
               addLog(`${star.name}に抑え込まれシュート感覚が狂った…（シュート ${d}）`, 'bad');
+            } else {
+              const g = adjustStat('shoot', 1.0 * (game.effects.growthMult.shoot || 1.0), false);
+              addLog(`${star.name}に苦戦しつつも若さから何かを掴んだ（シュート +${g}）`, '');
             }
           }
         },
         {
           text: '跳躍力とフィジカルを活かし、リバウンドとドライブで押し切る',
           run: () => {
-            const physPenalty = game.stats.physical < 45 ? (45 - game.stats.physical) * 0.006 : 0;
-            const physProb = Math.min(0.80, Math.max(0.08, 0.24 + (game.stats.physical - 45) * 0.006 - physPenalty - (isHard ? 0.10 : 0.02)));
+            const physPenalty = game.stats.physical < 45 ? (45 - game.stats.physical) * 0.005 : 0;
+            const physProb = Math.min(0.86, Math.max(0.12, 0.28 + (game.stats.physical - 45) * 0.0065 - physPenalty - (isHard ? 0.06 : 0.02)));
             if (Math.random() < physProb) {
-              const g = adjustStat('physical', 2.4 * ageMult * (game.talent.growthMult.physical || 1.0), false);
-              adjustStat('defense', 1.5 * ageMult * (game.talent.growthMult.defense || 1.0), false);
+              const g = adjustStat('physical', 2.5 * ageMult * (game.effects.growthMult.physical || 1.0), false);
+              adjustStat('defense', 1.6 * ageMult * (game.effects.growthMult.defense || 1.0), false);
               game.reputation += 5;
               addLog(`圧倒的な身体能力で${star.name}に競り勝った！（身体能力 +${g}）`, 'good');
-            } else {
+            } else if (isAdult) {
               const d = adjustStat('physical', -(isHard ? 2 : 1), true);
-              addLog(`接触プレーで消耗し脚が重くなった…（身体能力 ${d}）`, 'bad');
+              addLog(`成人後の激しい接触で脚が重くなった…（身体能力 ${d}）`, 'bad');
+            } else {
+              const g = adjustStat('physical', 1.1 * (game.effects.growthMult.physical || 1.0), false);
+              addLog(`競り合いの経験が若きフィジカルを後押し（身体能力 +${g}）`, '');
             }
           }
         }
@@ -1606,34 +2023,40 @@ function triggerRandomEvent() {
         {
           text: 'ステップバック3Pで逆転を狙う',
           run: () => {
-            const shootPenalty = game.stats.shoot < 45 ? (45 - game.stats.shoot) * 0.006 : 0;
-            const prob = Math.min(0.75, Math.max(0.08, 0.18 + (game.stats.shoot - 45) * 0.0055 - shootPenalty + (game.stats.shoot > 100 ? 0.14 : 0) - (isHard ? 0.10 : 0.02)));
+            const shootPenalty = game.stats.shoot < 45 ? (45 - game.stats.shoot) * 0.005 : 0;
+            const prob = Math.min(0.84, Math.max(0.12, 0.24 + (game.stats.shoot - 45) * 0.006 - shootPenalty + (game.stats.shoot > 100 ? 0.15 : 0) + (game.effects.shootBoost || 0) - (isHard ? 0.06 : 0.02)));
             if (Math.random() < prob) {
-              const g = adjustStat('shoot', 2.4 * ageMult * (game.talent.growthMult.shoot || 1.0), false);
+              const g = adjustStat('shoot', 2.5 * ageMult * (game.effects.growthMult.shoot || 1.0), false);
               game.reputation += 5;
               game.chemistry = Math.min(100, game.chemistry + 6);
               addLog(`ブザービーター3P成功！（シュート +${g}）`, 'good');
-            } else {
+            } else if (isAdult) {
               const d = adjustStat('iq', -(isHard ? 2 : 1), true);
-              game.reputation -= isHard ? 5 : 3;
-              game.chemistry = Math.max(0, game.chemistry - 5);
+              game.reputation -= isHard ? 4 : 3;
+              game.chemistry = Math.max(0, game.chemistry - 4);
               addLog(`勝負所でシュートを落とし、判断力に課題が残った…（バスケIQ ${d}）`, 'bad');
+            } else {
+              const g = adjustStat('iq', 1.0 * (game.effects.growthMult.iq || 1.0), false);
+              addLog(`大舞台の経験が判断力を磨いた（バスケIQ +${g}）`, '');
             }
           }
         },
         {
           text: 'ドライブからキックアウトで味方のオープンを作る',
           run: () => {
-            const pmPenalty = game.stats.playmaking < 45 ? (45 - game.stats.playmaking) * 0.006 : 0;
-            if (Math.random() < Math.max(0.20, (isHard ? 0.68 : 0.80) - pmPenalty)) {
-              const g = adjustStat('playmaking', 2.4 * ageMult * (game.talent.growthMult.playmaking || 1.0), false);
-              adjustStat('iq', 1.8 * ageMult * (game.talent.growthMult.iq || 1.0), false);
+            const pmPenalty = game.stats.playmaking < 45 ? (45 - game.stats.playmaking) * 0.005 : 0;
+            if (Math.random() < Math.max(0.28, (isHard ? 0.74 : 0.84) - pmPenalty)) {
+              const g = adjustStat('playmaking', 2.5 * ageMult * (game.effects.growthMult.playmaking || 1.0), false);
+              adjustStat('iq', 1.8 * ageMult * (game.effects.growthMult.iq || 1.0), false);
               game.reputation += 3;
               game.chemistry = Math.min(100, game.chemistry + 5);
               addLog(`冷静なキックアウトパスから決定機を演出！（パス +${g}）`, 'good');
-            } else {
+            } else if (isAdult) {
               const d = adjustStat('playmaking', -(isHard ? 2 : 1), true);
               addLog(`パスが引っかかりチャンスを逃した…（パス ${d}）`, 'bad');
+            } else {
+              const g = adjustStat('playmaking', 1.0 * (game.effects.growthMult.playmaking || 1.0), false);
+              addLog(`ミスを恐れず攻めた経験が活きた（パス +${g}）`, '');
             }
           }
         }
@@ -1666,8 +2089,45 @@ function openEventModal(ev) {
   document.getElementById('eventModal').classList.add('open');
 }
 
+function applySeasonalAgeAndGrowthEffects() {
+  const age = getAge();
+  const isYouth = age < 18;
+  const ageMult = getAgeGrowthMultiplier();
+
+  if (isYouth) {
+    const gains = [];
+    STAT_KEYS.forEach(k => {
+      const tMult = game.effects.growthMult[k] || 1.0;
+      const baseNatural = (1.5 + Math.random() * 1.6) * ageMult * Math.sqrt(tMult);
+      const d = adjustStat(k, baseNatural, false);
+      if (d > 0) gains.push(`${STAT_LABELS[k]}+${d}`);
+    });
+    if (gains.length > 0) {
+      addLog(`【若年期の自然成長】${age}歳の成長期で全能力が底上げ（${gains.join(' / ')}）`, 'good');
+    }
+  } else {
+    const flucts = [];
+    const agingPressure = Math.max(0, age - 24) * 0.25;
+    STAT_KEYS.forEach(k => {
+      const tMult = game.effects.growthMult[k] || 1.0;
+      const physAgePenalty = (k === 'physical' && age >= 25) ? 1.5 : 0;
+      const roll = (Math.random() - 0.44) * 4.2 * (tMult > 1.3 ? 0.85 : 1.0) - agingPressure - physAgePenalty;
+      const d = adjustStat(k, roll, true);
+      if (d !== 0) {
+        flucts.push(`${STAT_LABELS[k]}${d > 0 ? `+${d}` : d}`);
+      }
+    });
+    if (flucts.length > 0) {
+      const hasNeg = flucts.some(f => f.includes('-'));
+      addLog(`【成人期のステータス変動】${age}歳シーズンのコンディション＆加齢影響（${flucts.join(' / ')}）`, hasNeg ? 'bad' : 'good');
+    }
+  }
+}
+
 function advanceSeason() {
   if (!game || !game.playedMatchThisSeason) return;
+  applySeasonalAgeAndGrowthEffects();
+
   const stage = STAGES[game.stageIdx];
 
   if (game.seasonInStage < stage.seasons) {
@@ -1675,7 +2135,7 @@ function advanceSeason() {
     game.ap = game.maxAp;
     game.playedMatchThisSeason = false;
     game.condition = Math.min(100, game.condition + 10);
-    addLog(`${stage.name} ${game.seasonInStage}年目（${getAge()}歳）が開幕！年齢とともに成長効率が変化する。`, '');
+    addLog(`${stage.name} ${game.seasonInStage}年目（${getAge()}歳）が開幕！`, '');
     renderGame();
     return;
   }
@@ -1693,7 +2153,7 @@ function advanceSeason() {
       game.playedMatchThisSeason = false;
       game.team = '青葉高校バスケ部';
       game.contractInfo = nextStage.name;
-      game.condition = 80;
+      game.condition = 82;
       addLog(`${nextStage.name}（${getAge()}歳）へ進学！`, 'good');
       renderGame();
     }
@@ -1706,7 +2166,7 @@ function openTeamOfferModal(targetStageIdx) {
   const nextStage = STAGES[targetStageIdx];
   const ovr = calcOvr(game.stats);
   const pool = nextStage.id === 'nba' ? NBA_TEAMS : B_LEAGUE_TEAMS;
-  const margin = game.mode === 'hard' ? 0 : 1;
+  const margin = 2;
   const eligible = pool.filter(t => ovr >= t.reqOvr - margin);
 
   document.getElementById('offerTitle').textContent = `${nextStage.name} オファー交渉`;
@@ -1748,12 +2208,12 @@ function openTeamOfferModal(targetStageIdx) {
 
     eligible.forEach(t => {
       const card = document.createElement('div');
-      card.className = `offer-card ${t.reqOvr >= 82 || t.reqOvr >= 98 ? 'top' : ''}`;
+      card.className = `offer-card ${t.reqOvr >= 82 || t.reqOvr >= 95 ? 'top' : ''}`;
       card.innerHTML = `
         <div>
           <span class="tag">${t.tier} / 基準OVR ${t.reqOvr}</span>
           <h4 style="margin:6px 0;font-size:15px;">${t.name}</h4>
-          <p style="font-size:11.5px;color:var(--muted);">注目選手: ${t.star}</p>
+          <p style="font-size:11.5px;color:var(--muted);">主力選手: ${t.star}</p>
           <p style="font-size:12px;color:var(--gold);font-weight:700;margin-top:4px;">提示条件: ${t.salary}</p>
         </div>
         <button class="btn btn-primary btn-sm" onclick="acceptOffer(${targetStageIdx}, '${t.name}', '${t.salary}')">このチームと契約</button>
@@ -1812,22 +2272,37 @@ function openMatchModal() {
   if (!game || game.playedMatchThisSeason) return;
 
   const stage = STAGES[game.stageIdx];
-  const oppNames = {
-    middle: ['桜丘中学校', '緑風中学校', '東雲中学校'],
-    high: ['帝王学園高校', '湘南第一高校', '北陸学院高校'],
-    bleague: ['琉球ゴールデンキングス', '宇都宮ブレックス', '千葉ジェッツ'],
-    nba: ['ボストン・セルティックス', 'ロサンゼルス・レイカーズ', 'ゴールデンステート・ウォリアーズ']
-  };
-  const pool = oppNames[stage.id] || ['ライバルチーム'];
-  const awayName = pool[Math.floor(Math.random() * pool.length)];
+  let awayName = 'ライバルチーム';
+  let oppRoster = getStagePlayers(stage.id);
 
-  const stars = REAL_PLAYERS_BY_STAGE[stage.id] || REAL_PLAYERS_BY_STAGE.nba;
-  const ace = stars[Math.floor(Math.random() * stars.length)];
-  const mates = [...TEAMMATES_POOL].sort(() => Math.random() - 0.5).slice(0, 4);
+  if (stage.id === 'middle') {
+    const oppNames = ['桜丘中学校', '緑風中学校', '東雲中学校'];
+    awayName = oppNames[Math.floor(Math.random() * oppNames.length)];
+  } else if (stage.id === 'high') {
+    const oppNames = ['帝王学園高校', '湘南第一高校', '北陸学院高校'];
+    awayName = oppNames[Math.floor(Math.random() * oppNames.length)];
+  } else if (stage.id === 'bleague') {
+    const oppPool = B_LEAGUE_TEAMS.filter(t => t.name !== game.team);
+    const oppObj = oppPool[Math.floor(Math.random() * oppPool.length)] || B_LEAGUE_TEAMS[0];
+    awayName = oppObj.name;
+    oppRoster = REAL_ROSTER_BY_TEAM[awayName] || ALL_BLEAGUE_PLAYERS;
+  } else if (stage.id === 'nba') {
+    const oppPool = NBA_TEAMS.filter(t => t.name !== game.team);
+    const oppObj = oppPool[Math.floor(Math.random() * oppPool.length)] || NBA_TEAMS[0];
+    awayName = oppObj.name;
+    oppRoster = REAL_ROSTER_BY_TEAM[awayName] || ALL_NBA_PLAYERS;
+  }
 
+  const ace = oppRoster[0] || { name: '相手エース', num: '10', role: 'SF', power: 90 };
+  const oppSupport = oppRoster.slice(1, 5);
+  while (oppSupport.length < 4) {
+    oppSupport.push({ name: '相手選手', num: String(20 + oppSupport.length), role: 'F', power: ace.power - 4 });
+  }
+
+  const mates = getTeammatesForCurrentStage(4);
   const ovr = calcOvr(game.stats);
   const isHard = game.mode === 'hard';
-  const oppPower = ace.power + (isHard ? 14 : 4);
+  const oppPower = ace.power + (isHard ? 8 : 3);
 
   const homePlayers = [
     { id: 'me', label: `${game.num}`, name: game.name, role: game.pos, isMe: true, x: 270, y: 270, tx: 270, ty: 270 },
@@ -1839,10 +2314,10 @@ function openMatchModal() {
 
   const awayPlayers = [
     { id: 'a1', label: ace.num, name: ace.name, role: ace.role, isMe: false, x: 690, y: 270, tx: 690, ty: 270 },
-    { id: 'a2', label: '5', name: '相手PG', role: 'PG', isMe: false, x: 630, y: 155, tx: 630, ty: 155 },
-    { id: 'a3', label: '8', name: '相手SG', role: 'SG', isMe: false, x: 610, y: 385, tx: 610, ty: 385 },
-    { id: 'a4', label: '14', name: '相手PF', role: 'PF', isMe: false, x: 765, y: 195, tx: 765, ty: 195 },
-    { id: 'a5', label: '44', name: '相手C', role: 'C', isMe: false, x: 765, y: 345, tx: 765, ty: 345 }
+    { id: 'a2', label: oppSupport[0].num, name: oppSupport[0].name, role: oppSupport[0].role, isMe: false, x: 630, y: 155, tx: 630, ty: 155 },
+    { id: 'a3', label: oppSupport[1].num, name: oppSupport[1].name, role: oppSupport[1].role, isMe: false, x: 610, y: 385, tx: 610, ty: 385 },
+    { id: 'a4', label: oppSupport[2].num, name: oppSupport[2].name, role: oppSupport[2].role, isMe: false, x: 765, y: 195, tx: 765, ty: 195 },
+    { id: 'a5', label: oppSupport[3].num, name: oppSupport[3].name, role: oppSupport[3].role, isMe: false, x: 765, y: 345, tx: 765, ty: 345 }
   ];
 
   matchSim = {
@@ -1978,13 +2453,13 @@ function startNewPossession(nextSide) {
 
 function stepSimulation(dt) {
   const physPerk = getPhysPerks(game.stats.physical);
-  const gassedLate = matchSim.quarter >= 4 && (game.stats.physical < 45 || physPerk.staminaPct < 65);
+  const gassedLate = matchSim.quarter >= 4 && (game.stats.physical < 45 || physPerk.staminaPct < 60);
   if (gassedLate && !matchSim.gasAlertShown) {
     matchSim.gasAlertShown = true;
     pushPlay(`⚠️ 4Q終盤、#${game.num}がガス欠気味（フィジカル/持久力デバフ発動）！`);
   }
 
-  const paceMult = (matchSim.tactic === 'attack' ? 1.15 : (matchSim.tactic === 'pace' ? 0.88 : 1.0)) * (gassedLate ? 0.88 : 1.0);
+  const paceMult = (matchSim.tactic === 'attack' ? 1.15 : (matchSim.tactic === 'pace' ? 0.88 : 1.0)) * (gassedLate ? 0.90 : 1.0);
   matchSim.clockSec -= dt;
   matchSim.shotClock -= dt * paceMult;
   matchSim.possessionElapsed += dt * paceMult;
@@ -2107,7 +2582,7 @@ function updateFormationTargets() {
     matchSim.homePlayers[4].tx = 795;
     matchSim.homePlayers[4].ty = 345 + (Math.random() - 0.5) * 18;
 
-    const dfGap = matchSim.tactic === 'defense' ? 16 : (game.stats.defense < 45 ? 36 : 26);
+    const dfGap = matchSim.tactic === 'defense' ? 16 : (game.stats.defense < 45 ? 34 : 26);
     matchSim.awayPlayers.forEach((ap, idx) => {
       const hp = matchSim.homePlayers[idx];
       ap.tx = Math.min(840, hp.tx + dfGap);
@@ -2125,7 +2600,7 @@ function updateFormationTargets() {
     matchSim.awayPlayers[4].tx = 165;
     matchSim.awayPlayers[4].ty = 345;
 
-    const dfGap = matchSim.tactic === 'defense' ? 16 : (game.stats.defense < 45 ? 36 : 26);
+    const dfGap = matchSim.tactic === 'defense' ? 16 : (game.stats.defense < 45 ? 34 : 26);
     matchSim.homePlayers.forEach((hp, idx) => {
       const ap = matchSim.awayPlayers[idx];
       hp.tx = Math.max(120, ap.tx - dfGap);
@@ -2137,17 +2612,17 @@ function updateFormationTargets() {
 function resolvePossessionShot() {
   const me = matchSim.homePlayers[0];
   const physPerk = getPhysPerks(game.stats.physical);
-  const latePenalty = (matchSim.quarter >= 4 && (game.stats.physical < 45 || physPerk.staminaPct < 68)) ? 0.09 : 0;
+  const latePenalty = (matchSim.quarter >= 4 && (game.stats.physical < 45 || physPerk.staminaPct < 62)) ? 0.07 : 0;
   const chemBonus = (game.chemistry - 50) * 0.0012;
-  const condMult = game.injured ? 0.75 : (0.84 + game.condition * 0.0018);
+  const condMult = game.injured ? 0.78 : (0.86 + game.condition * 0.0018);
 
   if (matchSim.possession === 'home') {
-    const paceToMod = matchSim.tactic === 'pace' ? 0.72 : (matchSim.tactic === 'attack' ? 1.20 : 1.0);
-    const pmDebuff = game.stats.playmaking < 45 ? (45 - game.stats.playmaking) * 0.005 : 0;
-    const iqDebuff = game.stats.iq < 45 ? (45 - game.stats.iq) * 0.0045 : 0;
-    const toRisk = Math.min(0.48, Math.max(0.05,
-      (0.15 - (game.stats.playmaking - 45) * 0.0012 - (game.stats.iq - 45) * 0.001 + pmDebuff + iqDebuff)
-      * (matchSim.isHard ? 1.35 : 1.1) * paceToMod
+    const paceToMod = matchSim.tactic === 'pace' ? 0.72 : (matchSim.tactic === 'attack' ? 1.18 : 1.0);
+    const pmDebuff = game.stats.playmaking < 45 ? (45 - game.stats.playmaking) * 0.004 : 0;
+    const iqDebuff = game.stats.iq < 45 ? (45 - game.stats.iq) * 0.004 : 0;
+    const toRisk = Math.min(0.42, Math.max(0.05,
+      (0.14 - (game.stats.playmaking - 45) * 0.0012 - (game.stats.iq - 45) * 0.001 + pmDebuff + iqDebuff)
+      * (matchSim.isHard ? 1.18 : 1.05) * paceToMod
     ));
 
     if (matchSim.passCountInPoss >= 1 && Math.random() < toRisk) {
@@ -2165,14 +2640,15 @@ function resolvePossessionShot() {
 
     let made = false;
     if (isMeShooter) {
-      const shootDebuff = game.stats.shoot < 45 ? (45 - game.stats.shoot) * 0.006 : 0;
+      const shootDebuff = game.stats.shoot < 45 ? (45 - game.stats.shoot) * 0.005 : 0;
       const iqDebuffShot = game.stats.iq < 45 ? (45 - game.stats.iq) * 0.003 : 0;
-      const shootSkill = (game.stats.shoot - 45) * 0.003 + (game.stats.iq - 45) * 0.0015;
+      const shootSkill = (game.stats.shoot - 45) * 0.0032 + (game.stats.iq - 45) * 0.0015;
       const physBonus = isDunkAttempt ? (game.stats.physical - 45) * 0.003 : 0;
-      const lbBonus = game.stats.shoot > 100 ? 0.08 : 0;
-      const diffPenalty = matchSim.isHard ? 0.13 : 0.05;
-      const basePct = isDunkAttempt ? 0.52 : (is3 ? 0.28 : 0.40);
-      const makeProb = Math.min(0.80, Math.max(0.08, (basePct + shootSkill + physBonus + lbBonus + chemBonus - shootDebuff - iqDebuffShot - diffPenalty - latePenalty) * condMult));
+      const lbBonus = game.stats.shoot > 100 ? 0.09 : 0;
+      const talentShootBonus = game.effects.shootBoost || 0;
+      const diffPenalty = matchSim.isHard ? 0.07 : 0.03;
+      const basePct = isDunkAttempt ? 0.54 : (is3 ? 0.30 : 0.42);
+      const makeProb = Math.min(0.90, Math.max(0.12, (basePct + shootSkill + physBonus + lbBonus + talentShootBonus + chemBonus - shootDebuff - iqDebuffShot - diffPenalty - latePenalty) * condMult));
       made = Math.random() < makeProb;
 
       matchSim.box.fga += 1;
@@ -2186,12 +2662,12 @@ function resolvePossessionShot() {
         if (matchSim.passCountInPoss > 0 && Math.random() < 0.55) matchSim.box.ast += 1;
       } else {
         const rebPenalty = game.stats.physical < 45 ? (45 - game.stats.physical) * 0.004 : 0;
-        if (Math.random() < Math.max(0.04, 0.19 + (game.stats.physical - 45) * 0.003 - rebPenalty)) {
+        if (Math.random() < Math.max(0.05, 0.20 + (game.stats.physical - 45) * 0.003 - rebPenalty)) {
           matchSim.box.reb += 1;
         }
       }
     } else {
-      const teamMakeProb = Math.min(0.56, Math.max(0.18, (is3 ? 0.27 : 0.38) + chemBonus - (matchSim.isHard ? 0.10 : 0.04)));
+      const teamMakeProb = Math.min(0.58, Math.max(0.20, (is3 ? 0.28 : 0.39) + chemBonus - (matchSim.isHard ? 0.06 : 0.03)));
       made = Math.random() < teamMakeProb;
       if (made) {
         matchSim.homeScore += is3 ? 3 : 2;
@@ -2208,7 +2684,7 @@ function resolvePossessionShot() {
     pushPlay(`#${shooter.label}（${shooter.name}）が${isDunkAttempt ? '跳躍ダンク' : (is3 ? '3Pシュート' : 'ジャンプシュート')}！`);
   } else {
     const defTacBonus = matchSim.tactic === 'defense' ? 0.05 : 0;
-    const defDebuff = game.stats.defense < 45 ? (45 - game.stats.defense) * 0.0045 : 0;
+    const defDebuff = game.stats.defense < 45 ? (45 - game.stats.defense) * 0.004 : 0;
     const defFactor = (game.stats.defense - 45) * 0.002 + (game.stats.physical - 45) * 0.001 + (game.stats.defense > 100 ? 0.06 : 0) + defTacBonus - defDebuff;
     const stlProb = Math.max(0.01, 0.05 + defFactor);
 
@@ -2221,9 +2697,9 @@ function resolvePossessionShot() {
     }
 
     const shooter = matchSim.awayPlayers[0];
-    const is3 = Math.random() < 0.36;
-    const oppDefWeakBoost = game.stats.defense < 45 ? (45 - game.stats.defense) * 0.0055 : 0;
-    const oppPct = Math.min(0.84, Math.max(0.35, (matchSim.oppPower - 45) * 0.0065 - defFactor + oppDefWeakBoost));
+    const is3 = Math.random() < 0.35;
+    const oppDefWeakBoost = game.stats.defense < 45 ? (45 - game.stats.defense) * 0.0045 : 0;
+    const oppPct = Math.min(0.78, Math.max(0.32, (matchSim.oppPower - 45) * 0.0058 - defFactor + oppDefWeakBoost));
     const made = Math.random() < oppPct;
 
     const blkProb = Math.max(0.01, 0.05 + defFactor + (physPerk.vertCm >= 75 ? 0.03 : 0));
@@ -2269,12 +2745,19 @@ function resolveShot(shot) {
 }
 
 function skipMatchSim() {
-  if (!matchSim || matchSim.finished) return;
+  if (!matchSim) return;
+  matchSim.paused = false;
+  document.getElementById('btnPause').textContent = '一時停止';
   let guard = 0;
-  while (!matchSim.finished && guard < 4000) {
-    stepSimulation(0.25);
+  while (!matchSim.finished && guard < 20000) {
+    stepSimulation(0.20);
     guard += 1;
   }
+  matchSim.finished = true;
+  matchSim.clockSec = 0;
+  document.getElementById('btnSkipMatch').classList.add('hidden');
+  document.getElementById('btnFinishMatch').classList.remove('hidden');
+  updateMatchHUD();
   drawCourt();
 }
 
@@ -2291,10 +2774,11 @@ function finishMatchAndClose() {
   if (animFrameId) cancelAnimationFrame(animFrameId);
 
   const won = matchSim.homeScore > matchSim.awayScore;
-  const blowoutLoss = !won && (matchSim.awayScore - matchSim.homeScore >= 15);
+  const blowoutLoss = !won && (matchSim.awayScore - matchSim.homeScore >= 16);
   const b = matchSim.box;
   const isHard = game.mode === 'hard';
   const ageMult = getAgeGrowthMultiplier();
+  const isAdult = getAge() >= 18;
 
   game.playedMatchThisSeason = true;
   game.totals.games += 1;
@@ -2310,27 +2794,27 @@ function finishMatchAndClose() {
   game.totals.tpm += b.tpm;
   game.totals.tpa += b.tpa;
 
-  if (b.pts >= 15) adjustStat('shoot', 2 * ageMult * (game.talent.growthMult.shoot || 1.0), false);
-  else if (b.fga >= 6 && b.fgm / b.fga < 0.25) {
+  if (b.pts >= 14) adjustStat('shoot', 2 * ageMult * (game.effects.growthMult.shoot || 1.0), false);
+  else if (isAdult && b.fga >= 6 && b.fgm / b.fga < 0.24) {
     const d = adjustStat('shoot', -(isHard ? 2 : 1), true);
     addLog(`シュート不振が響き感覚が鈍った…（シュート ${d}）`, 'bad');
   }
 
-  if (b.ast >= 4) adjustStat('playmaking', 2 * ageMult * (game.talent.growthMult.playmaking || 1.0), false);
-  if (b.to >= 4) {
+  if (b.ast >= 4) adjustStat('playmaking', 2 * ageMult * (game.effects.growthMult.playmaking || 1.0), false);
+  if (isAdult && b.to >= 4) {
     const d = adjustStat('playmaking', -(isHard ? 2 : 1), true);
     addLog(`ターンオーバーが多くパス精度が低下…（パス ${d}）`, 'bad');
   }
 
-  if (b.reb >= 5) adjustStat('physical', 2 * ageMult * (game.talent.growthMult.physical || 1.0), false);
-  if (b.stl + b.blk >= 2) adjustStat('defense', 2 * ageMult * (game.talent.growthMult.defense || 1.0), false);
-  else if (blowoutLoss) {
+  if (b.reb >= 5) adjustStat('physical', 2 * ageMult * (game.effects.growthMult.physical || 1.0), false);
+  if (b.stl + b.blk >= 2) adjustStat('defense', 2 * ageMult * (game.effects.growthMult.defense || 1.0), false);
+  else if (isAdult && blowoutLoss) {
     const d = adjustStat('defense', -(isHard ? 2 : 1), true);
     addLog(`大敗を喫し守備の課題が浮き彫りに…（ディフェンス ${d}）`, 'bad');
   }
 
   game.reputation += won ? 6 : -3;
-  game.chemistry = won ? Math.min(100, game.chemistry + 5) : Math.max(0, game.chemistry - (blowoutLoss ? 9 : 4));
+  game.chemistry = won ? Math.min(100, game.chemistry + 5) : Math.max(0, game.chemistry - (blowoutLoss ? 8 : 3));
 
   if (won && b.pts >= 20) {
     game.totals.mvps += 1;
@@ -2405,7 +2889,6 @@ function drawCourt() {
   ctx.arc(w - padX - 46, h / 2, 195, Math.PI * 0.58, Math.PI * 1.42);
   ctx.stroke();
 
-  // Backboards & rims
   const leftHoopX = padX + 49;
   const rightHoopX = w - padX - 49;
   ctx.strokeStyle = '#ffffff';
@@ -2514,14 +2997,16 @@ function openSummaryModal() {
   const rpg = game.totals.games ? (game.totals.reb / game.totals.games).toFixed(1) : '0.0';
 
   let rank = 'B';
-  if (game.mode === 'hard' && ovr >= 108) rank = 'GOD';
-  else if (ovr >= 94) rank = 'HALL OF FAME';
-  else if (ovr >= 82) rank = 'ALL-STAR';
-  else if (ovr >= 68) rank = 'PRO';
+  if (game.mode === 'hard' && ovr >= 106) rank = 'GOD';
+  else if (ovr >= 92) rank = 'HALL OF FAME';
+  else if (ovr >= 80) rank = 'ALL-STAR';
+  else if (ovr >= 66) rank = 'PRO';
 
+  const tList = game.talents.map(t => `[${t.rarity}] ${t.name}`).join(' / ');
   document.getElementById('rankBadge').textContent = `RANK: ${rank}`;
   document.getElementById('summaryContent').innerHTML = `
-    <p><strong>${game.name}</strong>（${game.pos} #${game.num} / 才能: <strong>${game.talent.name}</strong> / ${getAge()}歳引退）</p>
+    <p><strong>${game.name}</strong>（${game.pos} #${game.num} / ${getAge()}歳引退）</p>
+    <p>才能: <strong>${tList}</strong></p>
     <p>最終所属: <strong>${game.team}</strong> ／ 最終OVR: <strong>${ovr}</strong> ／ ケミストリー: <strong>${game.chemistry}%</strong></p>
     <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
     <p>通算試合数: <strong>${game.totals.games}</strong>（勝利 <strong>${game.totals.wins}</strong>）</p>
@@ -2540,13 +3025,14 @@ function confirmReset() {
 
 function resetGame() {
   game = null;
+  rolledTalents = [];
+  combinedEffects = getCombinedTalentEffects([]);
+  resetAllocToBase();
   if (animFrameId) cancelAnimationFrame(animFrameId);
   document.getElementById('summaryModal').classList.remove('open');
   document.getElementById('gameScreen').classList.add('hidden');
   document.getElementById('createScreen').classList.remove('hidden');
-  currentTalent = pickRandomTalent();
-  renderTalentCreateUI();
-  renderAllocUI();
+  setWizardStep(1);
 }
 
 function renderGame() {
@@ -2561,19 +3047,26 @@ function renderGame() {
   metaEl.textContent = `${game.mode === 'hard' ? 'HARD (MAX 150)' : 'NORMAL (MAX 100)'} | ${age}歳`;
 
   const indEl = document.getElementById('modeIndicator');
-  indEl.textContent = game.mode === 'hard' ? 'HARD / 激ムズ150' : 'NORMAL / シビア';
+  indEl.textContent = game.mode === 'hard' ? 'HARD / 限界突破150' : 'NORMAL';
   indEl.className = game.mode === 'hard' ? 'tag hard' : 'tag';
 
-  document.getElementById('gameTalentArt').innerHTML = getTalentSvg(game.talent, 40);
+  const topTalent = game.talents[0] || TALENTS[0];
+  document.getElementById('gameTalentArt').innerHTML =
+    `<svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true">${topTalent.svg}</svg>`;
   document.getElementById('pNameDisplay').textContent = `${game.name} #${game.num}`;
   document.getElementById('pOvrBadge').textContent = `OVR ${ovr}`;
   document.getElementById('pMetaDisplay').textContent =
     `${game.pos} ／ ${age}歳 ／ ${game.contractInfo}`;
 
-  document.getElementById('pTalentBox').innerHTML = `
-    <div style="font-weight:800;color:var(--gold);">才能: ${game.talent.name}</div>
-    <div style="color:var(--muted);margin-top:2px;">${game.talent.desc}</div>
-  `;
+  document.getElementById('pTalentBox').innerHTML = game.talents.map(t => `
+    <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:8px 10px;">
+      <div style="display:flex;align-items:center;gap:6px;font-weight:800;">
+        <span class="rar-badge rar-${t.rarity}">${t.rarity}</span>
+        <span style="color:${t.rarity === 'UR' ? 'var(--gold)' : 'var(--text)'};">${t.name}</span>
+      </div>
+      <div style="color:var(--muted);margin-top:2px;font-size:11px;">${t.desc}</div>
+    </div>
+  `).join('');
 
   document.getElementById('statBars').innerHTML = STAT_KEYS.map(k => {
     const val = game.stats[k];
@@ -2645,9 +3138,7 @@ function renderGame() {
   `).join('');
 }
 
-currentTalent = pickRandomTalent();
-renderTalentCreateUI();
-renderAllocUI();
+setWizardStep(1);
 </script>
 </body>
 </html>
