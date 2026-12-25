@@ -1,0 +1,2000 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOOPS LIFE - バスケ選手人生シミュレーター</title>
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #131822;
+    --panel-2: #1a2130;
+    --border: #283247;
+    --text: #eef2f8;
+    --muted: #8b97ad;
+    --accent: #ff6a1a;
+    --accent-2: #ff9a3c;
+    --gold: #ffd166;
+    --crimson: #ff3b6b;
+    --cyan: #38bdf8;
+    --green: #22c55e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background: radial-gradient(circle at top, #171f2e 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+
+  button, input, select {
+    font-family: inherit;
+  }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 20px 16px 48px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-badge {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    display: grid;
+    place-items: center;
+    font-weight: 900;
+    color: #0b0e14;
+    font-size: 18px;
+    box-shadow: 0 6px 20px rgba(255, 106, 26, 0.35);
+  }
+
+  .brand h1 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
+  .brand p {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .top-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #0b0e14;
+    border: none;
+    box-shadow: 0 4px 16px rgba(255, 106, 26, 0.3);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #ffd166, #ff6a1a, #ff3b6b);
+    color: #0b0e14;
+    border: none;
+    font-weight: 800;
+  }
+
+  .btn-sm {
+    padding: 6px 10px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 18px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+  }
+
+  .panel-title {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Creation Screen */
+  .create-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 820px) {
+    .create-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .field input, .field select {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mode-card {
+    background: var(--panel-2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    cursor: pointer;
+    transition: 0.15s ease;
+  }
+
+  .mode-card.active.normal {
+    border-color: var(--cyan);
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .mode-card.active.hard {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(255, 209, 102, 0.12), rgba(255, 59, 107, 0.12));
+  }
+
+  .mode-card h4 {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .mode-card p {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .alloc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: var(--panel-2);
+    border-radius: 10px;
+    margin-bottom: 8px;
+  }
+
+  .alloc-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .alloc-val {
+    min-width: 34px;
+    text-align: center;
+    font-weight: 800;
+    font-size: 14px;
+  }
+
+  /* Main Game Layout */
+  .game-grid {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .game-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .status-banner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .kpi {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+
+  .kpi .label {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .kpi .val {
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+
+  .stat-item {
+    margin-bottom: 10px;
+  }
+
+  .stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .stat-num {
+    font-weight: 800;
+  }
+
+  .stat-num.lb {
+    color: var(--gold);
+  }
+
+  .lb-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-left: 6px;
+    background: linear-gradient(90deg, var(--gold), var(--crimson));
+    color: #0b0e14;
+  }
+
+  .bar-bg {
+    height: 8px;
+    background: #0c1018;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid #232c3d;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width 0.25s ease;
+  }
+
+  .bar-fill.lb {
+    background: linear-gradient(90deg, #ffd166, #ff6a1a, #ff3b6b);
+    box-shadow: 0 0 10px rgba(255, 106, 26, 0.65);
+  }
+
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+
+  .action-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: left;
+    cursor: pointer;
+    color: var(--text);
+    transition: 0.15s ease;
+  }
+
+  .action-card:hover:not(:disabled) {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .action-card:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .action-card .title {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+
+  .action-card .sub {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .main-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .log-box {
+    max-height: 240px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .log-item {
+    background: var(--panel-2);
+    border-left: 3px solid var(--accent);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+  }
+
+  .log-item.good { border-left-color: var(--green); }
+  .log-item.bad { border-left-color: var(--crimson); }
+  .log-item.lb { border-left-color: var(--gold); background: rgba(255, 209, 102, 0.08); }
+
+  .log-meta {
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 14, 0.82);
+    display: none;
+    place-items: center;
+    padding: 16px;
+    z-index: 100;
+  }
+
+  .modal-backdrop.open {
+    display: grid;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 820px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .offer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .offer-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .offer-card.top {
+    border-color: var(--gold);
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(255, 106, 26, 0.16);
+    color: var(--accent-2);
+  }
+
+  /* 2D Full-Court Broadcast */
+  .scoreboard {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    background: #0d121c;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+  }
+
+  .team-score {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .team-score.away {
+    flex-direction: row-reverse;
+  }
+
+  .team-score .t-name {
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .team-score .t-pts {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+
+  .clock-box {
+    text-align: center;
+    padding: 0 12px;
+  }
+
+  .clock-box .qtr {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-2);
+  }
+
+  .clock-box .time {
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .court-wrap {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #090d14;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+
+  canvas#courtCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .sim-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .speed-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .speed-btn.active {
+    background: var(--accent);
+    color: #0b0e14;
+    border-color: var(--accent);
+  }
+
+  .box-score {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    background: var(--panel-2);
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+    margin-bottom: 10px;
+  }
+
+  .box-cell .k {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .box-cell .v {
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .play-feed {
+    max-height: 130px;
+    overflow-y: auto;
+    background: #0d121c;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      <div class="brand-badge">HL</div>
+      <div>
+        <h1>HOOPS LIFE</h1>
+        <p>バスケットボール選手人生シミュレーター</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="headerMeta" style="font-size:12px;color:var(--muted);"></span>
+      <button class="btn btn-sm" id="resetBtn" onclick="confirmReset()">最初からやり直す</button>
+    </div>
+  </header>
+
+  <!-- SCREEN 1: PLAYER CREATION -->
+  <section id="createScreen" class="panel">
+    <div class="panel-title">
+      <span>選手作成・難易度選択</span>
+      <span class="tag">CAREER START</span>
+    </div>
+    <div class="create-grid">
+      <div>
+        <div class="field">
+          <label>プレイヤー名</label>
+          <input type="text" id="inpName" value="蒼馬 翔" maxlength="16">
+        </div>
+        <div class="field">
+          <label>ポジション</label>
+          <select id="inpPos">
+            <option value="PG">PG（ポイントガード）</option>
+            <option value="SG">SG（シューティングガード）</option>
+            <option value="SF">SF（スモールフォワード）</option>
+            <option value="PF">PF（パワーフォワード）</option>
+            <option value="C">C（センター）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>背番号</label>
+          <input type="number" id="inpNum" value="7" min="0" max="99">
+        </div>
+        <div class="field">
+          <label>難易度モード</label>
+          <div class="mode-cards">
+            <div class="mode-card normal active" id="modeNormal" onclick="selectMode('normal')">
+              <h4>ノーマルモード</h4>
+              <p>能力上限 100。<br>標準的な怪我率・評価基準でバランスよく進行。</p>
+            </div>
+            <div class="mode-card hard" id="modeHard" onclick="selectMode('hard')">
+              <h4>ハードモード（限界突破）</h4>
+              <p>怪我・評価がシビアな代わり、<br>全能力が<strong>100→150</strong>へ限界突破可能！</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label style="display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">
+          初期スタイルプリセット
+        </label>
+        <div class="preset-row">
+          <button class="btn btn-sm" onclick="applyPreset('scorer')">スコアラー型</button>
+          <button class="btn btn-sm" onclick="applyPreset('playmaker')">司令塔型</button>
+          <button class="btn btn-sm" onclick="applyPreset('twoWay')">万能ツーウェイ型</button>
+          <button class="btn btn-sm" onclick="applyPreset('bigman')">インサイド支配型</button>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13px;font-weight:800;">初期ステータス配分</span>
+          <span id="remPoints" style="font-size:13px;font-weight:800;color:var(--gold);">残りポイント: 20</span>
+        </div>
+
+        <div id="allocList"></div>
+
+        <button class="btn btn-primary" style="width:100%;margin-top:10px;padding:12px;" onclick="startCareer()">
+          中学部活からキャリア開始
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: MAIN GAME -->
+  <section id="gameScreen" class="hidden">
+    <div class="game-grid">
+      <!-- Left Sidebar -->
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-title">
+            <span id="pNameDisplay">選手名</span>
+            <span id="pOvrBadge" class="tag">OVR 60</span>
+          </div>
+          <div id="pMetaDisplay" style="font-size:12px;color:var(--muted);margin-bottom:12px;"></div>
+          <div id="statBars"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>通算キャリア記録</span></div>
+          <div id="careerStats" style="font-size:12.5px;display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- Right Main -->
+      <div class="stack">
+        <div class="panel">
+          <div class="status-banner">
+            <div class="kpi">
+              <div class="label">現在の所属</div>
+              <div class="val" id="kpiTeam" style="font-size:13.5px;">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">ステージ / シーズン</div>
+              <div class="val" id="kpiStage" style="font-size:13.5px;">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">行動ポイント (AP)</div>
+              <div class="val" id="kpiAp">-</div>
+            </div>
+            <div class="kpi">
+              <div class="label">コンディション / 評価</div>
+              <div class="val" id="kpiCond" style="font-size:13.5px;">-</div>
+            </div>
+          </div>
+
+          <div class="panel-title">
+            <span>シーズン中の行動（1回でAP消費・イベント発生あり）</span>
+            <span id="modeIndicator" class="tag">NORMAL</span>
+          </div>
+
+          <div class="action-grid" id="actionGrid"></div>
+
+          <div class="main-cta-row">
+            <button class="btn btn-primary" id="btnPlayMatch" onclick="openMatchModal()">
+              今シーズンの試合を見る（2Dフルコート）
+            </button>
+            <button class="btn" id="btnNextSeason" onclick="advanceSeason()" disabled>
+              シーズン終了・次へ進む
+            </button>
+            <button class="btn btn-gold" id="btnRetire" onclick="openSummaryModal()">
+              現役引退・キャリア総括へ
+            </button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>キャリア日誌・ニュース</span></div>
+          <div class="log-box" id="logBox"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: EVENT / CHOICE -->
+<div class="modal-backdrop" id="eventModal">
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <h3 id="evTitle" style="font-size:17px;">イベント</h3>
+      <span id="evTag" class="tag">EVENT</span>
+    </div>
+    <p id="evDesc" style="font-size:13.5px;color:var(--text);white-space:pre-line;"></p>
+    <div class="choices" id="evChoices"></div>
+  </div>
+</div>
+
+<!-- MODAL: TEAM OFFERS -->
+<div class="modal-backdrop" id="offerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="offerTitle" style="font-size:17px;">オファー選択</h3>
+      <span id="offerOvrInfo" class="tag">OVR</span>
+    </div>
+    <p id="offerDesc" style="font-size:13px;color:var(--muted);"></p>
+    <div class="offer-grid" id="offerList"></div>
+  </div>
+</div>
+
+<!-- MODAL: 2D FULL COURT MATCH -->
+<div class="modal-backdrop" id="matchModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="matchTitle" style="font-size:16px;">公式戦 2Dフルコート中継</h3>
+      <button class="btn btn-sm" onclick="closeMatchModal()">閉じる</button>
+    </div>
+
+    <div class="scoreboard">
+      <div class="team-score">
+        <div>
+          <div class="t-name" id="homeTeamName">HOME</div>
+          <div style="font-size:10px;color:var(--muted);">自チーム</div>
+        </div>
+        <div class="t-pts" id="homeScore">0</div>
+      </div>
+
+      <div class="clock-box">
+        <div class="qtr" id="matchQtr">1Q</div>
+        <div class="time" id="matchClock">06:00</div>
+      </div>
+
+      <div class="team-score away">
+        <div>
+          <div class="t-name" id="awayTeamName">AWAY</div>
+          <div style="font-size:10px;color:var(--muted);">対戦相手</div>
+        </div>
+        <div class="t-pts" id="awayScore">0</div>
+      </div>
+    </div>
+
+    <div class="court-wrap">
+      <canvas id="courtCanvas" width="960" height="540"></canvas>
+    </div>
+
+    <div class="sim-controls">
+      <div class="speed-group">
+        <button class="btn btn-sm speed-btn" id="spd1" onclick="setSimSpeed(1)">1x</button>
+        <button class="btn btn-sm speed-btn active" id="spd2" onclick="setSimSpeed(2)">2x</button>
+        <button class="btn btn-sm speed-btn" id="spd4" onclick="setSimSpeed(4)">4x</button>
+        <button class="btn btn-sm" id="btnPause" onclick="togglePause()">一時停止</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" id="btnSkipMatch" onclick="skipMatchSim()">試合スキップ</button>
+        <button class="btn btn-sm btn-primary hidden" id="btnFinishMatch" onclick="finishMatchAndClose()">試合結果を確定</button>
+      </div>
+    </div>
+
+    <div class="box-score">
+      <div class="box-cell"><div class="k">PTS</div><div class="v" id="bsPts">0</div></div>
+      <div class="box-cell"><div class="k">AST</div><div class="v" id="bsAst">0</div></div>
+      <div class="box-cell"><div class="k">REB</div><div class="v" id="bsReb">0</div></div>
+      <div class="box-cell"><div class="k">STL</div><div class="v" id="bsStl">0</div></div>
+      <div class="box-cell"><div class="k">BLK</div><div class="v" id="bsBlk">0</div></div>
+      <div class="box-cell"><div class="k">FG%</div><div class="v" id="bsFg">0.0%</div></div>
+      <div class="box-cell"><div class="k">3P%</div><div class="v" id="bs3p">0.0%</div></div>
+    </div>
+
+    <div class="play-feed" id="playFeed"></div>
+  </div>
+</div>
+
+<!-- MODAL: RETIREMENT SUMMARY -->
+<div class="modal-backdrop" id="summaryModal">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <h3>現役引退・キャリア総括</h3>
+      <span id="rankBadge" class="tag">RANK</span>
+    </div>
+    <div id="summaryContent" style="font-size:13.5px;line-height:1.7;"></div>
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+      <button class="btn btn-primary" onclick="resetGame()">新しい選手で再挑戦</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STAT_KEYS = ['shoot', 'playmaking', 'defense', 'physical', 'iq'];
+const STAT_LABELS = {
+  shoot: 'シュート力',
+  playmaking: 'ハンドリング＆パス',
+  defense: 'ディフェンス',
+  physical: 'フィジカル',
+  iq: 'バスケIQ'
+};
+
+const PRESETS = {
+  scorer:     { shoot: 68, playmaking: 52, defense: 45, physical: 52, iq: 50 },
+  playmaker:  { shoot: 50, playmaking: 70, defense: 50, physical: 46, iq: 64 },
+  twoWay:     { shoot: 56, playmaking: 56, defense: 62, physical: 56, iq: 56 },
+  bigman:     { shoot: 52, playmaking: 42, defense: 64, physical: 72, iq: 50 }
+};
+
+const STAGES = [
+  { id: 'middle', name: '中学バスケ部', seasons: 2, isPro: false },
+  { id: 'high',   name: '高校バスケ部', seasons: 3, isPro: false },
+  { id: 'bleague',name: 'Bリーグ（プロ）', seasons: 4, isPro: true },
+  { id: 'nba',    name: 'NBA（世界最高峰）', seasons: 5, isPro: true }
+];
+
+const B_LEAGUE_TEAMS = [
+  { name: '千葉ジェッツ', reqOvr: 78, salary: '1.4億円', tier: 'TOP' },
+  { name: '宇都宮ブレックス', reqOvr: 76, salary: '1.2億円', tier: 'TOP' },
+  { name: '琉球ゴールデンキングス', reqOvr: 74, salary: '1.1億円', tier: 'TOP' },
+  { name: 'アルバルク東京', reqOvr: 72, salary: '9,500万円', tier: 'STRONG' },
+  { name: '川崎ブレイブサンダース', reqOvr: 68, salary: '7,200万円', tier: 'MID' },
+  { name: '名古屋ダイヤモンドドルフィンズ', reqOvr: 64, salary: '5,500万円', tier: 'MID' },
+  { name: '佐賀バルーナーズ', reqOvr: 55, salary: '3,200万円', tier: 'DEV' },
+  { name: '越谷アルファーズ', reqOvr: 50, salary: '2,400万円', tier: 'DEV' }
+];
+
+const NBA_TEAMS = [
+  { name: 'ボストン・セルティックス', reqOvr: 92, salary: '$38M', tier: 'CONTENDER' },
+  { name: 'ロサンゼルス・レイカーズ', reqOvr: 89, salary: '$35M', tier: 'CONTENDER' },
+  { name: 'ゴールデンステート・ウォリアーズ', reqOvr: 88, salary: '$32M', tier: 'CONTENDER' },
+  { name: 'マイアミ・ヒート', reqOvr: 84, salary: '$24M', tier: 'PLAYOFF' },
+  { name: 'シカゴ・ブルズ', reqOvr: 80, salary: '$17M', tier: 'REBUILD' },
+  { name: 'ポートランド・トレイルブレイザーズ', reqOvr: 76, salary: '$11M', tier: 'REBUILD' }
+];
+
+const ACTIONS = [
+  { id: 'shootTrain', label: 'シューティング特訓', sub: 'AP -1 / シュート↑', ap: 1, stat: 'shoot' },
+  { id: 'skillTrain', label: 'スキル＆パス練', sub: 'AP -1 / パス＆IQ↑', ap: 1, stat: 'playmaking' },
+  { id: 'defTrain',   label: '1on1＆DFドリル', sub: 'AP -1 / ディフェンス↑', ap: 1, stat: 'defense' },
+  { id: 'physTrain',  label: 'ウェイト＆走り込み', sub: 'AP -1 / フィジカル↑', ap: 1, stat: 'physical' },
+  { id: 'filmStudy',  label: '戦術ビデオ分析', sub: 'AP -1 / IQ↑・調子↑', ap: 1, stat: 'iq' },
+  { id: 'rest',       label: 'ケア＆休養', sub: 'AP -1 / 怪我回復・調子↑', ap: 1, stat: 'rest' }
+];
+
+let draftAlloc = { shoot: 55, playmaking: 55, defense: 55, physical: 55, iq: 55 };
+let selectedMode = 'normal';
+let game = null;
+
+// Match animation state
+let matchSim = null;
+let animFrameId = null;
+let lastTimestamp = 0;
+
+function getCap() {
+  return game && game.mode === 'hard' ? 150 : 100;
+}
+
+function selectMode(mode) {
+  selectedMode = mode;
+  document.getElementById('modeNormal').classList.toggle('active', mode === 'normal');
+  document.getElementById('modeHard').classList.toggle('active', mode === 'hard');
+}
+
+function applyPreset(key) {
+  draftAlloc = { ...PRESETS[key] };
+  renderAllocUI();
+}
+
+function changeDraftStat(key, delta) {
+  const used = Object.values(draftAlloc).reduce((a, b) => a + b, 0);
+  const baseSum = 55 * 5;
+  const maxTotal = baseSum + 20;
+  const nextVal = draftAlloc[key] + delta;
+  if (nextVal < 35 || nextVal > 80) return;
+  if (delta > 0 && used >= maxTotal) return;
+  draftAlloc[key] = nextVal;
+  renderAllocUI();
+}
+
+function renderAllocUI() {
+  const used = Object.values(draftAlloc).reduce((a, b) => a + b, 0);
+  const rem = (55 * 5 + 20) - used;
+  document.getElementById('remPoints').textContent = `残りポイント: ${rem}`;
+  const list = document.getElementById('allocList');
+  list.innerHTML = STAT_KEYS.map(k => `
+    <div class="alloc-row">
+      <span style="font-size:13px;font-weight:700;">${STAT_LABELS[k]}</span>
+      <div class="alloc-controls">
+        <button class="btn btn-sm" onclick="changeDraftStat('${k}', -2)">-</button>
+        <span class="alloc-val">${draftAlloc[k]}</span>
+        <button class="btn btn-sm" onclick="changeDraftStat('${k}', 2)" ${rem < 2 ? 'disabled' : ''}>+</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function calcOvr(stats) {
+  const sum = STAT_KEYS.reduce((acc, k) => acc + stats[k], 0);
+  return Math.round(sum / STAT_KEYS.length);
+}
+
+function startCareer() {
+  const name = document.getElementById('inpName').value.trim() || '蒼馬 翔';
+  const pos = document.getElementById('inpPos').value;
+  const num = Math.max(0, Math.min(99, parseInt(document.getElementById('inpNum').value || '7', 10)));
+
+  game = {
+    name,
+    pos,
+    num,
+    mode: selectedMode,
+    stageIdx: 0,
+    seasonInStage: 1,
+    team: '北星中学校バスケ部',
+    contractInfo: '部活所属',
+    ap: 4,
+    maxAp: 4,
+    condition: 80,
+    reputation: 50,
+    injured: false,
+    playedMatchThisSeason: false,
+    stats: { ...draftAlloc },
+    totals: {
+      games: 0,
+      wins: 0,
+      pts: 0,
+      ast: 0,
+      reb: 0,
+      stl: 0,
+      blk: 0,
+      fgm: 0,
+      fga: 0,
+      tpm: 0,
+      tpa: 0,
+      championships: 0,
+      mvps: 0
+    },
+    logs: []
+  };
+
+  addLog(
+    `${game.name}（${game.pos} #${game.num}）の選手人生がスタート！モード: ${game.mode === 'hard' ? 'ハード（限界突破150）' : 'ノーマル'}`,
+    game.mode === 'hard' ? 'lb' : 'good'
+  );
+
+  document.getElementById('createScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  renderGame();
+}
+
+function addLog(text, type = '') {
+  if (!game) return;
+  const st = STAGES[game.stageIdx];
+  game.logs.unshift({
+    meta: `${st.name} ${game.seasonInStage}年目`,
+    text,
+    type
+  });
+  if (game.logs.length > 60) game.logs.pop();
+}
+
+function clampStat(val) {
+  return Math.max(20, Math.min(getCap(), Math.round(val)));
+}
+
+function gainStat(key, amount) {
+  const before = game.stats[key];
+  const after = clampStat(before + amount);
+  game.stats[key] = after;
+  if (game.mode === 'hard' && before <= 100 && after > 100) {
+    addLog(`【限界突破！】${STAT_LABELS[key]}が100を突破し ${after} に到達！`, 'lb');
+  }
+  return after - before;
+}
+
+function performAction(actionId) {
+  if (!game || game.ap <= 0) return;
+  const act = ACTIONS.find(a => a.id === actionId);
+  if (!act) return;
+
+  const isHard = game.mode === 'hard';
+  const staminaCost = isHard ? 12 : 7;
+  const injuryChance = isHard ? (game.injured ? 0.28 : 0.11) : (game.injured ? 0.15 : 0.04);
+
+  game.ap -= act.ap;
+  game.condition = Math.max(25, game.condition - staminaCost);
+
+  if (act.stat === 'rest') {
+    game.condition = Math.min(100, game.condition + 28);
+    if (game.injured && Math.random() < (isHard ? 0.55 : 0.75)) {
+      game.injured = false;
+      addLog('十分な休養とケアにより怪我が完治した！', 'good');
+    } else {
+      addLog('しっかり休養してコンディションを整えた。', 'good');
+    }
+  } else {
+    const baseGain = isHard ? (3.5 + Math.random() * 3.5) : (2.5 + Math.random() * 2.5);
+    const d1 = gainStat(act.stat, baseGain);
+    let msg = `${act.label}を実施（${STAT_LABELS[act.stat]} +${d1}）`;
+
+    if (act.stat === 'playmaking') {
+      const d2 = gainStat('iq', baseGain * 0.5);
+      msg += `、バスケIQ +${d2}`;
+    } else if (act.stat === 'filmStudy') {
+      game.condition = Math.min(100, game.condition + 8);
+      msg += '、調子 +8';
+    }
+
+    if (Math.random() < injuryChance) {
+      game.injured = true;
+      game.condition = Math.max(20, game.condition - 15);
+      msg += ' —— 練習中に足首を痛めてしまった！';
+      addLog(msg, 'bad');
+    } else {
+      addLog(msg, '');
+    }
+  }
+
+  // Random drama event (~45% chance per action)
+  if (Math.random() < 0.45) {
+    triggerRandomEvent();
+  }
+
+  renderGame();
+}
+
+function triggerRandomEvent() {
+  const ovr = calcOvr(game.stats);
+  const events = [
+    {
+      title: 'クラッチタイムのラストショット',
+      tag: 'CLUTCH',
+      desc: '練習試合の残り4秒、2点ビハインド。チームメイトからパスが飛んできた！',
+      choices: [
+        {
+          text: 'ステップバック3Pで逆転を狙う',
+          run: () => {
+            const prob = Math.min(0.88, 0.35 + (game.stats.shoot - 50) * 0.008 + (game.stats.shoot > 100 ? 0.12 : 0));
+            if (Math.random() < prob) {
+              gainStat('shoot', 3);
+              game.reputation += 5;
+              addLog('ブザービーター3P成功！チームから大歓声！', 'good');
+            } else {
+              game.reputation -= 2;
+              addLog('逆転3Pはリングに嫌われた…次に向けて切り替える。', 'bad');
+            }
+          }
+        },
+        {
+          text: 'ドライブでペイントへ切り込みファウルを誘う',
+          run: () => {
+            gainStat('physical', 2);
+            gainStat('playmaking', 2);
+            game.reputation += 3;
+            addLog('力強いドライブからフリースロー獲得！勝負強さを見せた。', 'good');
+          }
+        }
+      ]
+    },
+    {
+      title: 'ライバル選手との1on1マッチアップ',
+      tag: 'RIVAL',
+      desc: '同世代の注目スコアラーから1on1を挑まれた。',
+      choices: [
+        {
+          text: '正面から受けて立ち、スピードと技術で圧倒する',
+          run: () => {
+            const winProb = Math.min(0.9, 0.42 + (ovr - 55) * 0.01);
+            if (Math.random() < winProb) {
+              gainStat('playmaking', 3);
+              gainStat('defense', 2);
+              game.reputation += 6;
+              addLog('1on1に勝利！ライバルに差をつけ評価アップ！', 'good');
+            } else {
+              gainStat('defense', 2);
+              game.reputation -= 3;
+              addLog('1on1で一歩及ばず。ディフェンスの課題を痛感した。', 'bad');
+            }
+          }
+        },
+        {
+          text: '相手の癖を観察しながら省エネで対応する',
+          run: () => {
+            gainStat('iq', 3);
+            game.condition = Math.min(100, game.condition + 6);
+            addLog('冷静な観察で相手の動きを封じ、バスケIQが向上！', 'good');
+          }
+        }
+      ]
+    },
+    {
+      title: 'SNSでの発言・メディア注目',
+      tag: 'MEDIA',
+      desc: '試合後のインタビューやSNS投稿がファンの間で話題になっている。',
+      choices: [
+        {
+          text: '「次はもっと圧倒する」と強気の宣言をする',
+          run: () => {
+            if (game.mode === 'hard' && Math.random() < 0.35) {
+              game.reputation -= 5;
+              addLog('強気な発言が一部で炎上…プレッシャーがかかる。', 'bad');
+            } else {
+              game.reputation += 5;
+              gainStat('iq', 1);
+              addLog('堂々とした宣言でファンとチームの士気が上昇！', 'good');
+            }
+          }
+        },
+        {
+          text: 'チームメイトやスタッフへの感謝を伝える',
+          run: () => {
+            game.reputation += 4;
+            game.condition = Math.min(100, game.condition + 5);
+            addLog('謙虚で誠実な姿勢が好感を呼び、チーム雰囲気が良くなった。', 'good');
+          }
+        }
+      ]
+    }
+  ];
+
+  const ev = events[Math.floor(Math.random() * events.length)];
+  openEventModal(ev);
+}
+
+function openEventModal(ev) {
+  document.getElementById('evTitle').textContent = ev.title;
+  document.getElementById('evTag').textContent = ev.tag;
+  document.getElementById('evDesc').textContent = ev.desc;
+  const box = document.getElementById('evChoices');
+  box.innerHTML = '';
+  ev.choices.forEach(ch => {
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    btn.style.textAlign = 'left';
+    btn.textContent = ch.text;
+    btn.onclick = () => {
+      ch.run();
+      document.getElementById('eventModal').classList.remove('open');
+      renderGame();
+    };
+    box.appendChild(btn);
+  });
+  document.getElementById('eventModal').classList.add('open');
+}
+
+function advanceSeason() {
+  if (!game || !game.playedMatchThisSeason) return;
+  const stage = STAGES[game.stageIdx];
+
+  if (game.seasonInStage < stage.seasons) {
+    game.seasonInStage += 1;
+    game.ap = game.maxAp;
+    game.playedMatchThisSeason = false;
+    game.condition = Math.min(100, game.condition + 15);
+    addLog(`${stage.name} ${game.seasonInStage}年目のシーズンが開幕！`, '');
+    renderGame();
+    return;
+  }
+
+  // Stage finished -> next stage or offers
+  if (game.stageIdx < STAGES.length - 1) {
+    const nextStageIdx = game.stageIdx + 1;
+    const nextStage = STAGES[nextStageIdx];
+
+    if (nextStage.id === 'bleague' || nextStage.id === 'nba') {
+      openTeamOfferModal(nextStageIdx);
+    } else {
+      game.stageIdx = nextStageIdx;
+      game.seasonInStage = 1;
+      game.ap = game.maxAp;
+      game.playedMatchThisSeason = false;
+      game.team = nextStage.id === 'high' ? '青葉高校バスケ部' : game.team;
+      game.contractInfo = nextStage.name;
+      game.condition = 90;
+      addLog(`${nextStage.name}へ進学！新たなステージが始まる！`, 'good');
+      renderGame();
+    }
+  } else {
+    openSummaryModal();
+  }
+}
+
+function openTeamOfferModal(targetStageIdx) {
+  const nextStage = STAGES[targetStageIdx];
+  const ovr = calcOvr(game.stats);
+  const pool = nextStage.id === 'nba' ? NBA_TEAMS : B_LEAGUE_TEAMS;
+  const eligible = pool.filter(t => ovr >= t.reqOvr - 4);
+
+  document.getElementById('offerTitle').textContent = `${nextStage.name} オファー交渉`;
+  document.getElementById('offerOvrInfo').textContent = `現在OVR: ${ovr}`;
+
+  const list = document.getElementById('offerList');
+  list.innerHTML = '';
+
+  if (eligible.length === 0) {
+    document.getElementById('offerDesc').textContent =
+      `現在のOVR（${ovr}）では、${nextStage.name}からの正式オファーが届きませんでした。トライアウト挑戦か、現在の舞台でさらに鍛える選択ができます。`;
+
+    const c1 = document.createElement('div');
+    c1.className = 'offer-card';
+    c1.innerHTML = `
+      <div>
+        <span class="tag">TRYOUT</span>
+        <h4 style="margin:6px 0;">育成・テスト生として挑戦</h4>
+        <p style="font-size:12px;color:var(--muted);">厳しい環境からスタートし、実力でロースターを勝ち取る。</p>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="acceptOffer(${targetStageIdx}, '${nextStage.id === 'nba' ? 'Gリーグ／テスト契約' : 'Bリーグ練習生'}', '育成枠')">この道を選ぶ</button>
+    `;
+
+    const c2 = document.createElement('div');
+    c2.className = 'offer-card';
+    c2.innerHTML = `
+      <div>
+        <span class="tag">STAY</span>
+        <h4 style="margin:6px 0;">もう1年力をつけてから再挑戦</h4>
+        <p style="font-size:12px;color:var(--muted);">現在のカテゴリーに留まり、ステータスを伸ばす。</p>
+      </div>
+      <button class="btn btn-sm" onclick="stayAndTrain()">留まって鍛える</button>
+    `;
+    list.appendChild(c1);
+    list.appendChild(c2);
+  } else {
+    document.getElementById('offerDesc').textContent =
+      `評価（OVR ${ovr}）に基づき、${eligible.length}球団からオファーが届きました。加入するチームを選んでください。`;
+
+    eligible.forEach(t => {
+      const card = document.createElement('div');
+      card.className = `offer-card ${t.reqOvr >= 76 || t.reqOvr >= 88 ? 'top' : ''}`;
+      card.innerHTML = `
+        <div>
+          <span class="tag">${t.tier} / 基準OVR ${t.reqOvr}</span>
+          <h4 style="margin:6px 0;font-size:15px;">${t.name}</h4>
+          <p style="font-size:12px;color:var(--gold);font-weight:700;">提示条件: ${t.salary}</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="acceptOffer(${targetStageIdx}, '${t.name}', '${t.salary}')">このチームと契約</button>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  document.getElementById('offerModal').classList.add('open');
+}
+
+function acceptOffer(targetStageIdx, teamName, contractInfo) {
+  const nextStage = STAGES[targetStageIdx];
+  game.stageIdx = targetStageIdx;
+  game.seasonInStage = 1;
+  game.team = teamName;
+  game.contractInfo = contractInfo;
+  game.ap = game.maxAp;
+  game.playedMatchThisSeason = false;
+  game.condition = 95;
+  document.getElementById('offerModal').classList.remove('open');
+  addLog(`${teamName}（${contractInfo}）と契約し、${nextStage.name}へステップアップ！`, 'good');
+  renderGame();
+}
+
+function stayAndTrain() {
+  game.seasonInStage += 1;
+  game.ap = game.maxAp;
+  game.playedMatchThisSeason = false;
+  game.condition = 85;
+  document.getElementById('offerModal').classList.remove('open');
+  addLog(`オファー再挑戦のため、もう1年鍛え抜くことを決意した。`, '');
+  renderGame();
+}
+
+/* ==================== 2D FULL COURT MATCH ==================== */
+function openMatchModal() {
+  if (!game || game.playedMatchThisSeason) return;
+
+  const stage = STAGES[game.stageIdx];
+  const oppNames = {
+    middle: ['桜丘中学校', '緑風中学校', '東雲中学校'],
+    high: ['帝王学園高校', '湘南第一高校', '北陸学院高校'],
+    bleague: ['琉球ゴールデンキングス', '宇都宮ブレックス', '千葉ジェッツ'],
+    nba: ['ボストン・セルティックス', 'ロサンゼルス・レイカーズ', 'ゴールデンステート・ウォリアーズ']
+  };
+  const pool = oppNames[stage.id] || ['ライバルチーム'];
+  const awayName = pool[Math.floor(Math.random() * pool.length)];
+
+  const ovr = calcOvr(game.stats);
+  const isHard = game.mode === 'hard';
+  const oppPower = stage.id === 'middle' ? 54 : stage.id === 'high' ? 68 : stage.id === 'bleague' ? 80 : 94;
+
+  // Build 5v5 players on full court (left = home attack right basket, right = away attack left basket)
+  const homePlayers = [
+    { id: 'me', label: `${game.num}`, name: game.name, isMe: true, x: 260, y: 270, homeX: 250, homeY: 270, tx: 250, ty: 270 },
+    { id: 'h2', label: '4', name: 'PG味方', isMe: false, x: 320, y: 150, homeX: 320, homeY: 150, tx: 320, ty: 150 },
+    { id: 'h3', label: '11', name: 'SG味方', isMe: false, x: 340, y: 390, homeX: 340, homeY: 390, tx: 340, ty: 390 },
+    { id: 'h4', label: '23', name: 'PF味方', isMe: false, x: 180, y: 190, homeX: 180, homeY: 190, tx: 180, ty: 190 },
+    { id: 'h5', label: '32', name: 'C味方', isMe: false, x: 180, y: 350, homeX: 180, homeY: 350, tx: 180, ty: 350 }
+  ];
+
+  const awayPlayers = [
+    { id: 'a1', label: '1', name: '相手エース', isMe: false, x: 700, y: 270, homeX: 700, homeY: 270, tx: 700, ty: 270 },
+    { id: 'a2', label: '5', name: '相手PG', isMe: false, x: 640, y: 150, homeX: 640, homeY: 150, tx: 640, ty: 150 },
+    { id: 'a3', label: '8', name: '相手SG', isMe: false, x: 620, y: 390, homeX: 620, homeY: 390, tx: 620, ty: 390 },
+    { id: 'a4', label: '14', name: '相手PF', isMe: false, x: 780, y: 190, homeX: 780, homeY: 190, tx: 780, ty: 190 },
+    { id: 'a5', label: '44', name: '相手C', isMe: false, x: 780, y: 350, homeX: 780, homeY: 350, tx: 780, ty: 350 }
+  ];
+
+  matchSim = {
+    homeName: game.team,
+    awayName,
+    homeScore: 0,
+    awayScore: 0,
+    quarter: 1,
+    clockSec: 360, // 6:00 per quarter
+    possession: 'home',
+    ballHolder: homePlayers[1],
+    ballX: homePlayers[1].x,
+    ballY: homePlayers[1].y,
+    shotAnim: null, // { sx, sy, ex, ey, t, dur, is3, made, label }
+    passAnim: null, // { sx, sy, ex, ey, t, dur, fromLabel, toLabel }
+    homePlayers,
+    awayPlayers,
+    ovr,
+    oppPower,
+    isHard,
+    speed: 2,
+    paused: false,
+    finished: false,
+    possessionTimer: 0.4,
+    box: { pts: 0, ast: 0, reb: 0, stl: 0, blk: 0, fgm: 0, fga: 0, tpm: 0, tpa: 0 },
+    plays: []
+  };
+
+  document.getElementById('matchTitle').textContent = `${stage.name} ${game.seasonInStage}年目 公式戦`;
+  document.getElementById('homeTeamName').textContent = matchSim.homeName;
+  document.getElementById('awayTeamName').textContent = matchSim.awayName;
+  document.getElementById('playFeed').innerHTML = '';
+  document.getElementById('btnFinishMatch').classList.add('hidden');
+  document.getElementById('btnSkipMatch').classList.remove('hidden');
+  document.getElementById('btnPause').textContent = '一時停止';
+
+  pushPlay('ティップオフ！フルコートの試合がスタート。');
+  updateMatchHUD();
+  document.getElementById('matchModal').classList.add('open');
+
+  lastTimestamp = performance.now();
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  animFrameId = requestAnimationFrame(loopMatch);
+}
+
+function setSimSpeed(spd) {
+  if (!matchSim) return;
+  matchSim.speed = spd;
+  [1, 2, 4].forEach(n => {
+    document.getElementById(`spd${n}`).classList.toggle('active', n === spd);
+  });
+}
+
+function togglePause() {
+  if (!matchSim || matchSim.finished) return;
+  matchSim.paused = !matchSim.paused;
+  document.getElementById('btnPause').textContent = matchSim.paused ? '再開' : '一時停止';
+}
+
+function pushPlay(text) {
+  if (!matchSim) return;
+  matchSim.plays.unshift(text);
+  const feed = document.getElementById('playFeed');
+  const div = document.createElement('div');
+  div.textContent = `[${matchSim.quarter}Q ${formatClock(matchSim.clockSec)}] ${text}`;
+  feed.prepend(div);
+}
+
+function formatClock(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function updateMatchHUD() {
+  if (!matchSim) return;
+  document.getElementById('homeScore').textContent = matchSim.homeScore;
+  document.getElementById('awayScore').textContent = matchSim.awayScore;
+  document.getElementById('matchQtr').textContent = `${matchSim.quarter}Q`;
+  document.getElementById('matchClock').textContent = formatClock(matchSim.clockSec);
+
+  const b = matchSim.box;
+  document.getElementById('bsPts').textContent = b.pts;
+  document.getElementById('bsAst').textContent = b.ast;
+  document.getElementById('bsReb').textContent = b.reb;
+  document.getElementById('bsStl').textContent = b.stl;
+  document.getElementById('bsBlk').textContent = b.blk;
+  document.getElementById('bsFg').textContent = b.fga ? `${((b.fgm / b.fga) * 100).toFixed(1)}%` : '0.0%';
+  document.getElementById('bs3p').textContent = b.tpa ? `${((b.tpm / b.tpa) * 100).toFixed(1)}%` : '0.0%';
+}
+
+function loopMatch(now) {
+  const rawDt = Math.min(0.05, (now - lastTimestamp) / 1000);
+  lastTimestamp = now;
+
+  if (matchSim && !matchSim.paused && !matchSim.finished) {
+    const dt = rawDt * matchSim.speed;
+    stepSimulation(dt);
+  }
+
+  drawCourt();
+  if (matchSim && !matchSim.finished) {
+    animFrameId = requestAnimationFrame(loopMatch);
+  }
+}
+
+function stepSimulation(dt) {
+  matchSim.clockSec -= dt;
+  if (matchSim.clockSec <= 0) {
+    if (matchSim.quarter < 4) {
+      matchSim.quarter += 1;
+      matchSim.clockSec = 360;
+      pushPlay(`第${matchSim.quarter}クォーター開始！`);
+    } else {
+      matchSim.clockSec = 0;
+      matchSim.finished = true;
+      pushPlay(`試合終了！最終スコア ${matchSim.homeName} ${matchSim.homeScore} - ${matchSim.awayScore} ${matchSim.awayName}`);
+      document.getElementById('btnSkipMatch').classList.add('hidden');
+      document.getElementById('btnFinishMatch').classList.remove('hidden');
+      updateMatchHUD();
+      return;
+    }
+  }
+
+  // Smoothly move players toward targets
+  const allP = [...matchSim.homePlayers, ...matchSim.awayPlayers];
+  allP.forEach(p => {
+    p.x += (p.tx - p.x) * Math.min(1, dt * 6.5);
+    p.y += (p.ty - p.y) * Math.min(1, dt * 6.5);
+  });
+
+  // Pass animation
+  if (matchSim.passAnim) {
+    matchSim.passAnim.t += dt / matchSim.passAnim.dur;
+    const u = Math.min(1, matchSim.passAnim.t);
+    matchSim.ballX = matchSim.passAnim.sx + (matchSim.passAnim.ex - matchSim.passAnim.sx) * u;
+    matchSim.ballY = matchSim.passAnim.sy + (matchSim.passAnim.ey - matchSim.passAnim.sy) * u;
+    if (u >= 1) {
+      matchSim.passAnim = null;
+    }
+  } else if (!matchSim.shotAnim && matchSim.ballHolder) {
+    matchSim.ballX = matchSim.ballHolder.x;
+    matchSim.ballY = matchSim.ballHolder.y;
+  }
+
+  // Shot animation
+  if (matchSim.shotAnim) {
+    matchSim.shotAnim.t += dt / matchSim.shotAnim.dur;
+    const u = Math.min(1, matchSim.shotAnim.t);
+    matchSim.ballX = matchSim.shotAnim.sx + (matchSim.shotAnim.ex - matchSim.shotAnim.sx) * u;
+    matchSim.ballY = matchSim.shotAnim.sy + (matchSim.shotAnim.ey - matchSim.shotAnim.sy) * u;
+    if (u >= 1) {
+      resolveShot(matchSim.shotAnim);
+      matchSim.shotAnim = null;
+      matchSim.possessionTimer = 0.45;
+    }
+    updateMatchHUD();
+    return;
+  }
+
+  matchSim.possessionTimer -= dt;
+  if (matchSim.possessionTimer <= 0) {
+    runPossessionStep();
+    matchSim.possessionTimer = 0.75;
+  }
+
+  updateMatchHUD();
+}
+
+function runPossessionStep() {
+  const me = matchSim.homePlayers[0];
+  const isHome = matchSim.possession === 'home';
+
+  if (isHome) {
+    // Move home offense toward right hoop (x ~ 860, y ~ 270)
+    matchSim.homePlayers[0].tx = 720 + (Math.random() - 0.5) * 140;
+    matchSim.homePlayers[0].ty = 150 + Math.random() * 240;
+    matchSim.homePlayers[1].tx = 650;
+    matchSim.homePlayers[1].ty = 140;
+    matchSim.homePlayers[2].tx = 660;
+    matchSim.homePlayers[2].ty = 400;
+    matchSim.homePlayers[3].tx = 790;
+    matchSim.homePlayers[3].ty = 200;
+    matchSim.homePlayers[4].tx = 800;
+    matchSim.homePlayers[4].ty = 340;
+
+    // Defend home players on right
+    matchSim.awayPlayers.forEach((ap, idx) => {
+      const hp = matchSim.homePlayers[idx];
+      ap.tx = hp.x + 25;
+      ap.ty = hp.y;
+    });
+
+    // Choose pass to me or shoot
+    if (matchSim.ballHolder !== me && Math.random() < 0.55) {
+      const prev = matchSim.ballHolder;
+      matchSim.ballHolder = me;
+      matchSim.passAnim = {
+        sx: prev.x, sy: prev.y,
+        ex: me.x, ey: me.y,
+        t: 0, dur: 0.28,
+        fromLabel: prev.label, toLabel: me.label
+      };
+      pushPlay(`#${prev.label} から #${me.label}（${game.name}）へパス！`);
+      return;
+    }
+
+    if (matchSim.ballHolder === me) {
+      // Decide 3PT vs 2PT/Drive
+      const is3 = Math.random() < (0.35 + (game.stats.shoot - 50) * 0.003);
+      const shootBoost = (game.stats.shoot - 50) * 0.004 + (game.stats.iq - 50) * 0.002 + (game.stats.shoot > 100 ? 0.08 : 0);
+      const makeProb = Math.min(0.85, Math.max(0.22, (is3 ? 0.34 : 0.48) + shootBoost));
+      const made = Math.random() < makeProb;
+
+      matchSim.box.fga += 1;
+      if (is3) matchSim.box.tpa += 1;
+      if (made) {
+        matchSim.box.fgm += 1;
+        if (is3) matchSim.box.tpm += 1;
+        const pts = is3 ? 3 : 2;
+        matchSim.box.pts += pts;
+        matchSim.homeScore += pts;
+        if (Math.random() < 0.38) matchSim.box.ast += 1;
+      } else if (Math.random() < 0.25 + (game.stats.physical - 50) * 0.004) {
+        matchSim.box.reb += 1;
+      }
+
+      matchSim.shotAnim = {
+        sx: me.x, sy: me.y,
+        ex: 865, ey: 270,
+        t: 0, dur: 0.42,
+        is3, made, byMe: true
+      };
+      pushPlay(`#${me.label}（${game.name}）が${is3 ? '3ポイント' : 'ジャンプシュート'}を放つ！`);
+      matchSim.possession = 'away';
+      matchSim.ballHolder = matchSim.awayPlayers[1];
+    } else {
+      // Teammate shoots
+      const shooter = matchSim.ballHolder || matchSim.homePlayers[1];
+      const is3 = Math.random() < 0.35;
+      const made = Math.random() < (is3 ? 0.33 : 0.46);
+      if (made) {
+        matchSim.homeScore += is3 ? 3 : 2;
+        if (shooter !== me && Math.random() < 0.35) matchSim.box.ast += 1;
+      }
+      matchSim.shotAnim = {
+        sx: shooter.x, sy: shooter.y,
+        ex: 865, ey: 270,
+        t: 0, dur: 0.38,
+        is3, made, byMe: false
+      };
+      matchSim.possession = 'away';
+      matchSim.ballHolder = matchSim.awayPlayers[1];
+    }
+  } else {
+    // Away attacks left hoop (x ~ 95, y ~ 270)
+    matchSim.awayPlayers[0].tx = 230 + (Math.random() - 0.5) * 120;
+    matchSim.awayPlayers[0].ty = 160 + Math.random() * 220;
+    matchSim.awayPlayers[1].tx = 300;
+    matchSim.awayPlayers[1].ty = 140;
+    matchSim.awayPlayers[2].tx = 310;
+    matchSim.awayPlayers[2].ty = 400;
+    matchSim.awayPlayers[3].tx = 160;
+    matchSim.awayPlayers[3].ty = 200;
+    matchSim.awayPlayers[4].tx = 160;
+    matchSim.awayPlayers[4].ty = 340;
+
+    matchSim.homePlayers.forEach((hp, idx) => {
+      const ap = matchSim.awayPlayers[idx];
+      hp.tx = ap.x - 25;
+      hp.ty = ap.y;
+    });
+
+    // Steal / Block check by player
+    const defFactor = (game.stats.defense - 50) * 0.002 + (game.stats.defense > 100 ? 0.06 : 0);
+    if (Math.random() < 0.07 + defFactor) {
+      matchSim.box.stl += 1;
+      matchSim.possession = 'home';
+      matchSim.ballHolder = me;
+      pushPlay(`#${me.label}（${game.name}）が鋭いスティール！速攻へ！`);
+      return;
+    }
+
+    const shooter = matchSim.awayPlayers[Math.floor(Math.random() * 5)];
+    const is3 = Math.random() < 0.36;
+    const oppMakeProb = Math.min(0.7, Math.max(0.22, (matchSim.oppPower - 45) * 0.006 - defFactor));
+    const made = Math.random() < oppMakeProb;
+
+    if (!made && Math.random() < 0.08 + defFactor) {
+      matchSim.box.blk += 1;
+      pushPlay(`#${me.label}（${game.name}）が豪快なブロックショット！`);
+    } else if (made) {
+      matchSim.awayScore += is3 ? 3 : 2;
+    } else if (Math.random() < 0.28 + (game.stats.physical - 50) * 0.004) {
+      matchSim.box.reb += 1;
+    }
+
+    matchSim.shotAnim = {
+      sx: shooter.x, sy: shooter.y,
+      ex: 95, ey: 270,
+      t: 0, dur: 0.38,
+      is3, made, byMe: false
+    };
+    matchSim.possession = 'home';
+    matchSim.ballHolder = matchSim.homePlayers[1];
+  }
+}
+
+function resolveShot(shot) {
+  if (shot.byMe) {
+    pushPlay(
+      shot.made
+        ? `スイッシュ！！#${game.num}の${shot.is3 ? '3P' : '2P'}がネットを揺らす！`
+        : `#${game.num}のシュートは惜しくも外れた…`
+    );
+  } else {
+    pushPlay(
+      shot.made
+        ? `${shot.is3 ? '3P' : '2P'}が決まり相手が加点。`
+        : `相手のシュートはミス！`
+    );
+  }
+}
+
+function skipMatchSim() {
+  if (!matchSim || matchSim.finished) return;
+  while (!matchSim.finished) {
+    stepSimulation(0.75);
+  }
+  drawCourt();
+}
+
+function finishMatchAndClose() {
+  if (!matchSim) return;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+
+  const won = matchSim.homeScore > matchSim.awayScore;
+  const b = matchSim.box;
+  game.playedMatchThisSeason = true;
+  game.totals.games += 1;
+  if (won) game.totals.wins += 1;
+  game.totals.pts += b.pts;
+  game.totals.ast += b.ast;
+  game.totals.reb += b.reb;
+  game.totals.stl += b.stl;
+  game.totals.blk += b.blk;
+  game.totals.fgm += b.fgm;
+  game.totals.fga += b.fga;
+  game.totals.tpm += b.tpm;
+  game.totals.tpa += b.tpa;
+
+  // Stat growth from game performance
+  if (b.pts >= 15) gainStat('shoot', 2);
+  if (b.ast >= 4) gainStat('playmaking', 2);
+  if (b.reb >= 5) gainStat('physical', 2);
+  if (b.stl + b.blk >= 2) gainStat('defense', 2);
+  game.reputation += won ? 6 : 2;
+
+  if (won && b.pts >= 22) {
+    game.totals.mvps += 1;
+    addLog(`圧巻の${b.pts}得点で勝利！シーズンMVP級の活躍！`, 'good');
+  } else {
+    addLog(
+      `公式戦 ${matchSim.homeName} ${matchSim.homeScore} - ${matchSim.awayScore} ${matchSim.awayName}（${won ? '勝利' : '敗戦'}）| ${b.pts}PTS ${b.ast}AST ${b.reb}REB`,
+      won ? 'good' : 'bad'
+    );
+  }
+
+  document.getElementById('matchModal').classList.remove('open');
+  matchSim = null;
+  renderGame();
+}
+
+function closeMatchModal() {
+  if (matchSim && !matchSim.finished) {
+    skipMatchSim();
+    return;
+  }
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  document.getElementById('matchModal').classList.remove('open');
+}
+
+function drawCourt() {
+  const canvas = document.getElementById('courtCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+
+  // Hardwood floor
+  ctx.fillStyle = '#c88a4b';
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle plank stripes
+  ctx.fillStyle = 'rgba(255,255,255,0.04)';
+  for (let y = 0; y < h; y += 24) {
+    ctx.fillRect(0, y, w, 10);
+  }
+
+  const padX = 56;
+  const padY = 44;
+  const cw = w - padX * 2;
+  const ch = h - padY * 2;
+
+  // Outer boundary
+  ctx.strokeStyle = '#fff8eb';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(padX, padY, cw, ch);
+
+  // Half court line & center circle
+  ctx.beginPath();
+  ctx.moveTo(w / 2, padY);
+  ctx.lineTo(w / 2, padY + ch);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(w / 2, h / 2, 64, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Left & Right Paint keys
+  const paintW = 140;
+  const paintH = 150;
+  ctx.fillStyle = 'rgba(255, 106, 26, 0.22)';
+  ctx.fillRect(padX, h / 2 - paintH / 2, paintW, paintH);
+  ctx.strokeRect(padX, h / 2 - paintH / 2, paintW, paintH);
+
+  ctx.fillRect(w - padX - paintW, h / 2 - paintH / 2, paintW, paintH);
+  ctx.strokeRect(w - padX - paintW, h / 2 - paintH / 2, paintW, paintH);
+
+  // Left & Right Hoops
+  const leftHoopX = padX + 39;
+  const rightHoopX = w - padX - 39;
+  ctx.fillStyle = '#ff3b6b';
+  ctx.beginPath();
+  ctx.arc(leftHoopX, h / 2, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(rightHoopX, h / 2, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (!matchSim) return;
+
+  // Pass line indicator
+  if (matchSim.passAnim) {
+    ctx.save();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(matchSim.passAnim.sx, matchSim.passAnim.sy);
+    ctx.lineTo(matchSim.passAnim.ex, matchSim.passAnim.ey);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Draw players
+  const drawPlayer = (p, color, isHome) => {
+    ctx.save();
+    if (p.isMe) {
+      ctx.shadowColor = game.mode === 'hard' && calcOvr(game.stats) > 100 ? '#ffd166' : '#38bdf8';
+      ctx.shadowBlur = 16;
+    }
+    ctx.fillStyle = p.isMe ? '#38bdf8' : color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = p.isMe ? 3 : 2;
+    ctx.strokeStyle = p.isMe ? '#ffd166' : '#ffffff';
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0b0e14';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(p.label, p.x, p.y);
+    ctx.restore();
+  };
+
+  matchSim.homePlayers.forEach(p => drawPlayer(p, '#ff6a1a', true));
+  matchSim.awayPlayers.forEach(p => drawPlayer(p, '#ef4444', false));
+
+  // Draw basketball (with arc during shot)
+  let bx = matchSim.ballX;
+  let by = matchSim.ballY;
+  let radius = 7;
+  if (matchSim.shotAnim) {
+    const u = Math.min(1, matchSim.shotAnim.t);
+    const arc = Math.sin(u * Math.PI) * 58;
+    by -= arc;
+    radius = 7 + Math.sin(u * Math.PI) * 3;
+  }
+
+  ctx.save();
+  ctx.fillStyle = '#ff7b00';
+  ctx.beginPath();
+  ctx.arc(bx, by, radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 1.5;
+  ctx.strokeStyle = '#1b0f05';
+  ctx.stroke();
+  ctx.restore();
+}
+
+function openSummaryModal() {
+  if (!game) return;
+  const ovr = calcOvr(game.stats);
+  const ppg = game.totals.games ? (game.totals.pts / game.totals.games).toFixed(1) : '0.0';
+  const apg = game.totals.games ? (game.totals.ast / game.totals.games).toFixed(1) : '0.0';
+  const rpg = game.totals.games ? (game.totals.reb / game.totals.games).toFixed(1) : '0.0';
+
+  let rank = 'B';
+  if (game.mode === 'hard' && ovr >= 105) rank = 'GOD';
+  else if (ovr >= 90) rank = 'HALL OF FAME';
+  else if (ovr >= 78) rank = 'ALL-STAR';
+  else if (ovr >= 65) rank = 'PRO';
+
+  document.getElementById('rankBadge').textContent = `RANK: ${rank}`;
+  document.getElementById('summaryContent').innerHTML = `
+    <p><strong>${game.name}</strong>（${game.pos} #${game.num} / モード: ${game.mode === 'hard' ? 'ハード（限界突破150）' : 'ノーマル'}）</p>
+    <p>最終所属: <strong>${game.team}</strong> ／ 最終OVR: <strong>${ovr}</strong></p>
+    <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">
+    <p>通算試合数: <strong>${game.totals.games}</strong>（勝利 <strong>${game.totals.wins}</strong>）</p>
+    <p>平均スタッツ: <strong>${ppg} PPG</strong> / <strong>${apg} APG</strong> / <strong>${rpg} RPG</strong></p>
+    <p>MVP級パフォーマンス: <strong>${game.totals.mvps}回</strong></p>
+  `;
+  document.getElementById('summaryModal').classList.add('open');
+}
+
+function confirmReset() {
+  if (!game) return;
+  if (confirm('現在のキャリアをリセットして最初からやり直しますか？')) {
+    resetGame();
+  }
+}
+
+function resetGame() {
+  game = null;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  document.getElementById('summaryModal').classList.remove('open');
+  document.getElementById('gameScreen').classList.add('hidden');
+  document.getElementById('createScreen').classList.remove('hidden');
+  renderAllocUI();
+}
+
+function renderGame() {
+  if (!game) return;
+  const ovr = calcOvr(game.stats);
+  const cap = getCap();
+  const stage = STAGES[game.stageIdx];
+
+  document.getElementById('headerMeta').textContent =
+    `${game.mode === 'hard' ? 'HARD (MAX 150)' : 'NORMAL (MAX 100)'}`;
+  document.getElementById('modeIndicator').textContent =
+    game.mode === 'hard' ? 'HARD / 限界突破150' : 'NORMAL';
+
+  document.getElementById('pNameDisplay').textContent = `${game.name} #${game.num}`;
+  document.getElementById('pOvrBadge').textContent = `OVR ${ovr}`;
+  document.getElementById('pMetaDisplay').textContent =
+    `ポジション: ${game.pos} ／ 契約: ${game.contractInfo}`;
+
+  document.getElementById('statBars').innerHTML = STAT_KEYS.map(k => {
+    const val = game.stats[k];
+    const isLb = game.mode === 'hard' && val > 100;
+    const pct = Math.min(100, (val / cap) * 100);
+    return `
+      <div class="stat-item">
+        <div class="stat-header">
+          <span>${STAT_LABELS[k]}${isLb ? '<span class="lb-tag">LIMIT BREAK</span>' : ''}</span>
+          <span class="stat-num ${isLb ? 'lb' : ''}">${val} / ${cap}</span>
+        </div>
+        <div class="bar-bg">
+          <div class="bar-fill ${isLb ? 'lb' : ''}" style="width:${pct}%;"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('careerStats').innerHTML = `
+    <div>試合: <strong>${game.totals.games}</strong> (${game.totals.wins}勝)</div>
+    <div>総得点: <strong>${game.totals.pts}</strong></div>
+    <div>総アシスト: <strong>${game.totals.ast}</strong></div>
+    <div>総リバウンド: <strong>${game.totals.reb}</strong></div>
+  `;
+
+  document.getElementById('kpiTeam').textContent = game.team;
+  document.getElementById('kpiStage').textContent = `${stage.name} ${game.seasonInStage}/${stage.seasons}年目`;
+  document.getElementById('kpiAp').textContent = `${game.ap} / ${game.maxAp}`;
+  document.getElementById('kpiCond').textContent =
+    `${game.injured ? '怪我中' : '良好'} (${game.condition}%)`;
+
+  const grid = document.getElementById('actionGrid');
+  grid.innerHTML = ACTIONS.map(a => `
+    <button class="action-card" onclick="performAction('${a.id}')" ${game.ap <= 0 ? 'disabled' : ''}>
+      <div class="title">${a.label}</div>
+      <div class="sub">${a.sub}</div>
+    </button>
+  `).join('');
+
+  document.getElementById('btnPlayMatch').disabled = game.playedMatchThisSeason;
+  document.getElementById('btnNextSeason').disabled = !game.playedMatchThisSeason;
+
+  document.getElementById('logBox').innerHTML = game.logs.map(l => `
+    <div class="log-item ${l.type}">
+      <div class="log-meta">${l.meta}</div>
+      <div>${l.text}</div>
+    </div>
+  `).join('');
+}
+
+renderAllocUI();
+</script>
+</body>
+</html>
