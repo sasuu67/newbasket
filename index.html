@@ -658,7 +658,7 @@
 
   .modal {
     width: 100%;
-    max-width: 900px;
+    max-width: 920px;
     max-height: 92vh;
     overflow-y: auto;
     background: var(--panel);
@@ -687,7 +687,7 @@
 
   .offer-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
     gap: 12px;
     margin-top: 12px;
   }
@@ -941,7 +941,7 @@
               </div>
               <div class="mode-card hard" id="modeHard" onclick="selectMode('hard')">
                 <h4>ハードモード（限界突破150）</h4>
-                <p>強敵＆手応えある難度（やや緩和済）。<strong>100→150</strong>へ限界突破可能！</p>
+                <p>強敵＆手応えある難度。<strong>100→150</strong>へ限界突破可能！</p>
               </div>
             </div>
           </div>
@@ -1234,11 +1234,12 @@ function rollTalentCount() {
 }
 
 const TALENTS = [
+  // --- R (8種類) ---
   {
     id: 'r_spotUp',
     rarity: 'R',
     name: 'キャッチ＆シュート巧者',
-    desc: 'シュート伸び率 1.20倍。基本のアウトサイドシュートを着実に伸ばす。',
+    desc: 'シュート伸び率 1.20倍＆成功率+2%。基本のアウトサイドを着実に伸ばす。',
     color: '#cbd5e1',
     svg: '<circle cx="22" cy="22" r="9" fill="none" stroke="#cbd5e1" stroke-width="2.2"/><circle cx="22" cy="22" r="3" fill="#ff9f43"/>',
     growthMult: { shoot: 1.20, playmaking: 1.0, defense: 1.0, physical: 1.0, iq: 1.0 },
@@ -1247,10 +1248,22 @@ const TALENTS = [
     shootBoost: 0.02
   },
   {
+    id: 'r_quickRelease',
+    rarity: 'R',
+    name: 'クイック・リリース',
+    desc: 'シュート伸び率 1.18倍・IQ伸び率 1.08倍。素早いモーションで放つ。',
+    color: '#cbd5e1',
+    svg: '<path d="M11 26 L21 15 L25 22 L33 14" fill="none" stroke="#cbd5e1" stroke-width="2.3"/>',
+    growthMult: { shoot: 1.18, playmaking: 1.0, defense: 1.0, physical: 1.0, iq: 1.08 },
+    ageResist: 0.01,
+    injuryMod: 1.0,
+    shootBoost: 0.025
+  },
+  {
     id: 'r_ballMover',
     rarity: 'R',
     name: '堅実なパサー',
-    desc: 'パス伸び率 1.20倍。無難な展開でチームを落ち着かせる。',
+    desc: 'パス伸び率 1.20倍・IQ伸び率 1.05倍。無難な展開でチームを落ち着かせる。',
     color: '#cbd5e1',
     svg: '<path d="M12 22 H30 M25 16 L31 22 L25 28" fill="none" stroke="#cbd5e1" stroke-width="2.3"/>',
     growthMult: { shoot: 1.0, playmaking: 1.20, defense: 1.0, physical: 1.0, iq: 1.05 },
@@ -1259,10 +1272,22 @@ const TALENTS = [
     shootBoost: 0
   },
   {
+    id: 'r_stealSense',
+    rarity: 'R',
+    name: 'スチール・センス',
+    desc: 'ディフェンス伸び率 1.18倍・IQ伸び率 1.10倍。パスコースを嗅ぎ分ける。',
+    color: '#cbd5e1',
+    svg: '<path d="M14 29 L28 15 M20 15 H28 V23" fill="none" stroke="#38bdf8" stroke-width="2.2"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.05, defense: 1.18, physical: 1.0, iq: 1.10 },
+    ageResist: 0,
+    injuryMod: 0.96,
+    shootBoost: 0
+  },
+  {
     id: 'r_grindDef',
     rarity: 'R',
     name: '粘り強いフットワーク',
-    desc: 'ディフェンス伸び率 1.20倍。足を使って食らいつく。',
+    desc: 'ディフェンス伸び率 1.20倍・身体伸び率 1.05倍。足を使って食らいつく。',
     color: '#cbd5e1',
     svg: '<path d="M14 31 L22 14 L30 31" fill="none" stroke="#cbd5e1" stroke-width="2.3"/>',
     growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.20, physical: 1.05, iq: 1.0 },
@@ -1274,7 +1299,7 @@ const TALENTS = [
     id: 'r_staminaPack',
     rarity: 'R',
     name: 'スタミナ下地',
-    desc: '身体能力伸び率 1.18倍＆負傷率やや軽減。',
+    desc: '身体能力伸び率 1.18倍＆負傷率やや軽減（0.90倍）。',
     color: '#cbd5e1',
     svg: '<rect x="13" y="15" width="18" height="14" rx="4" fill="none" stroke="#cbd5e1" stroke-width="2.2"/>',
     growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.0, physical: 1.18, iq: 1.0 },
@@ -1282,6 +1307,32 @@ const TALENTS = [
     injuryMod: 0.90,
     shootBoost: 0
   },
+  {
+    id: 'r_lowPostFang',
+    rarity: 'R',
+    name: 'ローポストの牙',
+    desc: '身体伸び率 1.16倍・シュート伸び率 1.12倍。ゴール近辺でねじ込む。',
+    color: '#cbd5e1',
+    svg: '<rect x="14" y="14" width="16" height="16" rx="3" fill="none" stroke="#ff9f43" stroke-width="2.2"/><circle cx="22" cy="22" r="2.5" fill="#cbd5e1"/>',
+    growthMult: { shoot: 1.12, playmaking: 1.0, defense: 1.05, physical: 1.16, iq: 1.0 },
+    ageResist: 0.01,
+    injuryMod: 0.92,
+    shootBoost: 0.015
+  },
+  {
+    id: 'r_hardWork',
+    rarity: 'R',
+    name: 'ハードワーク・スピリット',
+    desc: 'IQ伸び率 1.18倍・加齢耐性+0.03。泥臭い積み重ねを力に変える。',
+    color: '#cbd5e1',
+    svg: '<circle cx="22" cy="22" r="9" fill="none" stroke="#cbd5e1" stroke-width="2.2"/><path d="M22 13 V22 L28 25" fill="none" stroke="#ffd166" stroke-width="2.2"/>',
+    growthMult: { shoot: 1.06, playmaking: 1.06, defense: 1.06, physical: 1.06, iq: 1.18 },
+    ageResist: 0.03,
+    injuryMod: 0.90,
+    shootBoost: 0.01
+  },
+
+  // --- SR (6種類) ---
   {
     id: 'sr_midRange',
     rarity: 'SR',
@@ -1293,6 +1344,30 @@ const TALENTS = [
     ageResist: 0.02,
     injuryMod: 0.95,
     shootBoost: 0.04
+  },
+  {
+    id: 'sr_ankleBreaker',
+    rarity: 'SR',
+    name: 'アンクルブレイカー',
+    desc: 'パス伸び率 1.38倍・シュート伸び率 1.16倍・成功率+3%。キレのある切り返しで翻弄。',
+    color: '#38bdf8',
+    svg: '<path d="M11 28 L19 16 L24 26 L33 14" fill="none" stroke="#38bdf8" stroke-width="2.6"/><circle cx="33" cy="14" r="3" fill="#ff6b1a"/>',
+    growthMult: { shoot: 1.16, playmaking: 1.38, defense: 1.0, physical: 1.10, iq: 1.12 },
+    ageResist: 0.02,
+    injuryMod: 0.92,
+    shootBoost: 0.03
+  },
+  {
+    id: 'sr_chaseDown',
+    rarity: 'SR',
+    name: 'チェイスダウン・ブロック',
+    desc: '身体伸び率 1.32倍・DF伸び率 1.35倍。背後からの電光石火ブロックで沸かせる。',
+    color: '#38bdf8',
+    svg: '<path d="M11 26 L22 12 L33 26" fill="none" stroke="#38bdf8" stroke-width="2.7"/><line x1="13" y1="32" x2="31" y2="32" stroke="#ffd166" stroke-width="2.5"/>',
+    growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.35, physical: 1.32, iq: 1.10 },
+    ageResist: 0.04,
+    injuryMod: 0.85,
+    shootBoost: 0
   },
   {
     id: 'sr_courtVision',
@@ -1322,7 +1397,7 @@ const TALENTS = [
     id: 'sr_powerFrame',
     rarity: 'SR',
     name: '重戦車フィジカル',
-    desc: '身体能力伸び率 1.40倍＆負傷率大幅軽減（0.78倍）。',
+    desc: '身体能力伸び率 1.40倍＆負傷率大幅軽減（0.78倍）・加齢耐性+0.05。',
     color: '#38bdf8',
     svg: '<rect x="10" y="16" width="24" height="12" rx="4" fill="none" stroke="#38bdf8" stroke-width="2.5"/><path d="M15 16 V11 M29 16 V11" stroke="#38bdf8" stroke-width="2.5"/>',
     growthMult: { shoot: 1.0, playmaking: 1.0, defense: 1.12, physical: 1.40, iq: 1.0 },
@@ -1330,6 +1405,8 @@ const TALENTS = [
     injuryMod: 0.78,
     shootBoost: 0.01
   },
+
+  // --- SSR (6種類) ---
   {
     id: 'ssr_deadeye',
     rarity: 'SSR',
@@ -1341,6 +1418,30 @@ const TALENTS = [
     ageResist: 0.06,
     injuryMod: 0.90,
     shootBoost: 0.08
+  },
+  {
+    id: 'ssr_deepRangeMage',
+    rarity: 'SSR',
+    name: 'ディープ3の魔術師',
+    desc: 'シュート伸び率 1.70倍・パス伸び率 1.22倍・シュート成功率+9%。ロゴ付近からも射程圏。',
+    color: '#c084fc',
+    svg: '<circle cx="22" cy="22" r="11" fill="none" stroke="#c084fc" stroke-width="2.4"/><path d="M14 28 Q22 10 30 28" fill="none" stroke="#ffd166" stroke-width="2.4"/>',
+    growthMult: { shoot: 1.70, playmaking: 1.22, defense: 1.0, physical: 1.0, iq: 1.25 },
+    ageResist: 0.06,
+    injuryMod: 0.90,
+    shootBoost: 0.09
+  },
+  {
+    id: 'ssr_airWalker',
+    rarity: 'SSR',
+    name: 'エア・ウォーカー',
+    desc: '身体伸び率 1.72倍・シュート成功率+4%・負傷率0.72倍。滞空時間で空間を支配する。',
+    color: '#c084fc',
+    svg: '<path d="M10 29 C16 14, 28 14, 34 24" fill="none" stroke="#c084fc" stroke-width="2.8"/><circle cx="28" cy="14" r="3.5" fill="#ffd166"/>',
+    growthMult: { shoot: 1.18, playmaking: 1.08, defense: 1.25, physical: 1.72, iq: 1.12 },
+    ageResist: 0.08,
+    injuryMod: 0.72,
+    shootBoost: 0.04
   },
   {
     id: 'ssr_apexAthlete',
@@ -1358,7 +1459,7 @@ const TALENTS = [
     id: 'ssr_floorGeneral',
     rarity: 'SSR',
     name: '天才ゲームメイク',
-    desc: 'パス伸び率 1.65倍・IQ伸び率 1.55倍。試合全体を支配する頭脳。',
+    desc: 'パス伸び率 1.65倍・IQ伸び率 1.55倍・成功率+3%。試合全体を支配する頭脳。',
     color: '#c084fc',
     svg: '<polygon points="22,9 33,22 22,35 11,22" fill="none" stroke="#c084fc" stroke-width="2.5"/><circle cx="22" cy="22" r="4" fill="#ffd166"/>',
     growthMult: { shoot: 1.10, playmaking: 1.65, defense: 1.10, physical: 1.05, iq: 1.55 },
@@ -1366,6 +1467,20 @@ const TALENTS = [
     injuryMod: 0.85,
     shootBoost: 0.03
   },
+  {
+    id: 'ssr_fieldCommander',
+    rarity: 'SSR',
+    name: 'コート上の指揮官',
+    desc: 'IQ伸び率 1.68倍・DF伸び率 1.32倍・パス伸び率 1.32倍。全ラインを統率する司令塔。',
+    color: '#c084fc',
+    svg: '<rect x="11" y="11" width="22" height="22" rx="6" fill="none" stroke="#c084fc" stroke-width="2.4"/><line x1="11" y1="22" x2="33" y2="22" stroke="#ffd166" stroke-width="2"/><line x1="22" y1="11" x2="22" y2="33" stroke="#ffd166" stroke-width="2"/>',
+    growthMult: { shoot: 1.12, playmaking: 1.32, defense: 1.32, physical: 1.12, iq: 1.68 },
+    ageResist: 0.09,
+    injuryMod: 0.82,
+    shootBoost: 0.03
+  },
+
+  // --- UR (4種類) ---
   {
     id: 'ur_mambaSoul',
     rarity: 'UR',
@@ -1389,6 +1504,30 @@ const TALENTS = [
     ageResist: 0.20,
     injuryMod: 0.58,
     shootBoost: 0.14
+  },
+  {
+    id: 'ur_blackFlash',
+    rarity: 'UR',
+    name: '【UR】黒き閃光（ブラック・フラッシュ）',
+    desc: '【ぶっちぎり】シュート・パス・身体伸び率 1.85倍／成功率+15%／加齢耐性+0.16。一瞬の閃光で全てを抜き去る。',
+    color: '#ffd166',
+    svg: '<polygon points="25,6 12,24 21,24 18,38 32,19 23,19" fill="#ffd166" stroke="#ff3b6b" stroke-width="1.6"/>',
+    growthMult: { shoot: 1.85, playmaking: 1.85, defense: 1.55, physical: 1.85, iq: 1.70 },
+    ageResist: 0.16,
+    injuryMod: 0.62,
+    shootBoost: 0.15
+  },
+  {
+    id: 'ur_ironFortress',
+    rarity: 'UR',
+    name: '【UR】不落の要塞（アイアン・フォートレス）',
+    desc: '【ぶっちぎり】DF・身体・IQ伸び率 1.90倍／負傷率0.48倍／加齢耐性+0.22。攻め手をことごとく粉砕する絶対防衛。',
+    color: '#ffd166',
+    svg: '<path d="M22 6 L35 12 V23 C35 31 29 36 22 39 C15 36 9 31 9 23 V12 Z" fill="none" stroke="#ffd166" stroke-width="2.8"/><circle cx="22" cy="22" r="5" fill="#ff6b1a"/>',
+    growthMult: { shoot: 1.55, playmaking: 1.60, defense: 1.90, physical: 1.90, iq: 1.90 },
+    ageResist: 0.22,
+    injuryMod: 0.48,
+    shootBoost: 0.08
   }
 ];
 
@@ -1470,101 +1609,85 @@ const STAGES = [
   { id: 'nba',    name: 'NBA（世界最高峰）', seasons: 5, startAge: 22 }
 ];
 
+// All 26 B.League teams with exact rosters and strength-based reqOvr / power
 const B_LEAGUE_TEAMS = [
-  { name: '千葉ジェッツ', reqOvr: 84, salary: '1.5億円', tier: 'CONTENDER', star: '富樫勇樹' },
-  { name: '宇都宮ブレックス', reqOvr: 82, salary: '1.3億円', tier: 'CONTENDER', star: '比江島慎' },
-  { name: '琉球ゴールデンキングス', reqOvr: 80, salary: '1.15億円', tier: 'TOP', star: '松脇圭志' },
-  { name: 'アルバルク東京', reqOvr: 77, salary: '9,500万円', tier: 'TOP', star: '安藤周人' },
-  { name: '川崎ブレイブサンダース', reqOvr: 73, salary: '7,000万円', tier: 'MID', star: '松山駿' },
-  { name: '名古屋ダイヤモンドドルフィンズ', reqOvr: 69, salary: '5,200万円', tier: 'MID', star: '齋藤拓実' },
-  { name: '越谷アルファーズ', reqOvr: 63, salary: '2,800万円', tier: 'DEV', star: 'アンソニー・クレモンズ' }
+  { name: '宇都宮ブレックス', reqOvr: 84, salary: '1.5億円', tier: 'CONTENDER', power: 95, roster: ['比江島慎', 'トレイ・ケルⅢ', 'ギャビン・エドワーズ', 'アイザック・フォトゥ', '鵤誠司'] },
+  { name: '千葉ジェッツ', reqOvr: 84, salary: '1.5億円', tier: 'CONTENDER', power: 95, roster: ['渡邊雄太', '富樫勇樹', 'マット・コステロ', 'ジョナサン・ウィリアムズ', '原修太'] },
+  { name: '琉球ゴールデンキングス', reqOvr: 83, salary: '1.35億円', tier: 'CONTENDER', power: 94, roster: ['デイビッド・ヌワバ', 'キーファー・ラベナ', 'グラント・ジェレット', 'ジャック・クーリー', '大浦颯太'] },
+  { name: 'アルバルク東京', reqOvr: 82, salary: '1.25億円', tier: 'TOP', power: 93, roster: ['テーブス海', '大倉颯太', 'ディー・ジェイ・ホグ', '安藤周人', 'ライアン・ロシター'] },
+  { name: '三遠ネオフェニックス', reqOvr: 81, salary: '1.2億円', tier: 'TOP', power: 92, roster: ['テレンス・デイビス', '佐々木隆成', 'ジョシュ・ハレルソン', 'ヴィット・ブラウン', '湧川颯斗'] },
+  { name: '群馬クレインサンダーズ', reqOvr: 80, salary: '1.15億円', tier: 'TOP', power: 91, roster: ['藤井祐眞', 'コー・フリッピン', 'トレイ・ジョーンズ', 'スタンリー・ジョンソン', 'ケリー・ブラックシアー・ジュニア'] },
+  { name: '広島ドラゴンフライズ', reqOvr: 78, salary: '1.0億円', tier: 'TOP', power: 90, roster: ['寺嶋良', 'クリストファー・スミス', 'ドウェイン・エバンス', 'コフィ・コーバーン', 'ニック・メイヨ'] },
+  { name: '長崎ヴェルカ', reqOvr: 78, salary: '1.0億円', tier: 'TOP', power: 90, roster: ['馬場雄大', 'ジャレル・ブラントリー', 'リーヴァイ・ランドルフ', 'アキル・ミッチェル', '熊谷航'] },
+  { name: '名古屋ダイヤモンドドルフィンズ', reqOvr: 77, salary: '9,500万円', tier: 'TOP', power: 89, roster: ['齋藤拓実', '今村佳太', 'アーロン・ヘンリー', 'スコット・エサトン', 'ライアン・ルーサー'] },
+  { name: '島根スサノオマジック', reqOvr: 76, salary: '8,800万円', tier: 'MID', power: 88, roster: ['ニック・ケイ', 'ジェームズ・マイケル・マカドゥ', 'ジョーダン・ヒース', '岡田侑大', '中村太地'] },
+  { name: 'シーホース三河', reqOvr: 75, salary: '8,200万円', tier: 'MID', power: 88, roster: ['西田優大', 'ダバンテ・ガードナー', 'ショーン・オマラ', 'アーロン・ホワイト', '久保田義章'] },
+  { name: '東京サンロッカーズ', reqOvr: 74, salary: '7,500万円', tier: 'MID', power: 87, roster: ['ジョシュ・ホーキンソン', 'ベンドラメ礼生', '田中大貴', 'ドンテ・グランタム', 'デジョン・ジャロウ'] },
+  { name: 'アルティーリ千葉', reqOvr: 73, salary: '7,000万円', tier: 'MID', power: 87, roster: ['D.J・ニュービル', '安藤誓哉', 'ブランドン・アシュリー', 'デレク・パードン', 'カイ・ソット'] },
+  { name: '川崎ブレイブサンダース', reqOvr: 71, salary: '6,000万円', tier: 'MID', power: 85, roster: ['マット・ボンズ', 'アレックス・カーク', 'モハメド・アリ・アブドゥル・ラフマン', '篠山竜青', '津山尚大'] },
+  { name: '京都ハンナリーズ', reqOvr: 70, salary: '5,500万円', tier: 'MID', power: 85, roster: ['岸本隆一', 'チャールズ・ジャクソン', 'アンジェロ・カロイアロ', 'デメトレ・リバース', '前田悟'] },
+  { name: '大阪エヴェッサ', reqOvr: 69, salary: '5,000万円', tier: 'MID', power: 84, roster: ['セバスチャン・サイズ', 'ジェイムズ・パルマー・ジュニア', 'ディー・ジェイ・ステフェンズ', 'ソン・ギョチャン', '牧隼利'] },
+  { name: '秋田ノーザンハピネッツ', reqOvr: 68, salary: '4,600万円', tier: 'DEV', power: 83, roster: ['マーク・スミス', 'リード・トラビス', 'ヤニー・ウェッツェル', '中山拓哉', '田口成浩'] },
+  { name: 'レバンガ北海道', reqOvr: 67, salary: '4,200万円', tier: 'DEV', power: 83, roster: ['富永啓生', 'ドワイト・ラモス', 'ゲイリー・クラーク', 'マークイーズ・ボールデン', 'ジョン・ハーラー'] },
+  { name: '仙台89ERS', reqOvr: 66, salary: '3,800万円', tier: 'DEV', power: 82, roster: ['ジャレット・カルバー', 'ジェイク・レイマン', 'ネイサン・ブース', 'セルジオ・エルダーウィッチ', '船生誠也'] },
+  { name: '茨城ロボッツ', reqOvr: 65, salary: '3,500万円', tier: 'DEV', power: 82, roster: ['ヴィック・ロー', 'ラウリー・アルキンズ', 'フィン・ディレイニー', 'ティム・ソアレス', '吉井裕鷹'] },
+  { name: '滋賀レイクス', reqOvr: 64, salary: '3,200万円', tier: 'DEV', power: 81, roster: ['游艾喆', 'ゼイビア・スニード', 'ザック・オーガスト', 'ライアン・クリーナー', '岡田泰希'] },
+  { name: '佐賀バルーナーズ', reqOvr: 63, salary: '3,000万円', tier: 'DEV', power: 81, roster: ['デイミアン・ドットソン', 'ナシール・リトル', 'デイビッド・ダジンスキー', '金丸晃輔', '阿部諒'] },
+  { name: '横浜ビー・コルセアーズ', reqOvr: 62, salary: '2,800万円', tier: 'DEV', power: 80, roster: ['キャメロン・マクガスティ', 'アイザイア・リバース', 'マイク・コッツァー', 'カイル・リチャードソン', '並里成'] },
+  { name: '富山グラウジーズ', reqOvr: 60, salary: '2,500万円', tier: 'DEV', power: 79, roster: ['サーディ・ラベナ', 'ブライアン・アンゴラ', 'アミール・シムズ', 'ダラル・ウィリス・ジュニア', '岡田雄三'] },
+  { name: '神戸ストークス', reqOvr: 59, salary: '2,200万円', tier: 'DEV', power: 78, roster: ['ヨーリ・チャイルズ', 'ケーシー・プレイサー', '山口颯斗', '寺園脩斗', 'ファーダウス・アイマク'] },
+  { name: '信州ブレイブウォリアーズ', reqOvr: 58, salary: '2,000万円', tier: 'DEV', power: 78, roster: ['キーボン・ハリス', 'マイク・ダウム', 'マーカス・リー', '古川孝敏', 'エリエット・ドンリー'] }
 ];
 
+// All 30 NBA teams ranked by strength (1位 -> 30位)
 const NBA_TEAMS = [
-  { name: 'ボストン・セルティックス', reqOvr: 98, salary: '$42M', tier: 'DYNASTY', star: 'ジェイソン・テイタム' },
-  { name: 'ロサンゼルス・レイカーズ', reqOvr: 95, salary: '$38M', tier: 'CONTENDER', star: 'ルカ・ドンチッチ' },
-  { name: 'ゴールデンステート・ウォリアーズ', reqOvr: 94, salary: '$35M', tier: 'CONTENDER', star: 'ステフィン・カリー' },
-  { name: 'マイアミ・ヒート', reqOvr: 90, salary: '$26M', tier: 'PLAYOFF', star: 'バム・アデバヨ' },
-  { name: 'シカゴ・ブルズ', reqOvr: 86, salary: '$18M', tier: 'REBUILD', star: 'ジョシュ・ギディー' }
+  { rank: 1,  name: 'ボストン・セルティックス', reqOvr: 103, salary: '$48M', tier: 'DYNASTY #1', power: 118, roster: ['ジェイソン・テイタム', 'ジェイレン・ブラウン', 'デリック・ホワイト', 'ポール・ジョージ', 'ペイトン・プリチャード'] },
+  { rank: 2,  name: 'サンアントニオ・スパーズ', reqOvr: 102, salary: '$46M', tier: 'DYNASTY #2', power: 117, roster: ['ビクター・ウェンバンヤマ', 'ディアーロン・フォックス', 'ステフォン・キャッスル', 'ディラン・ハーパー', 'トバイアス・ハリス'] },
+  { rank: 3,  name: 'ロサンゼルス・レイカーズ', reqOvr: 101, salary: '$45M', tier: 'CONTENDER #3', power: 116, roster: ['ルカ・ドンチッチ', 'レブロン・ジェームズ', 'オースティン・リーブス', 'ウォーカー・ケスラー', 'クエンティン・グライムズ'] },
+  { rank: 4,  name: 'ヒューストン・ロケッツ', reqOvr: 100, salary: '$44M', tier: 'CONTENDER #4', power: 115, roster: ['ケビン・デュラント', 'アルペレン・シェングン', 'フレッド・バンブリート', 'ジャバリ・スミスJr.', 'アメン・トンプソン'] },
+  { rank: 5,  name: 'マイアミ・ヒート', reqOvr: 99,  salary: '$42M', tier: 'CONTENDER #5', power: 114, roster: ['ヤニス・アデトクンボ', 'バム・アデバヨ', 'タイラー・ヒーロー', 'アンドリュー・ウィギンズ', 'ハイメ・ハケスJr.'] },
+  { rank: 6,  name: 'ミネソタ・ティンバーウルブズ', reqOvr: 98, salary: '$40M', tier: 'TOP #6', power: 113, roster: ['アンソニー・エドワーズ', 'ラメロ・ボール', 'ルディ・ゴベア', 'ジェイデン・マクダニエルズ', 'ナズ・リード'] },
+  { rank: 7,  name: 'メンフィス・グリズリーズ', reqOvr: 97, salary: '$38M', tier: 'TOP #7', power: 112, roster: ['ジャ・モラント', 'セドリック・カワード', 'キャム・ブーザー', 'タイ・ジェローム', 'サンティ・アルダマ'] },
+  { rank: 8,  name: 'アトランタ・ホークス', reqOvr: 96, salary: '$36M', tier: 'TOP #8', power: 111, roster: ['ジェイレン・ジョンソン', 'CJ・マッカラム', 'ダイソン・ダニエルズ', 'ニケイル・アレクサンダー・ウォーカー', 'オニエカ・オコング'] },
+  { rank: 9,  name: 'フィラデルフィア・76ers', reqOvr: 96, salary: '$36M', tier: 'TOP #9', power: 111, roster: ['タイリース・マキシー', 'ジェイレン・ブラウン', 'ジョエル・エンビード', 'レブロン・ジェームズ', 'VJ・エッジコム'] },
+  { rank: 10, name: 'ダラス・マーベリックス', reqOvr: 95, salary: '$34M', tier: 'TOP #10', power: 110, roster: ['クーパー・フラッグ', 'カイリー・アービング', 'クレイ・トンプソン', 'PJ・ワシントン', 'デレック・ライブリー2世'] },
+  { rank: 11, name: 'デトロイト・ピストンズ', reqOvr: 94, salary: '$32M', tier: 'PLAYOFF #11', power: 109, roster: ['ケイド・カニングハム', 'ジェイレン・デューレン', 'オーサー・トンプソン', 'ジェイデン・アイビー', 'トバイアス・ハリス'] },
+  { rank: 12, name: 'ポートランド・トレイルブレイザーズ', reqOvr: 94, salary: '$31M', tier: 'PLAYOFF #12', power: 109, roster: ['デイミアン・リラード', 'ジュルー・ホリデー', 'デニ・アブディヤ', 'ドノバン・クリンガン', 'ロバート・ウィリアムズ3世'] },
+  { rank: 13, name: 'オーランド・マジック', reqOvr: 93, salary: '$30M', tier: 'PLAYOFF #13', power: 108, roster: ['パオロ・バンケロ', 'フランツ・ワグナー', 'ジェイレン・サッグス', 'デズモンド・ベイン', 'モーリッツ・ワグナー'] },
+  { rank: 14, name: 'ニューヨーク・ニックス', reqOvr: 93, salary: '$30M', tier: 'PLAYOFF #14', power: 108, roster: ['ジェイレン・ブランソン', 'カール・アンソニー・タウンズ', 'ミケル・ブリッジズ', 'OG・アヌノビー', 'ジョシュ・ハート'] },
+  { rank: 15, name: 'ゴールデンステート・ウォリアーズ', reqOvr: 92, salary: '$29M', tier: 'PLAYOFF #15', power: 107, roster: ['ステフィン・カリー', 'ドレイモンド・グリーン', 'ジミー・バトラー', 'バディ・ヒールド', 'ブランドン・ポジェムスキー'] },
+  { rank: 16, name: 'デンバー・ナゲッツ', reqOvr: 92, salary: '$28M', tier: 'MID #16', power: 107, roster: ['ニコラ・ヨキッチ', 'ジャマール・マレー', 'クリス・ダン', '八村塁', 'デリック・ジョーンズJr.'] },
+  { rank: 17, name: 'インディアナ・ペイサーズ', reqOvr: 91, salary: '$27M', tier: 'MID #17', power: 106, roster: ['タイリース・ハリバートン', 'パスカル・シアカム', 'アンドリュー・ネムハード', 'ベネディクト・マサリン', 'T.J.・マコネル'] },
+  { rank: 18, name: 'オクラホマシティ・サンダー', reqOvr: 91, salary: '$27M', tier: 'MID #18', power: 106, roster: ['シェイ・ギルジャス・アレクサンダー', 'ジェイレン・ウィリアムズ', 'チェット・ホルムグレン', 'アレックス・カルーソ', 'アイザイア・ハーテンシュタイン'] },
+  { rank: 19, name: 'フェニックス・サンズ', reqOvr: 90, salary: '$25M', tier: 'MID #19', power: 105, roster: ['デビン・ブッカー', 'デジャンテ・マレー', 'ディロン・ブルックス', 'マイルズ・ブリッジズ', 'マーク・ウィリアムズ'] },
+  { rank: 20, name: 'トロント・ラプターズ', reqOvr: 89, salary: '$24M', tier: 'MID #20', power: 104, roster: ['スコッティ・バーンズ', 'イマニュエル・クイックリー', 'RJ・バレット', 'カワイ・レナード', 'ヤコブ・ポートル'] },
+  { rank: 21, name: 'シカゴ・ブルズ', reqOvr: 88, salary: '$22M', tier: 'REBUILD #21', power: 103, roster: ['ノーマン・パウエル', 'コビー・ホワイト', 'ジョシュ・ギディー', 'ニコラ・ブーチェビッチ', 'パトリック・ウィリアムズ'] },
+  { rank: 22, name: 'クリーブランド・キャバリアーズ', reqOvr: 88, salary: '$22M', tier: 'REBUILD #22', power: 103, roster: ['ドノバン・ミッチェル', 'ジェームズ・ハーデン', 'ダリアス・ガーランド', 'エバン・モーブリー', 'ジャレット・アレン'] },
+  { rank: 23, name: 'ブルックリン・ネッツ', reqOvr: 87, salary: '$20M', tier: 'REBUILD #23', power: 102, roster: ['トレイ・マーフィー3世', 'マイケル・ブラウンJr.', 'ジュリアス・ランドル', 'ジョーダン・プール', 'デイロン・シャープ'] },
+  { rank: 24, name: 'ワシントン・ウィザーズ', reqOvr: 86, salary: '$18M', tier: 'REBUILD #24', power: 101, roster: ['トレイ・ヤング', 'アンソニー・デイビス', 'ビラル・クリバリー', 'キーショーン・ジョージ', 'アレックス・サー'] },
+  { rank: 25, name: 'シャーロット・ホーネッツ', reqOvr: 85, salary: '$17M', tier: 'REBUILD #25', power: 100, roster: ['ラメロ・ボール', 'ブランドン・ミラー', 'コビー・ホワイト', 'グレイソン・アレン', 'ムーサ・ディアバテ'] },
+  { rank: 26, name: 'ユタ・ジャズ', reqOvr: 84, salary: '$16M', tier: 'REBUILD #26', power: 99, roster: ['ラウリ・マルカネン', 'ジャレン・ジャクソンJr.', 'キヨンテ・ジョージ', 'ダリン・ピーターソン', 'ユスフ・ヌルキッチ'] },
+  { rank: 27, name: 'ニューオーリンズ・ペリカンズ', reqOvr: 83, salary: '$15M', tier: 'REBUILD #27', power: 98, roster: ['ザイオン・ウィリアムソン', 'マイケル・ポーターJr.', 'ジェイレン・グリーン', 'ハーバート・ジョーンズ', 'ジョーダン・プール'] },
+  { rank: 28, name: 'ロサンゼルス・クリッパーズ', reqOvr: 82, salary: '$14M', tier: 'REBUILD #28', power: 97, roster: ['カワイ・レナード', 'ジェームズ・ハーデン', 'イビツァ・ズバッツ', 'アーロン・ゴードン', 'ブルック・ロペス'] },
+  { rank: 29, name: 'サクラメント・キングス', reqOvr: 81, salary: '$13M', tier: 'REBUILD #29', power: 96, roster: ['ドマンタス・サボニス', 'デマー・デローザン', 'ザック・ラビーン', 'マリク・モンク', 'キーガン・マレー'] },
+  { rank: 30, name: 'ミルウォーキー・バックス', reqOvr: 80, salary: '$12M', tier: 'REBUILD #30', power: 95, roster: ['デイミアン・リラード', 'マイルズ・ターナー', 'ボビー・ポーティス', 'カイル・クーズマ', 'ゲイリー・トレントJr.'] }
 ];
 
-// Real 2026-27 roster players mapped by team name (for B.League & NBA)
-const REAL_ROSTER_BY_TEAM = {
-  '千葉ジェッツ': [
-    { name: '富樫勇樹', num: '2', role: 'PG', power: 93 },
-    { name: '渡邊雄太', num: '1', role: 'SF', power: 94 },
-    { name: '金近廉', num: '31', role: 'SF', power: 89 },
-    { name: '田代直希', num: '24', role: 'SG', power: 87 }
-  ],
-  '宇都宮ブレックス': [
-    { name: '比江島慎', num: '6', role: 'SG', power: 92 },
-    { name: '遠藤祐亮', num: '9', role: 'SG', power: 88 },
-    { name: 'アイザック・フォトゥ', num: '25', role: 'PF', power: 90 },
-    { name: 'トレイ・ケル III', num: '3', role: 'SF', power: 89 }
-  ],
-  '琉球ゴールデンキングス': [
-    { name: '松脇圭志', num: '15', role: 'SG', power: 89 },
-    { name: '脇真大', num: '18', role: 'SG', power: 88 },
-    { name: 'キーファー・ラベナ', num: '11', role: 'PG', power: 90 },
-    { name: 'ジャック・クーリー', num: '45', role: 'C', power: 90 }
-  ],
-  'アルバルク東京': [
-    { name: '安藤周人', num: '3', role: 'SG', power: 90 },
-    { name: 'キヨンテ・ジョンソン', num: '12', role: 'SF', power: 91 },
-    { name: 'ディー・ジェイ・ホグ', num: '22', role: 'PF', power: 90 }
-  ],
-  '川崎ブレイブサンダース': [
-    { name: '松山駿', num: '11', role: 'SG', power: 87 },
-    { name: '荒谷裕秀', num: '1', role: 'PG', power: 87 },
-    { name: 'アレックス・カーク', num: '33', role: 'C', power: 90 }
-  ],
-  '名古屋ダイヤモンドドルフィンズ': [
-    { name: '齋藤拓実', num: '2', role: 'PG', power: 90 },
-    { name: 'アイザイア・マーフィー', num: '4', role: 'SG', power: 88 },
-    { name: 'アーロン・ヘンリー', num: '21', role: 'SF', power: 89 }
-  ],
-  '越谷アルファーズ': [
-    { name: 'アンソニー・クレモンズ', num: '10', role: 'PG', power: 87 }
-  ],
-  'ボストン・セルティックス': [
-    { name: 'ジェイソン・テイタム', num: '0', role: 'SF', power: 115 },
-    { name: 'ポール・ジョージ', num: '13', role: 'SF', power: 112 },
-    { name: 'デリック・ホワイト', num: '9', role: 'PG', power: 110 },
-    { name: 'ペイトン・プリチャード', num: '11', role: 'PG', power: 108 }
-  ],
-  'ロサンゼルス・レイカーズ': [
-    { name: 'ルカ・ドンチッチ', num: '77', role: 'PG', power: 116 },
-    { name: 'オースティン・リーブス', num: '15', role: 'SG', power: 112 },
-    { name: 'ウォーカー・ケスラー', num: '14', role: 'C', power: 109 },
-    { name: 'コリン・セクストン', num: '10', role: 'SG', power: 108 }
-  ],
-  'ゴールデンステート・ウォリアーズ': [
-    { name: 'ステフィン・カリー', num: '30', role: 'PG', power: 115 },
-    { name: 'ドレイモンド・グリーン', num: '23', role: 'PF', power: 109 },
-    { name: 'ブランディン・ポジェムスキー', num: '2', role: 'SG', power: 108 },
-    { name: 'クリスタプス・ポルジンギス', num: '7', role: 'C', power: 111 }
-  ],
-  'マイアミ・ヒート': [
-    { name: 'バム・アデバヨ', num: '13', role: 'C', power: 112 },
-    { name: 'ヤニス・アデトクンボ', num: '7', role: 'PF', power: 116 },
-    { name: 'クレイ・トンプソン', num: '11', role: 'SG', power: 108 },
-    { name: 'アンドリュー・ウィギンズ', num: '22', role: 'SF', power: 109 }
-  ],
-  'シカゴ・ブルズ': [
-    { name: 'ジョシュ・ギディー', num: '3', role: 'PG', power: 109 },
-    { name: 'マタス・ブゼリス', num: '14', role: 'SF', power: 107 },
-    { name: 'ニコラス・クラクストン', num: '9', role: 'C', power: 108 },
-    { name: 'バディ・ヒールド', num: '7', role: 'SG', power: 107 }
-  ]
-};
+function buildTeamPlayerObjects(teamObj) {
+  const roles = ['PG', 'SG', 'SF', 'PF', 'C'];
+  const nums = ['2', '6', '11', '23', '34'];
+  return teamObj.roster.map((name, idx) => ({
+    name,
+    num: nums[idx % nums.length],
+    role: roles[idx % roles.length],
+    power: teamObj.power - idx * 2,
+    team: teamObj.name
+  }));
+}
 
-const ALL_BLEAGUE_PLAYERS = Object.entries(REAL_ROSTER_BY_TEAM)
-  .filter(([t]) => B_LEAGUE_TEAMS.some(bt => bt.name === t))
-  .flatMap(([team, list]) => list.map(p => ({ ...p, team })));
-
-const ALL_NBA_PLAYERS = Object.entries(REAL_ROSTER_BY_TEAM)
-  .filter(([t]) => NBA_TEAMS.some(nt => nt.name === t))
-  .flatMap(([team, list]) => list.map(p => ({ ...p, team })));
+function getTeamByName(name) {
+  return B_LEAGUE_TEAMS.find(t => t.name === name) || NBA_TEAMS.find(t => t.name === name) || null;
+}
 
 function generateYouthPlayer(stageId, idx) {
   const surnames = ['佐藤', '鈴木', '高橋', '田中', '伊藤', '渡辺', '山本', '中村', '小林', '加藤', '吉田', '山田', '佐々木', '斎藤'];
@@ -1585,10 +1708,10 @@ function getStagePlayers(stageId, teamName = null) {
   if (stageId === 'middle' || stageId === 'high') {
     return Array.from({ length: 6 }, (_, i) => generateYouthPlayer(stageId, i));
   }
-  if (teamName && REAL_ROSTER_BY_TEAM[teamName]) {
-    return REAL_ROSTER_BY_TEAM[teamName];
-  }
-  return stageId === 'nba' ? ALL_NBA_PLAYERS : ALL_BLEAGUE_PLAYERS;
+  const found = teamName ? getTeamByName(teamName) : null;
+  if (found) return buildTeamPlayerObjects(found);
+  const fallbackPool = stageId === 'nba' ? NBA_TEAMS : B_LEAGUE_TEAMS;
+  return buildTeamPlayerObjects(fallbackPool[0]);
 }
 
 function getTeammatesForCurrentStage(count = 4) {
@@ -1596,9 +1719,9 @@ function getTeammatesForCurrentStage(count = 4) {
   if (stageId === 'middle' || stageId === 'high') {
     return Array.from({ length: count }, (_, i) => generateYouthPlayer(stageId, i + 10));
   }
-  const roster = REAL_ROSTER_BY_TEAM[game.team] || (stageId === 'nba' ? ALL_NBA_PLAYERS : ALL_BLEAGUE_PLAYERS);
-  const shuffled = [...roster].sort(() => Math.random() - 0.5);
-  return shuffled.slice(0, count);
+  const teamObj = getTeamByName(game.team);
+  const players = teamObj ? buildTeamPlayerObjects(teamObj) : getStagePlayers(stageId, null);
+  return players.slice(0, count);
 }
 
 const ACTIONS = [
@@ -2166,7 +2289,7 @@ function openTeamOfferModal(targetStageIdx) {
   const nextStage = STAGES[targetStageIdx];
   const ovr = calcOvr(game.stats);
   const pool = nextStage.id === 'nba' ? NBA_TEAMS : B_LEAGUE_TEAMS;
-  const margin = 2;
+  const margin = 3;
   const eligible = pool.filter(t => ovr >= t.reqOvr - margin);
 
   document.getElementById('offerTitle').textContent = `${nextStage.name} オファー交渉`;
@@ -2207,13 +2330,14 @@ function openTeamOfferModal(targetStageIdx) {
       `評価（OVR ${ovr}）に基づき、${eligible.length}球団からオファーが届きました。`;
 
     eligible.forEach(t => {
+      const rosterPreview = t.roster.slice(0, 3).join(' / ');
       const card = document.createElement('div');
-      card.className = `offer-card ${t.reqOvr >= 82 || t.reqOvr >= 95 ? 'top' : ''}`;
+      card.className = `offer-card ${t.reqOvr >= 82 || t.reqOvr >= 98 ? 'top' : ''}`;
       card.innerHTML = `
         <div>
           <span class="tag">${t.tier} / 基準OVR ${t.reqOvr}</span>
-          <h4 style="margin:6px 0;font-size:15px;">${t.name}</h4>
-          <p style="font-size:11.5px;color:var(--muted);">主力選手: ${t.star}</p>
+          <h4 style="margin:6px 0;font-size:14.5px;">${t.name}</h4>
+          <p style="font-size:11px;color:var(--muted);">主力: ${rosterPreview}</p>
           <p style="font-size:12px;color:var(--gold);font-weight:700;margin-top:4px;">提示条件: ${t.salary}</p>
         </div>
         <button class="btn btn-primary btn-sm" onclick="acceptOffer(${targetStageIdx}, '${t.name}', '${t.salary}')">このチームと契約</button>
@@ -2273,6 +2397,7 @@ function openMatchModal() {
 
   const stage = STAGES[game.stageIdx];
   let awayName = 'ライバルチーム';
+  let oppTeamObj = null;
   let oppRoster = getStagePlayers(stage.id);
 
   if (stage.id === 'middle') {
@@ -2283,14 +2408,14 @@ function openMatchModal() {
     awayName = oppNames[Math.floor(Math.random() * oppNames.length)];
   } else if (stage.id === 'bleague') {
     const oppPool = B_LEAGUE_TEAMS.filter(t => t.name !== game.team);
-    const oppObj = oppPool[Math.floor(Math.random() * oppPool.length)] || B_LEAGUE_TEAMS[0];
-    awayName = oppObj.name;
-    oppRoster = REAL_ROSTER_BY_TEAM[awayName] || ALL_BLEAGUE_PLAYERS;
+    oppTeamObj = oppPool[Math.floor(Math.random() * oppPool.length)] || B_LEAGUE_TEAMS[0];
+    awayName = oppTeamObj.name;
+    oppRoster = buildTeamPlayerObjects(oppTeamObj);
   } else if (stage.id === 'nba') {
     const oppPool = NBA_TEAMS.filter(t => t.name !== game.team);
-    const oppObj = oppPool[Math.floor(Math.random() * oppPool.length)] || NBA_TEAMS[0];
-    awayName = oppObj.name;
-    oppRoster = REAL_ROSTER_BY_TEAM[awayName] || ALL_NBA_PLAYERS;
+    oppTeamObj = oppPool[Math.floor(Math.random() * oppPool.length)] || NBA_TEAMS[0];
+    awayName = oppTeamObj.name;
+    oppRoster = buildTeamPlayerObjects(oppTeamObj);
   }
 
   const ace = oppRoster[0] || { name: '相手エース', num: '10', role: 'SF', power: 90 };
@@ -2302,7 +2427,8 @@ function openMatchModal() {
   const mates = getTeammatesForCurrentStage(4);
   const ovr = calcOvr(game.stats);
   const isHard = game.mode === 'hard';
-  const oppPower = ace.power + (isHard ? 8 : 3);
+  const baseOppPower = oppTeamObj ? oppTeamObj.power : ace.power;
+  const oppPower = baseOppPower + (isHard ? 7 : 2);
 
   const homePlayers = [
     { id: 'me', label: `${game.num}`, name: game.name, role: game.pos, isMe: true, x: 270, y: 270, tx: 270, ty: 270 },
@@ -2356,7 +2482,8 @@ function openMatchModal() {
   };
 
   setMatchTactic('balanced');
-  document.getElementById('matchTitle').textContent = `${stage.name} ${game.seasonInStage}年目 公式戦（相手エース: ${ace.name}）`;
+  const rankNote = oppTeamObj && oppTeamObj.rank ? `（強さ${oppTeamObj.rank}位 / 主力: ${ace.name}）` : `（主力: ${ace.name}）`;
+  document.getElementById('matchTitle').textContent = `${stage.name} ${game.seasonInStage}年目 公式戦 vs ${awayName}${rankNote}`;
   document.getElementById('homeTeamName').textContent = matchSim.homeName;
   document.getElementById('awayTeamName').textContent = matchSim.awayName;
   document.getElementById('playFeed').innerHTML = '';
@@ -2364,7 +2491,7 @@ function openMatchModal() {
   document.getElementById('btnSkipMatch').classList.remove('hidden');
   document.getElementById('btnPause').textContent = '一時停止';
 
-  pushPlay(`ティップオフ！${ace.name}擁する${awayName}とのフルコート戦開始。`);
+  pushPlay(`ティップオフ！${awayName}（主力: ${ace.name}）とのフルコート戦開始。`);
   updateMatchHUD();
   document.getElementById('matchModal').classList.add('open');
 
