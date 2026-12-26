@@ -845,6 +845,7 @@
     background: linear-gradient(135deg, #ff6b1a, #e11d48, #7c3aed);
     animation: comboPulse 0.9s ease-in-out infinite alternate;
   }
+  .combo-effect { color: #9a3412; font-weight: 800; }
   @keyframes comboPulse {
     from { transform: scale(1); } to { transform: scale(1.09); }
   }
@@ -1617,6 +1618,20 @@
   .team-score { font-weight: 1000; }
   .court-wrap { border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
   .play-feed { border-radius: var(--radius-sm); line-height: 1.55; }
+  /* 音声実況テロップ: 話者を色分け (実況=青 / 解説=ピンク) */
+  .voice-caption {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 6px; padding: 7px 10px;
+    border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 700;
+    background: rgba(15, 23, 42, 0.88); color: #f8fafc;
+  }
+  .voice-caption.hidden { display: none; }
+  .voice-caption .vc-role {
+    flex: 0 0 auto; font-size: 11px; font-weight: 900; letter-spacing: 0.04em;
+    padding: 2px 8px; border-radius: 999px; color: #fff;
+  }
+  .voice-caption .vc-pbp { background: #2563eb; }
+  .voice-caption .vc-analyst { background: #db2777; }
   .box-cell { font-weight: 800; }
   .tac-btn.active, .speed-btn.active {
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -2084,6 +2099,7 @@
       </div>
     </div>
 
+    <div class="voice-caption hidden" id="voiceCaption"><span class="vc-role vc-pbp" id="voiceCaptionRole">実況</span><span id="voiceCaptionText"></span></div>
     <div class="play-feed" id="playFeed"></div>
   </div>
 </div>
@@ -4741,7 +4757,7 @@ function addFollowers(amount, reason = '', silent = false) {
   ensureSocialState();
   const beforeTier = getFollowerTier(game.followers);
   let delta = Math.round(amount || 0);
-  if (delta > 0) delta = Math.round(delta * ((game.effects && game.effects.fanAppeal) || 1) * sponsorFanMult() * (schoolRouteEffect() ? schoolRouteEffect().fan : 1) * currentTeamProfile().fan * diffPick(1, 0.5, 0.24)); // フォロワー増加: ハード0.5倍 / エクストリーム0.24倍（才能の人気補正は増幅）
+  if (delta > 0) delta = Math.round(delta * ((game.effects && game.effects.fanAppeal) || 1) * sponsorFanMult() * (schoolRouteEffect() ? schoolRouteEffect().fan : 1) * currentTeamProfile().fan * diffPick(1, 0.5, 0.24) * (1 + comboBonus().followers)); // フォロワー増加: ハード0.5倍 / エクストリーム0.24倍＋コンボ補正（才能の人気補正は増幅）
   const before = game.followers;
   game.followers = Math.max(0, before + delta);
   const actual = game.followers - before;
@@ -4790,7 +4806,7 @@ function checkAchievements() {
       game.achievements.push(a.id);
       addLog(`🏅 実績解除「${a.icon} ${a.name}」！`, 'lb');
       // 実績ボーナスは再帰を避けるため直接加算
-      const bonus = Math.round(200 * Math.pow(3, game.stageIdx || 0) * diffPick(1, 0.5, 0.24));
+      const bonus = Math.round(200 * Math.pow(3, game.stageIdx || 0) * diffPick(1, 0.5, 0.24) * (1 + comboBonus().followers));
       game.followers += bonus;
       game.lastFollowerDelta = bonus;
       game.peakFollowers = Math.max(game.peakFollowers || 0, game.followers);
@@ -4889,8 +4905,32 @@ function showDopaToast(text) {
 }
 
 /* ---------- ドパ要素2: コンボ / 節目祝福 / 抽選 / ベストプレー / 即時フィードバック ----------
-   興奮は演出・頻度・フィードバックで作る。数値報酬は抽選の小額のみで、
-   難易度係数付き・能力インフレなし (難易度設計を崩さない)。 */
+   良い出来事が続くと勢いが付き、成長・試合活躍・フォロワー増加に
+   小さな上乗せが入る。効果は最大でも成長+10%程度に抑え、
+   難易度設計を大きく崩さない。表示文は comboBonus() から生成する。 */
+function comboBonus(combo) {
+  const n = combo == null ? ((typeof game !== 'undefined' && game && game.dopaCombo) || 0) : combo;
+  if (n >= 8) return { growth: 0.10, perf: 0.03, followers: 0.15 };
+  if (n >= 5) return { growth: 0.06, perf: 0.02, followers: 0.10 };
+  if (n >= 3) return { growth: 0.03, perf: 0.01, followers: 0.05 };
+  return { growth: 0, perf: 0, followers: 0 };
+}
+function comboBonusText(combo) {
+  const b = comboBonus(combo);
+  if (!b.growth) return '';
+  return `成長+${Math.round(b.growth * 100)}%・試合活躍+${Math.round(b.perf * 100)}%・フォロワー増加+${Math.round(b.followers * 100)}%`;
+}
+function comboTierText() {
+  const a = comboBonus(3), b = comboBonus(5), c = comboBonus(8);
+  const pct = v => Math.round(v * 100);
+  return `3/5/8コンボで成長+${pct(a.growth)}/${pct(b.growth)}/${pct(c.growth)}%・試合活躍+${pct(a.perf)}/${pct(b.perf)}/${pct(c.perf)}%・フォロワー増加+${pct(a.followers)}/${pct(b.followers)}/${pct(c.followers)}%`;
+}
+function comboNextText(combo) {
+  const n = combo == null ? ((typeof game !== 'undefined' && game && game.dopaCombo) || 0) : combo;
+  if (n >= 8) return '最大効果中';
+  const next = n < 3 ? 3 : n < 5 ? 5 : 8;
+  return `あと${next - n}で${comboBonusText(next)}`;
+}
 function ensureDopaState() {
   if (!game) return;
   if (typeof game.dopaCombo !== 'number') game.dopaCombo = 0;
@@ -4905,15 +4945,22 @@ function bumpCombo(reason) {
   game.dopaCombo += 1;
   game.dopaBestCombo = Math.max(game.dopaBestCombo, game.dopaCombo);
   const n = game.dopaCombo;
-  if (n === 3) { showDopaToast('🔥 3コンボ！勢いが付いてきた'); if (typeof sfx === 'function') sfx('fire'); }
-  else if (n === 5) { showDopaToast('🔥🔥 5コンボ！！止まらない！'); if (typeof sfx === 'function') sfx('fire'); }
-  else if (n === 8) { showRareEffect('🔥🔥🔥 8コンボ！！', '絶好調の波に乗っている'); }
-  else if (n > 8 && n % 4 === 0) { showDopaToast(`🔥 ${n}コンボ継続中！！`); if (typeof sfx === 'function') sfx('clutch'); }
+  if (!game.flags) game.flags = {};
+  if (n === 1 && !game.flags.comboExplained) {
+    game.flags.comboExplained = true;
+    showDopaToast('🔥 コンボ開始！3つ続けるとボーナス');
+    addLog(`🔥 コンボ説明: 実績解除・良い選択・練習大成功・試合の好成績などで+1。${comboTierText()}。悪い選択・怪我・試合評価D・シーズン替わりで0に戻る。`, 'lb');
+  }
+  else if (n === 2) { showDopaToast(`🔥 2コンボ！${comboNextText(n)}`); }
+  else if (n === 3) { showDopaToast(`🔥 3コンボ！${comboBonusText(n)}`); if (typeof sfx === 'function') sfx('fire'); }
+  else if (n === 5) { showDopaToast(`🔥🔥 5コンボ！！${comboBonusText(n)}`); if (typeof sfx === 'function') sfx('fire'); }
+  else if (n === 8) { showRareEffect('🔥🔥🔥 8コンボ！！', `絶好調の波に乗っている（${comboBonusText(n)}）`); }
+  else if (n > 8 && n % 4 === 0) { showDopaToast(`🔥 ${n}コンボ継続中！！${comboBonusText(n)}`); if (typeof sfx === 'function') sfx('clutch'); }
 }
 function breakCombo() {
   if (!game) return;
   ensureDopaState();
-  if (game.dopaCombo >= 3) showDopaToast(`💨 ${game.dopaCombo}コンボで途切れた…また積み上げよう`);
+  if (game.dopaCombo >= 3) showDopaToast(`💨 ${game.dopaCombo}コンボで途切れた（${comboBonusText(game.dopaCombo)}終了）`);
   game.dopaCombo = 0;
 }
 function pushHighlight(text) {
@@ -5089,6 +5136,7 @@ function adjustStat(key, delta, allowDecrease = true) {
     // 能力上昇倍率: ノーマル0.60倍 / ハード0.84倍 / エクストリーム0.78倍 (練習・自然成長・試合・イベント共通)
     // ノーマルは平均プレイで全能力100に張り付かないよう基礎成長を締める (才能と選択で差が付く)
     effectiveDelta *= diffPick(0.60, 0.84, 0.78);
+    effectiveDelta *= 1 + comboBonus().growth; // コンボの勢い: 3/5/8コンボで成長+3/+6/+10%
     // 高校の進路による環境差 (高校在学中のみ)
     if (game.stageIdx === 1 && game.schoolRoute) effectiveDelta *= SCHOOL_ROUTES[game.schoolRoute].growth;
     // 100超えは伸びが緩やかに (150に近づくほど伸びにくい)。
@@ -5196,8 +5244,14 @@ function performAction(actionId) {
     const healGain = restHealAmount();
     game.condition = Math.min(100, game.condition + healGain);
     game.chemistry = Math.min(100, game.chemistry + 4);
-    addLog(`ケア＆休養で調子+${game.condition - beforeCondition}（現在${game.condition}%）。`, 'good');
-    if (game.injury) progressInjuryRecovery(1, 'ケアと休養');
+    addLog(`ケア＆休養で調子+${game.condition - beforeCondition}（現在${game.condition}%）${supportRecoveryBonus() ? `・支えで回復+${supportRecoveryBonus()}` : ''}。`, 'good');
+    if (game.injury) {
+      progressInjuryRecovery(1, 'ケアと休養');
+      // 家族の絆80以上: 看病・生活支援で回復が追加で進むことがある (35%)
+      if (game.injury && Math.random() < relationshipEffects().familyInjuryHelp) {
+        progressInjuryRecovery(1, '家族の支え');
+      }
+    }
   } else {
     const ageMult = getAgeGrowthMultiplier();
     // 才能は伸びしろ: 調子が良い状態の練習でこそ発揮される。調子を崩したままでは才能も活きない
@@ -5247,7 +5301,7 @@ function performAction(actionId) {
 
     if (isHard) msg += `（練習効率×${condFactor.toFixed(2)}）`;
     addLog(msg, d1 >= 2 ? 'good' : '');
-    if (act.stat === 'shoot' && game.slump > 0 && Math.random() < 0.4) {
+    if (act.stat === 'shoot' && game.slump > 0 && Math.random() < 0.4 + relationshipEffects().slumpEscapeBonus / 100) {
       game.slump = 0;
       addLog('😄 シューティング特訓で感覚を取り戻し、スランプを抜け出した！', 'good');
     }
@@ -5920,14 +5974,14 @@ function triggerRandomEvent() {
       tag: 'SLUMP',
       desc: `シュートが入らない日々が続く（残り${game.slump}試合）。どうする？`,
       choices: [
-        { text: `ひたすらシューティング自主練（${game.relationships && game.relationships.family.bond >= 70 ? 75 : 60}%で脱出${game.relationships && game.relationships.family.bond >= 70 ? '・家族の支え' : ''}）`, run: () => {
+        { text: `ひたすらシューティング自主練（${60 + relationshipEffects().slumpEscapeBonus}%で脱出${relationshipEffects().slumpEscapeBonus ? `・支え+${relationshipEffects().slumpEscapeBonus}%` : ''}）`, run: () => {
             game.condition = Math.max(0, game.condition - 6);
-            if (Math.random() < 0.6 + (game.relationships && game.relationships.family.bond >= 70 ? 0.15 : 0)) { game.slump = 0; addLog('😄 自主練で感覚を取り戻し、スランプを抜け出した！', 'good'); }
+            if (Math.random() < 0.6 + relationshipEffects().slumpEscapeBonus / 100) { game.slump = 0; addLog('😄 自主練で感覚を取り戻し、スランプを抜け出した！', 'good'); }
             else addLog('まだ感覚が戻らない…焦らず続けよう。', 'bad');
           } },
-        { text: `${game.bond.name}に相談する（絆+6／${game.relationships && game.relationships.family.bond >= 70 ? 65 : 50}%で脱出${game.relationships && game.relationships.family.bond >= 70 ? '・家族の支え' : ''}）`, run: () => {
+        { text: `${game.bond.name}に相談する（絆+6／${50 + relationshipEffects().slumpEscapeBonus}%で脱出${relationshipEffects().slumpEscapeBonus ? `・支え+${relationshipEffects().slumpEscapeBonus}%` : ''}）`, run: () => {
             gainBond(6, `${game.bond.name}に悩みを相談した`);
-            if (Math.random() < 0.5 + (game.relationships && game.relationships.family.bond >= 70 ? 0.15 : 0)) { game.slump = 0; addLog('😄 仲間の言葉で吹っ切れ、スランプを抜け出した！', 'good'); }
+            if (Math.random() < 0.5 + relationshipEffects().slumpEscapeBonus / 100) { game.slump = 0; addLog('😄 仲間の言葉で吹っ切れ、スランプを抜け出した！', 'good'); }
           } },
         { text: '気分転換にしっかり休む（調子+10）', run: () => {
             game.condition = Math.min(100, game.condition + 10);
@@ -7452,6 +7506,10 @@ function ensureMetaState() {
   }
   ensureSocialState();
   if (typeof game.skillPoints !== 'number') game.skillPoints = 1;
+  if (typeof game.reputation !== 'number') game.reputation = 50;
+  game.reputation = Math.max(0, Math.min(100, game.reputation)); // 評判は0〜100
+  if (typeof game.chemistry !== 'number') game.chemistry = 55;
+  game.chemistry = Math.max(0, Math.min(100, game.chemistry)); // 士気は0〜100
   if (!Array.isArray(game.skills)) game.skills = [];
   if (typeof game.skillUses !== 'number') game.skillUses = 0;
   if (typeof game.money !== 'number') game.money = 0;
@@ -8108,10 +8166,10 @@ function gainBond(amount, reason) {
   game.bond.value = Math.max(0, Math.min(100, game.bond.value + amount));
   if (before < 50 && game.bond.value >= 50) {
     game.chemistry = Math.min(100, game.chemistry + 5);
-    addLog(`🤝 ${game.bond.name}との絆が深まった（絆${game.bond.value}）！チームケミストリー+5。コンビプレーが冴えるはずだ。`, 'good');
+    addLog(`🤝 ${game.bond.name}との絆が深まった（絆${game.bond.value}）！士気+5。コンビシュート成功率+0.6%・シーズンAST+3%の効果が発動した。`, 'good');
   } else if (before < 80 && game.bond.value >= 80) {
     game.chemistry = Math.min(100, game.chemistry + 5);
-    addLog(`🤝 ${game.bond.name}とは阿吽の呼吸（絆${game.bond.value}）！チームケミストリー+5。`, 'lb');
+    addLog(`🤝 ${game.bond.name}とは阿吽の呼吸（絆${game.bond.value}）！士気+5。コンビシュート成功率+1.5%・シーズンAST+6%。`, 'lb');
   } else if (reason) {
     addLog(`🤝 ${reason}（${game.bond.name}との絆 ${game.bond.value}）`, '');
   }
@@ -8169,10 +8227,24 @@ function renderMetaPanels() {
   stateLines.push(`💪 調子: ${game.condition}%（${conditionLabel(game.condition)}・試合活躍×${conditionPerfMult().toFixed(2)}）${game.condition < 45 ? ' ※45%未満は成長減衰・怪我率上昇（調子15%で大体の確率で怪我、0%で怪我確定）' : ''}`);
   if (game.injury) stateLines.push(`🚑 ${injuryStatusText()}`);
   if (game.slump > 0) stateLines.push(`😖 スランプ中（残り${game.slump}試合／シュート成功率-3.5%）`);
-  stateLines.push(`🤝 絆: ${game.bond.name}（${game.bond.value}/100）`);
   if (game.zoneActive) stateLines.push('🔥 ゾーン突入中！（シュート成功率+2%）');
-  if ((game.dopaCombo || 0) >= 2) stateLines.push(`<span class="combo-chip${game.dopaCombo >= 5 ? ' hot' : ''}">🔥 ${game.dopaCombo}コンボ中！</span>（最高${game.dopaBestCombo || 0}）`);
+  {
+    const comboNow = game.dopaCombo || 0;
+    const comboEffect = comboBonusText(comboNow);
+    stateLines.push(`<span class="combo-chip${comboNow >= 5 ? ' hot' : ''}">🔥 ${comboNow}コンボ${comboNow ? '中' : ''}</span>（最高${game.dopaBestCombo || 0}） <span class="combo-effect">${comboEffect ? `現在 ${comboEffect}` : comboNextText(comboNow)}</span><br><span class="combo-effect">${comboTierText()}</span><br><span class="combo-effect">実績・良い選択・好成績などで+1／悪い選択・怪我・試合評価D・シーズン替わりで0</span>`);
+  }
   stateLines.push(seasonMissionLine());
+  {
+    // 士気・評判も効果が見える形に (士気: チームシュート成功率と勝率 / 評判: スカウト評価とSNS)
+    const chemShot = (game.chemistry - 50) * 0.09;
+    const chemWin = (game.chemistry - 50) * 0.2;
+    const repScout = clampN(((game.reputation || 50) - 50) * 0.04, -1, 2);
+    stateLines.push(`🤝 士気（ケミストリー）${game.chemistry}%：チームシュート成功率${fmtSignedPct(chemShot)}・勝率${fmtSignedPct(chemWin)} ／ ⭐ 評判${Math.round(game.reputation || 0)}：スカウト評価${repScout >= 0 ? '+' : ''}${repScout.toFixed(1)}・SNSフォロワー増に反映`);
+    if (game.stageIdx >= 1 && game.stageIdx < 3 && (game.scoutHeat || 0) > 0) {
+      const th = earlyNbaThresholds();
+      stateLines.push(`🔭 NBAスカウト評価${Math.round(game.scoutHeat)}（育成契約の目安${th.devHeat}／正式オファーの目安${th.formalHeat}・突出した活躍を続けないと冷める）`);
+    }
+  }
   stateLines.push(`<span class="rel-line">${relationshipSummaryLine()}</span>`);
   if (game.championships || (game.national && game.national.selections)) {
     stateLines.push(`🏆 優勝${game.championships || 0}回${game.national && game.national.selections ? ` ／ 🇯🇵 代表選出${game.national.selections}回・メダル${game.national.medals.gold + game.national.medals.silver + game.national.medals.bronze}個` : ''}`);
@@ -9323,6 +9395,12 @@ function shotMakeProb(shooter, side, is3, distHoop, defDist, isDunk) {
   p += matchSim.momentum * (side === 'home' ? 0.0022 : -0.0022);
   if (side === 'home') {
     p += (game.chemistry - 50) * 0.0009;
+    // 絆のチームメイトとのコンビプレー (互いのアシストからのシュート成功率アップ)
+    if (game.bond && matchSim.lastPasser && matchSim.time - matchSim.lastPassAt < 2.5
+        && ((shooter.isMe && matchSim.lastPasser.name === game.bond.name)
+          || (shooter.name === game.bond.name && matchSim.lastPasser.isMe))) {
+      p += relationshipEffects().bondShotPct / 100;
+    }
     if (!shooter.isMe && matchSim.clutchBoost === 'team') p += 0.03 + clampN(game.stats.iq - 55, 0, 45) * 0.0005; // 味方を活かす判断
     if (!shooter.isMe && matchSim.isHard) p -= matchSim.isExtreme ? 0.016 : 0.008; // 相手守備全体の固さ
     if (shooter.isMe) {
@@ -9340,8 +9418,7 @@ function shotMakeProb(shooter, side, is3, distHoop, defDist, isDunk) {
           : matchSim.clutchTiming === 'miss' ? -0.02 : 0.04;
         p += timingBonus + clampN(game.stats.iq - 55, 0, 45) * 0.0008; // クラッチはIQが高いほど強い
       }
-      if (getAge() < 18 && game.relationships && game.relationships.partner.stage !== 'none'
-          && game.relationships.partner.affection >= 65) p += 0.012; // 学生時代、応援してくれる存在の前では強い
+      p += relationshipEffects().youthShotPct / 100; // 学生時代、応援してくれる存在の前では強い
       if (game.slump > 0) p -= 0.035;
       if (game.zoneActive) p += 0.02; // ゾーン突入中は手が止まらない
       p += itemTier('shoes') * 0.004 + equipmentSetBonus().shotPct / 100; // シグネチャーシューズ＋装備セット効果
@@ -9362,6 +9439,7 @@ function shotMakeProb(shooter, side, is3, distHoop, defDist, isDunk) {
   } else if (matchSim.tactic === 'defense') {
     p -= 0.018;
   }
+  if (side === 'home' && shooter.isMe) p *= 1 + comboBonus().perf; // コンボの勢い: 最終成功率に+1〜3%
   return clampN(p, 0.07, isDunk ? 0.96 : 0.90);
 }
 
@@ -9789,8 +9867,10 @@ function sfx(name) {
 
 
 /* ---------- 音声実況 (Web Speech API / 外部アセットなし) ----------
-   実況 (男声) と解説 (女声) の2人体制。主要プレーだけを短く読み上げ、
+   実況 (男1人) と解説 (女1人) の2人体制。主要プレーだけを短く読み上げ、
    大きなプレーやクォーター間では短い掛け合いをする。
+   声は一度決めたら固定し、試合中・キャリアを通して入れ替わらない
+   (音声をONにした時点でロック。声一覧の遅延読み込みでも変わらない)。
    デフォルトOFFで、トグル操作を起点に開始。待機キューは最大1ユニット
    (古い実況は捨てる)。4倍速・スキップ・試合終了・画面遷移で停止。 */
 let voiceOn = false;
@@ -9802,12 +9882,14 @@ let voiceTimer = null;
 let voiceLastScoreAt = -99; // 通常得点の間引き用 (実時間秒)
 let voiceLastChatAt = -99;  // 掛け合いの間引き用 (実時間秒)
 let voiceLastBuzzerAt = -99;
+let voiceLastMinorAt = -99;  // リバウンド/FT/ファウル等の間引き用 (実時間秒)
 let voicePrevDiff = 0;      // 逆転・同点検出用 (自軍-相手)
 let voiceMilestones = {};   // 主人公の得点節目を言ったか
 let voiceMatchRef = null;   // 試合が変わったら状態リセット
 let voiceLastTpl = {};      // テンプレートの連続重複回避
 let jaVoice = null;
-let voiceCast = null;       // { pbp:{voice,pitch,rate}, analyst:{voice,pitch,rate} }
+let voiceCast = null;       // { pbp:{voice,pitch,rate}, analyst:{voice,pitch,rate} } 男1人・女1人で固定
+let voiceCastLocked = false; // ONにした時点で声を固定し、以後は再抽選しない
 
 function voiceSupported() {
   return typeof window !== 'undefined' && !!window.speechSynthesis
@@ -9815,58 +9897,90 @@ function voiceSupported() {
     && typeof SpeechSynthesisUtterance !== 'undefined';
 }
 // 声の名前から男性寄り/女性寄りを推定する (OS/ブラウザの代表的な日本語音声名)
+// Microsoft: Haruka/Sayaka/Ayumi/Nanami/Aoi/Mayu/Shiori=女, Ichiro/Keita=男
+// Apple: Kyoko/O-ren=女, Otoya=男 / Google 日本語=女 / Polly: Mizuki/Kazuha/Tomoko=女, Takumi=男
 function voiceGenderGuess(v) {
   const n = String((v && v.name) || '').toLowerCase();
-  if (/female|woman|女性|女声|haruka|ayumi|sayaka|nanami|kyoko|mizuki|keiko|akiko|yuna|aoi|google 日本語/.test(n)) return 'female';
-  if (/male|man|男性|男声|ichiro|otoya|keita|daichi|takumi|kenji|hiroshi/.test(n)) return 'male';
+  if (/female|woman|女性|女声|haruka|ayumi|sayaka|nanami|kyoko|mizuki|keiko|akiko|yuna|aoi|mayu|shiori|kazuha|tomoko|o-ren|oren|google 日本語/.test(n)) return 'female';
+  if (/(^|[^a-z])male([^a-z]|$)|(^|[^a-z])man([^a-z]|$)|男性|男声|ichiro|otoya|keita|daichi|takumi|kenji|hiroshi|naoki|hideki/.test(n)) return 'male';
   return null;
 }
-function pickVoiceCast() {
-  if (!voiceSupported()) { voiceCast = null; jaVoice = null; return null; }
-  let ja = [];
+function voiceKeyOf(v) {
+  if (!v) return '';
+  return String(v.voiceURI || '') || (String(v.name || '') + '|' + String(v.lang || ''));
+}
+// 同性の中で決定的に選ぶ: 自然音声 (Natural/Neural等) > 既定声 > 一覧順
+function pickGenderVoice(ja, gender, exclude) {
+  const cands = ja.filter(v => v !== exclude && voiceGenderGuess(v) === gender);
+  if (!cands.length) return null;
+  const score = v => (/natural|neural|premium|enhanced/i.test(v.name || '') ? 2 : 0) + (v.default ? 1 : 0);
+  return cands.slice().sort((a, b) => score(b) - score(a))[0];
+}
+function listJaVoices() {
   try {
     const vs = window.speechSynthesis.getVoices() || [];
-    ja = vs.filter(v => /^ja([-_]|$)/i.test(v.lang || '') || /japanese|日本/i.test(v.name || ''));
-  } catch (e) { ja = []; }
-  const male = ja.find(v => voiceGenderGuess(v) === 'male') || null;
-  const female = ja.find(v => voiceGenderGuess(v) === 'female') || null;
+    return vs.filter(v => /^ja([-_]|$)/i.test(v.lang || '') || /japanese|日本/i.test(v.name || ''));
+  } catch (e) { return []; }
+}
+// 男1人 (実況) ・女1人 (解説) を割り当てる。
+// ロック後は再抽選しない (声一覧の遅延読み込み・順序変化でも入れ替わらない)。
+// ロックした声が一覧から消えた場合だけ選び直す。
+function pickVoiceCast() {
+  if (!voiceSupported()) { voiceCast = null; jaVoice = null; return null; }
+  const ja = listJaVoices();
+  if (voiceCastLocked && voiceCast) {
+    const lockedVoices = [voiceCast.pbp.voice, voiceCast.analyst.voice].filter(Boolean);
+    const stillThere = !ja.length || lockedVoices.every(lv => ja.some(v => voiceKeyOf(v) === voiceKeyOf(lv)));
+    if (stillThere) return voiceCast;
+    voiceCastLocked = false; // 声が消えたので選び直して再ロックする
+  }
+  const male = pickGenderVoice(ja, 'male', null);
+  const female = pickGenderVoice(ja, 'female', male);
   if (male && female) {
-    // 男女の声が揃っている環境: そのまま割り当て、ピッチは自然に
+    // 男女の実音声が揃っている: 役ごとに1声へ固定。ピッチ差も付けて聞き分けやすく
     voiceCast = {
-      pbp: { voice: male, pitch: 0.95, rate: 1.14 },
-      analyst: { voice: female, pitch: 1.05, rate: 1.06 }
+      pbp: { voice: male, pitch: 0.88, rate: 1.14 },
+      analyst: { voice: female, pitch: 1.12, rate: 1.05 }
     };
   } else if (ja.length >= 2) {
-    // 性別不明だが2種類以上ある: 別の声同士＋ピッチ差で区別
+    // 片方だけ性別判明、または両方不明: 別の声同士＋しっかりしたピッチ差で区別
     const pbpV = male || ja.find(v => v !== female) || ja[0];
     const anaV = female || ja.find(v => v !== pbpV) || ja[1];
     voiceCast = {
-      pbp: { voice: pbpV, pitch: male ? 0.95 : 0.85, rate: 1.14 },
-      analyst: { voice: anaV, pitch: female ? 1.05 : 1.2, rate: 1.06 }
+      pbp: { voice: pbpV, pitch: male ? 0.88 : 0.8, rate: 1.14 },
+      analyst: { voice: anaV, pitch: female ? 1.12 : 1.25, rate: 1.05 }
     };
   } else if (ja.length === 1) {
-    // 声が1種類だけ: ピッチと速度の差で2人を区別する
+    // 声が1種類だけ: 同じ声をピッチと速度で男役/女役に分ける (元の性別に寄せる)
+    const g = voiceGenderGuess(ja[0]);
     voiceCast = {
-      pbp: { voice: ja[0], pitch: 0.78, rate: 1.16 },
-      analyst: { voice: ja[0], pitch: 1.32, rate: 1.02 }
+      pbp: { voice: ja[0], pitch: g === 'female' ? 0.68 : g === 'male' ? 0.9 : 0.75, rate: 1.15 },
+      analyst: { voice: ja[0], pitch: g === 'female' ? 1.08 : g === 'male' ? 1.38 : 1.3, rate: 1.03 }
     };
   } else {
     // 日本語音声なし: デフォルト音声＋ピッチ差 (lang は ja-JP 指定)
     voiceCast = {
-      pbp: { voice: null, pitch: 0.8, rate: 1.16 },
-      analyst: { voice: null, pitch: 1.3, rate: 1.02 }
+      pbp: { voice: null, pitch: 0.75, rate: 1.15 },
+      analyst: { voice: null, pitch: 1.3, rate: 1.03 }
     };
   }
   jaVoice = voiceCast.pbp.voice;
   return voiceCast;
 }
-function pickJaVoice() {
+// 音声ONの時点で男1人・女1人を確定して固定する
+function lockVoiceCast() {
   const cast = pickVoiceCast();
+  if (cast) voiceCastLocked = true;
+  return cast;
+}
+function pickJaVoice() {
+  const cast = voiceCast || pickVoiceCast();
   return cast ? cast.pbp.voice : null;
 }
 if (voiceSupported()) {
   pickVoiceCast();
-  try { window.speechSynthesis.onvoiceschanged = () => pickVoiceCast(); } catch (e) { /* 非対応でも壊れない */ }
+  // 声一覧が遅れて読み込まれても、ロック前だけ更新する (ロック後は声を変えない)
+  try { window.speechSynthesis.onvoiceschanged = () => { if (!voiceCastLocked) pickVoiceCast(); }; } catch (e) { /* 非対応でも壊れない */ }
 }
 function updateVoiceButton() {
   const b = document.getElementById('btnVoice');
@@ -9881,7 +9995,28 @@ function updateVoiceButton() {
   b.textContent = voiceOn ? '🎙️ 実況ON' : '🎙️ 実況OFF';
   b.title = '実況（男声）と解説（女声）の音声実況';
 }
+// 話者テロップ: 実況 (男・青) / 解説 (女・ピンク) を色分け表示
+function showVoiceCaption(role, text) {
+  try {
+    const cap = document.getElementById('voiceCaption');
+    const roleEl = document.getElementById('voiceCaptionRole');
+    const textEl = document.getElementById('voiceCaptionText');
+    if (!cap || !roleEl || !textEl) return;
+    const isAna = role === 'analyst';
+    roleEl.textContent = isAna ? '解説' : '実況';
+    roleEl.className = 'vc-role ' + (isAna ? 'vc-analyst' : 'vc-pbp');
+    textEl.textContent = text;
+    cap.classList.remove('hidden');
+  } catch (e) { /* 表示できなくても読み上げは続ける */ }
+}
+function hideVoiceCaption() {
+  try {
+    const cap = document.getElementById('voiceCaption');
+    if (cap) cap.classList.add('hidden');
+  } catch (e) { /* 無視 */ }
+}
 function stopVoiceCommentary() {
+  hideVoiceCaption();
   voiceQueue = [];
   voicePending = null;
   voiceSpeaking = false;
@@ -9896,7 +10031,7 @@ function toggleVoiceCommentary() {
   voiceOn = !voiceOn;
   if (voiceOn) {
     ensureAudio(); // ユーザー操作起点 (自動再生制限対策)
-    pickVoiceCast();
+    lockVoiceCast(); // 男1人・女1人をここで固定 (以後入れ替わらない)
     speakLines([
       { role: 'pbp', text: '音声実況を開始します。実況は私が担当します。' },
       { role: 'analyst', text: '解説は私が担当します。よろしくお願いします。' }
@@ -9953,6 +10088,7 @@ function speakOneLine(line) {
   try {
     const cast = voiceCast || pickVoiceCast();
     const who = cast ? cast[line.role] : null;
+    showVoiceCaption(line.role, line.text);
     const u = new SpeechSynthesisUtterance(line.text);
     u.lang = 'ja-JP';
     if (who && who.voice) u.voice = who.voice;
@@ -9988,9 +10124,13 @@ function speakOneLine(line) {
 /* ---------- セリフ生成: テンプレート＋状況＋掛け合い ---------- */
 function pickVoiceTpl(key, arr) {
   if (!arr || !arr.length) return null;
-  let i = Math.floor(Math.random() * arr.length);
-  if (arr.length > 1 && voiceLastTpl[key] === i) i = (i + 1) % arr.length; // 同じ言い回しの連続回避
-  voiceLastTpl[key] = i;
+  const hist = Array.isArray(voiceLastTpl[key]) ? voiceLastTpl[key] : [];
+  const avoid = new Set(hist.slice(-Math.min(3, arr.length - 1))); // 直近使用を避ける
+  let cands = arr.map((_, i) => i).filter(i => !avoid.has(i));
+  if (!cands.length) cands = arr.map((_, i) => i);
+  const i = cands[Math.floor(Math.random() * cands.length)];
+  hist.push(i);
+  voiceLastTpl[key] = hist.slice(-6);
   return arr[i];
 }
 function voiceCtx(text) {
@@ -10046,6 +10186,12 @@ function classifyPlay(text, c) {
   if (/残り1分/.test(t)) return { kind: 'lastMinute', prio: 2 };
   if (/残り24秒/.test(t)) return { kind: 'last24', prio: 2 };
   if (/✨/.test(t) && /の.+！/.test(t)) return { kind: 'skill', prio: 2 };
+  if (/オフェンスリバウンド/.test(t)) return { kind: 'offRebound', prio: 2 };
+  if (/ディフェンスリバウンド/.test(t)) return { kind: 'defRebound', prio: 2 };
+  if (/FT成功/.test(t)) return { kind: 'ftMade', prio: 2 };
+  if (/フリースロー\d+本/.test(t)) return { kind: 'freeThrow', prio: 2 };
+  if (/チャージングファウル|意図的ファウル/.test(t)) return { kind: 'foul', prio: 2 };
+  if (/ショットクロックバイオレーション/.test(t)) return { kind: 'turnover', prio: 2 };
   if (/決まった！/.test(t)) return { kind: 'score', prio: 1 };
   return { kind: '', prio: 0 };
 }
@@ -10054,76 +10200,147 @@ const VOICE_TPL = {
     c => `${c.name}のダンク、決まったー！`,
     c => `豪快！${c.name}が叩き込んだ！`,
     c => `${c.name}、リングに叩きつけた！会場が沸く！`,
-    c => `すごいジャンプだ！${c.name}のダンク！`
+    c => `すごいジャンプだ！${c.name}のダンク！`,
+    c => `飛んだー！${c.name}、豪快なスラムダンク！`,
+    c => `${c.name}が上からねじ込んだ！圧巻のダンク！`,
+    c => `リムが揺れる！${c.name}の力強いダンク！`,
+    c => `これはハイライト級！${c.name}のダンクが決まった！`
   ],
   three: [
     c => `${c.name}の3ポイント、決まった！`,
     c => `外から${c.name}！きれいに決まった！`,
     c => `${c.name}のロングシュートが刺さった！`,
-    c => `3ポイント！${c.name}、迷いなく放った！`
+    c => `3ポイント！${c.name}、迷いなく放った！`,
+    c => `${c.name}、アーチを描いてスリー！`,
+    c => `遠くから${c.name}！見事な3ポイント！`,
+    c => `${c.name}のシュートがネットを揺らした！3点追加！`,
+    c => `ここでスリー！${c.name}が流れを引き寄せる！`
   ],
   score: [
     c => `${c.name}、決めた！`,
     c => `${c.name}のシュートが決まった！`,
     c => `入った！${c.name}の得点！`,
     c => `${c.name}、しっかり沈めた！`,
-    c => `${c.name}が決めて得点を重ねる！`
+    c => `${c.name}が決めて得点を重ねる！`,
+    c => `${c.name}、きれいに決め切った！`,
+    c => `決まった！${c.name}のジャンプシュート！`,
+    c => `${c.name}がリングにねじ込んだ！`,
+    c => `${c.name}、落ち着いて沈めた！`
   ],
   block: [
     c => `${c.name}のブロック！止めた！`,
     c => `シャットアウト！${c.name}が弾き返した！`,
-    c => `${c.name}、上から叩き落とした！`
+    c => `${c.name}、上から叩き落とした！`,
+    c => `壁だ！${c.name}がシュートを封じた！`,
+    c => `${c.name}のブロックショット！会場がどよめく！`,
+    c => `許さない！${c.name}がリングを守った！`
   ],
   steal: [
     c => `${c.name}のスティール！奪った！`,
     c => `読み切った！${c.name}がボールを奪う！`,
-    c => `${c.name}、素早い手さばきでスティール！`
+    c => `${c.name}、素早い手さばきでスティール！`,
+    c => `奪ったー！${c.name}の積極的な守備！`,
+    c => `${c.name}がドリブルを弾き出した！スティール！`,
+    c => `ここでスティール！${c.name}、流れを変える一手！`
   ],
   passcut: [
     c => `パスカット！${c.name}が読み切った！`,
     c => `${c.name}、パスコースを消して奪った！`,
-    c => `インターセプト！${c.name}の読みが冴える！`
+    c => `インターセプト！${c.name}の読みが冴える！`,
+    c => `${c.name}がパスを横取りした！`,
+    c => `読んでいた！${c.name}のパスカット！`
+  ],
+  offRebound: [
+    c => `${c.name}のオフェンスリバウンド！セカンドチャンス！`,
+    c => `拾った！${c.name}が攻撃を繋いだ！`,
+    c => `${c.name}、ゴール下で競り勝った！オフェンスリバウンド！`,
+    c => `まだ終わらない！${c.name}がボールを確保！`
+  ],
+  defRebound: [
+    c => `${c.name}がディフェンスリバウンドを確保！`,
+    c => `しっかり掴んだ！${c.name}のリバウンド！`,
+    c => `${c.name}、ゴール下を制してボールを奪った！`,
+    c => `守り切った！${c.name}がリバウンドを制した！`
+  ],
+  freeThrow: [
+    c => `${c.name}のフリースロー。集中して放つか。`,
+    c => `フリースローの場面。${c.name}がラインに立つ。`,
+    c => `${c.name}、落ち着いてフリースローへ。`
+  ],
+  ftMade: [
+    () => `フリースロー成功！きっちり決めた！`,
+    () => `入った！フリースローを沈めた！`,
+    () => `フリースロー、決まった！`,
+    () => `ラインから確実に決めてきた！`
+  ],
+  foul: [
+    () => `ファウルだ！笛が鳴った！`,
+    () => `ここでファウル。攻守が切り替わる。`,
+    () => `笛が鳴った！ファウルの判定だ。`
+  ],
+  turnover: [
+    () => `ショットクロックバイオレーション！守備が守り切った！`,
+    () => `時間切れだ！ターンオーバー！`,
+    () => `打てなかった！ショットクロックが切れた！`
   ],
   run: [
-    c => `勢いが止まらない！連続得点のランだ！`,
-    c => `一気に流れが傾いた！タイムアウト！`,
-    c => `止まらない攻撃！相手がたまらずタイムアウト！`
+    () => `勢いが止まらない！連続得点のランだ！`,
+    () => `一気に流れが傾いた！タイムアウト！`,
+    () => `止まらない攻撃！相手がたまらずタイムアウト！`,
+    () => `怒涛の連続得点！会場の声援も最高潮だ！`,
+    () => `流れが完全に傾いた！ここでタイムアウト！`
   ],
   bond: [
-    c => `阿吽の呼吸！コンビプレーが決まった！`,
-    c => `息ぴったり！見事な連携プレーだ！`
+    () => `阿吽の呼吸！コンビプレーが決まった！`,
+    () => `息ぴったり！見事な連携プレーだ！`,
+    () => `通じ合っている！完璧なコンビネーション！`,
+    () => `あの呼吸は練習の賜物だ！コンビプレー成功！`
   ],
   skill: [
     c => `出た！${c.name}の必殺技！`,
-    c => `${c.name}、ここで技を繰り出した！`
+    c => `${c.name}、ここで技を繰り出した！`,
+    c => `${c.name}の得意技が炸裂した！`,
+    c => `勝負どころで${c.name}の技が光る！`
   ],
   buzzer: [
     () => `ブザービーター！劇的すぎる一撃だー！`,
-    () => `入ったー！ブザービーター！信じられない！`
+    () => `入ったー！ブザービーター！信じられない！`,
+    () => `決まったー！ブザーと同時の劇的シュート！`,
+    () => `まさか！ブザービーターで会場が揺れる！`
   ],
   clutch: [
     () => `クラッチタイム！勝負どころだ！`,
-    () => `ここが勝負どころ！どう攻める！？`
+    () => `ここが勝負どころ！どう攻める！？`,
+    () => `残りわずか、クラッチタイムに突入だ！`,
+    () => `勝負の時間だ！一本が運命を分ける！`
   ],
   lastMinute: [
     () => `残り1分を切った！一本の重みが跳ね上がる！`,
-    () => `残り1分！目が離せない展開だ！`
+    () => `残り1分！目が離せない展開だ！`,
+    () => `残り1分を切った！駆け引きの時間だ！`
   ],
   last24: [
     () => `残り24秒！ラストポゼッションの攻防へ！`,
-    () => `残り24秒以内！最後の一本が勝敗を分ける！`
+    () => `残り24秒以内！最後の一本が勝敗を分ける！`,
+    () => `残り24秒！最後の攻防が始まる！`
   ],
   injury: [
     () => `あっと、負傷退場だ。大事に至らなければいいが…`,
-    () => `痛そうだ…ベンチへ下がっていく。心配だ。`
+    () => `痛そうだ…ベンチへ下がっていく。心配だ。`,
+    () => `負傷で退場。無理はしてほしくないところだ。`,
+    () => `ああ、痛めた様子だ。ベンチへ向かう。`
   ],
   foulTrouble: [
     c => `ファウルトラブルだ。これで${c.fouls}つ目、守備が慎重になる。`,
-    c => `${c.fouls}ファウル目。次が怖いところだ。`
+    c => `${c.fouls}ファウル目。次が怖いところだ。`,
+    c => `ファウルが嵩んできた。これで${c.fouls}つ目だ。`,
+    c => `${c.fouls}つ目のファウル。プレータイムに響くか。`
   ],
   overtime: [
     () => `同点のため延長戦へ！まだ終わらない！`,
-    () => `決着つかず延長戦！体力勝負になってきた！`
+    () => `決着つかず延長戦！体力勝負になってきた！`,
+    () => `延長戦突入！どちらが先に流れを掴むか！`,
+    () => `同点のまま延長へ！白熱の展開だ！`
   ]
 };
 // 解説 (女声) のコメント: プレー種別ごと
@@ -10131,55 +10348,106 @@ const VOICE_ANALYST = {
   dunk: [
     () => `あの高さから叩き込むのは、そう簡単じゃないんですよ。`,
     () => `会場のボルテージが一気に上がりましたね。`,
-    () => `勢いをつけるには最高のプレーです。`
+    () => `勢いをつけるには最高のプレーです。`,
+    () => `ダンクは2点以上の価値があります。相手へのダメージが大きいですね。`,
+    () => `あの跳躍力、今日は身体がよく動いていますね。`
   ],
   three: [
     () => `あの距離をあのタイミングで打てるのが強みですね。`,
     () => `ディフェンスが寄せきれていませんでした。`,
-    () => `外が決まると、インサイドも空いてきますよ。`
+    () => `外が決まると、インサイドも空いてきますよ。`,
+    () => `シュートフォームが安定していますね。`,
+    () => `あのスリーは流れを変える一本ですよ。`
+  ],
+  score: [
+    () => `いい判断でしたね。無理のないシュートでした。`,
+    () => `あの場面で決め切れるのが頼もしいですね。`,
+    () => `落ち着いたフィニッシュでした。`
   ],
   block: [
     () => `タイミングが完璧でしたね。ファウルにならないのが上手い。`,
-    () => `あれを止められると、相手は攻め方を変えてきますよ。`
+    () => `あれを止められると、相手は攻め方を変えてきますよ。`,
+    () => `ゴール下の存在感がすごいですね。`,
+    () => `飛ぶタイミングを我慢できているのが素晴らしいです。`
   ],
   steal: [
     () => `ボールへの寄せが速いですね。狙ってました。`,
-    () => `ここから速攻に繋げたいところです。`
+    () => `ここから速攻に繋げたいところです。`,
+    () => `守備の圧力が効いていますね。`,
+    () => `あのスティールは相手の集中を削りますよ。`
   ],
   passcut: [
     () => `パスの出所をよく見ていましたね。`,
-    () => `読みの鋭さが光るプレーです。`
+    () => `読みの鋭さが光るプレーです。`,
+    () => `相手のパターンが読めている証拠ですね。`
+  ],
+  offRebound: [
+    () => `オフェンスリバウンドは攻撃の回数を増やしますからね。大きいですよ。`,
+    () => `ゴール下の粘りが光りましたね。`
+  ],
+  defRebound: [
+    () => `リバウンドを制するチームは試合を制しますからね。`,
+    () => `ボックスアウトがしっかりできていました。`
+  ],
+  freeThrow: [
+    () => `フリースローは集中力との勝負ですね。`,
+    () => `ここを決めると流れが落ち着きますよ。`
+  ],
+  ftMade: [
+    () => `きっちり決めてきましたね。`,
+    () => `こういう一本一本が終盤に効いてきます。`
+  ],
+  foul: [
+    () => `ファウルの使い方が終盤の鍵になりますね。`,
+    () => `少し守備が後手に回っていますね。`
+  ],
+  turnover: [
+    () => `守備が最後まで諦めませんでしたね。`,
+    () => `24秒守り切るのは、チーム守備の証ですよ。`
   ],
   run: [
     () => `流れを切るためのタイムアウトですね。立て直せるかどうか。`,
-    () => `こういう時間帯は、まず一本止めることが大事です。`
+    () => `こういう時間帯は、まず一本止めることが大事です。`,
+    () => `勢いの差がそのまま点差になっていますね。`,
+    () => `タイムアウト明けの一本が重要になりますよ。`
   ],
   bond: [
     () => `普段の練習の成果ですね。信頼関係が見えます。`,
-    () => `あの呼吸は、なかなか真似できませんよ。`
+    () => `あの呼吸は、なかなか真似できませんよ。`,
+    () => `アイコンタクトだけで通じ合っていますね。`
   ],
   skill: [
     () => `勝負どころで出せる技があるのは大きいですね。`,
-    () => `あれは止めにくいですよ。`
+    () => `あれは止めにくいですよ。`,
+    () => `相手も警戒していたはずなんですけどね。`
   ],
   buzzer: [
     () => `すごい…！あの場面で決め切る集中力です。`,
-    () => `これは語り継がれる一本になりますね！`
+    () => `これは語り継がれる一本になりますね！`,
+    () => `あの場面で迷わず打てるのがエースの証ですね！`
   ],
   clutch: [
     () => `ここはエースに託すか、チームで攻めるか。判断が問われます。`,
-    () => `一本の重みが全然違いますからね。落ち着いて攻めたいところです。`
+    () => `一本の重みが全然違いますからね。落ち着いて攻めたいところです。`,
+    () => `ファウルゲームになるかどうかも含めて、駆け引きですね。`
   ],
   lastMinute: [
-    () => `ファウルの使い方も含めて、駆け引きの時間ですね。`
+    () => `ファウルの使い方も含めて、駆け引きの時間ですね。`,
+    () => `ここからは一本ごとに時計との戦いですよ。`
+  ],
+  last24: [
+    () => `最後の一本、誰に託すんでしょうね。`,
+    () => `守る側もファウルをするかどうか、判断が難しいところです。`
   ],
   injury: [
     () => `無理はしてほしくないですね。軽傷であることを祈ります。`,
-    () => `チームにとっても痛い離脱です。`
+    () => `チームにとっても痛い離脱です。`,
+    () => `ここは無理せず、しっかり治してほしいですね。`
   ],
   foulTrouble: [
     () => `積極的な守備ができなくなるのが一番痛いんですよね。`,
-    () => `交代のタイミングも難しくなります。`
+    () => `交代のタイミングも難しくなります。`,
+    () => `ここからはファウルを避けながらの守備になりますね。`
   ]
 };
 // 状況に応じた解説コメント (種別コメントの代わりに時々使う)
@@ -10187,10 +10455,16 @@ function voiceSituationLine(c) {
   const pool = [];
   if (c.quarter >= 4 && c.absDiff <= 3) pool.push(`終盤でこの接戦、本当に分からなくなってきましたね。`);
   else if (c.absDiff <= 2 && c.quarter >= 2) pool.push(`点差はわずかです。一本で流れが変わりますよ。`);
-  if (c.absDiff >= 18) pool.push(`点差が開いてきました。追う側はまず守備から立て直したいですね。`);
+  if (c.quarter >= 4 && c.absDiff >= 4 && c.absDiff <= 8) pool.push(`まだ追いつける点差です。守備から流れを変えたいですね。`);
+  if (c.absDiff >= 18 && c.diff > 0) pool.push(`大きくリードしています。油断せずに試合を締めたいですね。`);
+  if (c.absDiff >= 18 && c.diff < 0) pool.push(`点差が開いてきました。追う側はまず守備から立て直したいですね。`);
+  if (c.absDiff >= 10 && c.absDiff < 18) pool.push(`二桁点差になりました。次の数分が大事ですよ。`);
   if (c.mine && c.streak >= 3) pool.push(`${game.name}選手、完全に乗ってますね。止められていません。`);
+  if (c.mine && c.streak >= 2) pool.push(`${game.name}選手、連続得点で勢いに乗っていますね。`);
   if (c.mine && c.mePts >= 20) pool.push(`${game.name}選手はもう${c.mePts}得点。今日は当たってますね。`);
+  if (c.mine && c.mePts >= 30) pool.push(`${game.name}選手は${c.mePts}得点。キャリアに残る試合になっていますね。`);
   if (!c.mine && c.meFga >= 6 && c.meFgm / Math.max(1, c.meFga) <= 0.3) pool.push(`${game.name}選手は少し苦しんでいますね。きっかけが欲しいところです。`);
+  if (c.assist) pool.push(`アシストの${c.assist}選手の視野も素晴らしいですね。`);
   if (c.rivalName && c.aceName === c.rivalName) pool.push(`ライバルの${c.rivalName}選手とのマッチアップ、見応えがありますね。`);
   if (c.type === 'national') pool.push(`日の丸を背負うプレッシャーの中、よく戦っていますね。`);
   if (c.type === 'playoff' && c.isFinal) pool.push(`決勝の舞台はやはり空気が違いますね。`);
@@ -10202,13 +10476,36 @@ const VOICE_PBP_REPLY = [
   () => `そうですね！`,
   () => `なるほど、その通りですね。`,
   () => `いやあ、見事でしたね。`,
-  () => `会場も大盛り上がりです！`
+  () => `会場も大盛り上がりです！`,
+  () => `まさにその通りです！`,
+  () => `解説の言う通り、ここがポイントですね。`,
+  () => `ベンチも総立ちです！`,
+  () => `この勢い、まだ続きそうですね！`
+];
+// 実況から解説への振り (掛け合いの入り)
+const VOICE_PBP_ASK = [
+  () => `どうご覧になりますか？`,
+  () => `このプレー、いかがでしょう？`,
+  () => `解説をお願いします。`
 ];
 function voiceScoreSituation(c) {
-  // スコア状況の一言 (クォーター間・終了時)
-  if (c.diff === 0) return `${c.home}対${c.away}、同点です。`;
+  // スコア状況の一言 (クォーター間・終了時)。言い回しは直近回避で抽選
   const leader = c.diff > 0 ? c.homeName : c.awayName;
-  return `${c.home}対${c.away}、${leader}が${c.absDiff}点リードしています。`;
+  const variants = c.diff === 0 ? [
+    `${c.home}対${c.away}、同点です。`,
+    `${c.home}対${c.away}、互角の展開です。`,
+    `スコアは${c.home}対${c.away}、並んでいます。`
+  ] : c.absDiff >= 15 ? [
+    `${c.home}対${c.away}、${leader}が${c.absDiff}点と大きくリードしています。`,
+    `${c.home}対${c.away}、${leader}が${c.absDiff}点差をつけています。`
+  ] : c.absDiff <= 3 ? [
+    `${c.home}対${c.away}、${leader}が${c.absDiff}点リードの接戦です。`,
+    `${c.home}対${c.away}、わずか${c.absDiff}点差です。`
+  ] : [
+    `${c.home}対${c.away}、${leader}が${c.absDiff}点リードしています。`,
+    `スコアは${c.home}対${c.away}、${leader}が${c.absDiff}点差でリードです。`
+  ];
+  return pickVoiceTpl('scoreSit', variants.map(v => () => v))();
 }
 function buildVoiceLines(kind, c) {
   const now = performance.now() / 1000;
@@ -10229,7 +10526,10 @@ function buildVoiceLines(kind, c) {
     else ana(pickVoiceTpl('tipoffAna', [
       () => `序盤は相手の出方を見ながらの攻防になりそうですね。`,
       () => `${game.name}選手の立ち上がりに注目したいですね。`,
-      () => `まずは守備からリズムを作りたいところです。`
+      () => `まずは守備からリズムを作りたいところです。`,
+      () => `今日はペースの主導権争いになりそうですね。`,
+      () => `リバウンドを制した方が流れを掴みますよ。`,
+      () => `${game.name}選手がどれだけボールに触れるかが鍵ですね。`
     ])());
     voiceLastChatAt = now;
     return lines;
@@ -10237,10 +10537,23 @@ function buildVoiceLines(kind, c) {
   if (kind === 'quarterStart') {
     pbp(`第${c.quarter}クォーター開始！${voiceScoreSituation(c)}`);
     if (chatReady || c.quarter >= 4) {
-      if (c.mePts >= 15) ana(`${game.name}選手はここまで${c.mePts}得点。後半もこの調子を維持できるかですね。`);
-      else if (c.absDiff <= 4) ana(`まだまだ分からない展開です。このクォーターの入りが大事ですね。`);
-      else if (c.diff > 0) ana(`リードを守りながら、さらに点差を広げたいところですね。`);
-      else ana(`追いかける展開です。まず守備で流れを引き寄せたいですね。`);
+      if (c.mePts >= 15) ana(pickVoiceTpl('qAnaHot', [
+        () => `${game.name}選手はここまで${c.mePts}得点。後半もこの調子を維持できるかですね。`,
+        () => `${game.name}選手が${c.mePts}得点と引っ張っていますね。相手の対策にどう応えるかです。`
+      ])());
+      else if (c.absDiff <= 4) ana(pickVoiceTpl('qAnaClose', [
+        () => `まだまだ分からない展開です。このクォーターの入りが大事ですね。`,
+        () => `接戦が続いています。ターンオーバーを減らしたいところですね。`,
+        () => `どちらも譲りませんね。次のランが勝敗を分けそうです。`
+      ])());
+      else if (c.diff > 0) ana(pickVoiceTpl('qAnaLead', [
+        () => `リードを守りながら、さらに点差を広げたいところですね。`,
+        () => `リードはありますが、油断は禁物ですよ。`
+      ])());
+      else ana(pickVoiceTpl('qAnaTrail', [
+        () => `追いかける展開です。まず守備で流れを引き寄せたいですね。`,
+        () => `点差を詰めるには、まず連続で止めることですよ。`
+      ])());
       voiceLastChatAt = now;
     }
     return lines;
@@ -10248,18 +10561,43 @@ function buildVoiceLines(kind, c) {
   if (kind === 'gameEnd') {
     const won = c.diff > 0;
     pbp(`試合終了！${c.home}対${c.away}、${won ? c.homeName : c.awayName}の勝利です！`);
-    if (c.mePts >= 30) ana(`${game.name}選手は${c.mePts}得点の大活躍でしたね。素晴らしい試合でした。`);
+    if (c.mePts >= 30) ana(pickVoiceTpl('endAnaBig', [
+      () => `${game.name}選手は${c.mePts}得点の大活躍でしたね。素晴らしい試合でした。`,
+      () => `${game.name}選手の${c.mePts}得点は圧巻でした。今日の主役ですね。`
+    ])());
     else if (c.mePts >= 15) ana(`${game.name}選手は${c.mePts}得点。${won ? '勝利に大きく貢献しましたね。' : '奮闘しましたが、届きませんでしたね。'}`);
-    else ana(won ? `チーム一丸で掴んだ勝利ですね。` : `悔しい敗戦です。次に活かしてほしいですね。`);
+    else ana(won ? pickVoiceTpl('endAnaWin', [
+      () => `チーム一丸で掴んだ勝利ですね。`,
+      () => `全員で守り切った勝利でしたね。`
+    ])() : pickVoiceTpl('endAnaLose', [
+      () => `悔しい敗戦です。次に活かしてほしいですね。`,
+      () => `課題も見えた試合でした。次に期待しましょう。`
+    ])());
     voiceLastChatAt = now;
     return lines;
   }
   if (!tpl) return lines;
   pbp(tpl);
+  // アシストがあれば時々実況が添える
+  if (c.assist && (kind === 'score' || kind === 'three' || kind === 'dunk') && Math.random() < 0.6) {
+    pbp(pickVoiceTpl('assist', [
+      () => `アシストは${c.assist}！`,
+      () => `${c.assist}の絶妙なパスから決まった！`,
+      () => `お膳立てしたのは${c.assist}だ！`
+    ])());
+  }
   // 逆転・同点は実況が一言添える
   if ((kind === 'score' || kind === 'three' || kind === 'dunk')) {
-    if (voicePrevDiff !== 0 && c.diff === 0) pbp(`同点に追いついた！`);
-    else if (voicePrevDiff !== 0 && Math.sign(c.diff) !== Math.sign(voicePrevDiff)) pbp(`逆転だ！`);
+    if (voicePrevDiff !== 0 && c.diff === 0) pbp(pickVoiceTpl('tie', [
+      () => `同点に追いついた！`,
+      () => `並んだ！同点だ！`,
+      () => `追いついたー！試合が振り出しに戻った！`
+    ])());
+    else if (voicePrevDiff !== 0 && Math.sign(c.diff) !== Math.sign(voicePrevDiff)) pbp(pickVoiceTpl('reverse', [
+      () => `逆転だ！`,
+      () => `逆転に成功！会場が沸く！`,
+      () => `ひっくり返したー！逆転だ！`
+    ])());
   }
   // 主人公の得点節目
   let milestone = 0;
@@ -10268,10 +10606,14 @@ function buildVoiceLines(kind, c) {
     if (milestone) voiceMilestones[milestone] = true;
   }
   // 解説の掛け合い (大きなプレー中心、頻度は間引く)
-  const chatChance = { dunk: 0.8, three: 0.55, block: 0.6, steal: 0.5, passcut: 0.5, run: 0.85, bond: 0.75, skill: 0.5, buzzer: 1, clutch: 1, injury: 0.8, foulTrouble: 0.6, lastMinute: 0.7, last24: 0.5 }[kind] || 0;
+  const chatChance = { dunk: 0.8, three: 0.55, score: 0.18, block: 0.6, steal: 0.5, passcut: 0.5, offRebound: 0.35, defRebound: 0.3, freeThrow: 0.3, ftMade: 0.25, foul: 0.3, turnover: 0.45, run: 0.85, bond: 0.75, skill: 0.5, buzzer: 1, clutch: 1, injury: 0.8, foulTrouble: 0.6, lastMinute: 0.7, last24: 0.5 }[kind] || 0;
   const wantChat = milestone > 0 || (chatChance > 0 && Math.random() < chatChance && (chatReady || kind === 'buzzer' || kind === 'clutch'));
   if (wantChat) {
-    if (milestone) ana(`${game.name}選手、これで${milestone}得点に到達です！`);
+    if (milestone) ana(pickVoiceTpl('milestone', [
+      () => `${game.name}選手、これで${milestone}得点に到達です！`,
+      () => `${game.name}選手が${milestone}得点の大台に乗りましたね！`,
+      () => `節目の${milestone}得点です。${game.name}選手、止まりませんね！`
+    ])());
     else {
       const sit = Math.random() < 0.35 ? voiceSituationLine(c) : null;
       const anaTpl = VOICE_ANALYST[kind] ? pickVoiceTpl('ana_' + kind, VOICE_ANALYST[kind])(c) : null;
@@ -10279,6 +10621,7 @@ function buildVoiceLines(kind, c) {
       if (line) ana(line);
     }
     if (lines.length >= 2 && Math.random() < 0.3) pbp(pickVoiceTpl('reply', VOICE_PBP_REPLY)());
+    else if (lines.length >= 2 && Math.random() < 0.12) pbp(pickVoiceTpl('ask', VOICE_PBP_ASK)());
     voiceLastChatAt = now;
   }
   return lines;
@@ -10305,6 +10648,12 @@ function maybeSpeakPlay(text) {
     // 通常得点は間引く (最短4秒間隔)。主人公の得点は優先して読む
     if (!c.mine && now - voiceLastScoreAt < 4) { voicePrevDiff = c.diff; return; }
     voiceLastScoreAt = now;
+  }
+  if (['offRebound', 'defRebound', 'ftMade', 'freeThrow', 'foul', 'turnover'].includes(kind)) {
+    // 軽微なプレーは時々だけ読む (最短10秒間隔＋確率。主人公絡みは優先)
+    if (now - voiceLastMinorAt < 10) return;
+    if (!c.mine && Math.random() < 0.55) return;
+    voiceLastMinorAt = now;
   }
   const lines = buildVoiceLines(kind, c);
   if (kind === 'score' || kind === 'three' || kind === 'dunk') voicePrevDiff = c.diff;
@@ -11006,7 +11355,7 @@ function simulateBackgroundSeason(featuredBox, featuredWon) {
   const bgGames = Math.max(0, gamesPlayed - (featuredBox ? 1 : 0));
 
   // 期待値 (注目試合の平均と乖離しない水準)
-  const condAdj = conditionPerfMult() * 0.99; // 調子が良いほどシーズン平均も伸びる (遠征・連戦分は少し削られる)
+  const condAdj = conditionPerfMult() * 0.99 * (1 + comboBonus().perf); // 調子とコンボの勢いでシーズン平均も伸びる (遠征・連戦分は少し削られる)
   const injuryAdj = (sev >= 3 ? 0.75 : sev === 2 ? 0.88 : sev === 1 ? 0.95 : 1) * (game.rehabGames > 0 ? 0.85 : 1);
   const basePpg = [10.5, 12.5, 16.5, 20.5][game.stageIdx] || 12;
   // エクストリームはシーズン平均も厳しく: 基礎得点を削り、能力差の傾きを強め、
@@ -11025,9 +11374,10 @@ function simulateBackgroundSeason(featuredBox, featuredWon) {
   const ptsPerFga = 2 * (1 - threeShare) * twoPct + 3 * threeShare * threePct + 0.22 * ftPct;
   const expFga = clampN(expPpg / Math.max(0.6, ptsPerFga), 2, 32);
   const stageStatMult = [0.85, 0.95, 1.05, 1.12][game.stageIdx] || 1;
-  const condStatMult = 0.90 + game.condition * 0.002; // 調子でスタッツ全般が増減 (100%で×1.10 / 30%で×0.96)
+  const condStatMult = (0.90 + game.condition * 0.002) * (1 + comboBonus().perf); // 調子とコンボでスタッツ全般が増減 (調子100%で×1.10 / 30%で×0.96)
   const expAst = clampN((1.2 + (game.stats.playmaking - 45) * 0.055 + (game.stats.iq - 50) * 0.02)
-    * tendency.pass * usageAdj * stageStatMult * condStatMult, 0.3, 12);
+    * tendency.pass * usageAdj * stageStatMult * condStatMult
+    * (1 + relationshipEffects().bondAstPct / 100), 0.3, 12); // 絆の相手とのコンビでAST増
   const expReb = clampN((3.0 + (game.stats.physical - 45) * 0.09) * tendency.reb * stageStatMult * condStatMult, 0.5, 16);
   const expStl = clampN((0.5 + (game.stats.defense - 45) * 0.012) * tendency.steal * condStatMult, 0.1, 3.2);
   const expBlk = clampN((0.25 + (game.stats.defense - 45) * 0.010 + (game.stats.physical - 45) * 0.006)
@@ -11379,6 +11729,73 @@ function drawCrowd(ctx, time) {
   ctx.restore();
 }
 
+/* ---------- 選手名ラベル (全10人・重なり回避) ----------
+   半透明の帯＋白文字でコート上でも読める形。主人公は青地＋金枠、
+   味方は橙地、相手は赤地。密集時は候補位置から重ならない場所を選ぶ
+   (優先順位: 主人公 > ボール保持者 > 相手エース > その他)。
+   10人×候補8箇所の単純計算なので毎フレームでも軽い。 */
+const nameLabelWidthCache = new Map();
+function shortPlayerName(name, isMe) {
+  let n = String(name || '').trim();
+  const parts = n.split(/[\s　・]+/).filter(Boolean);
+  if (parts.length > 1) n = parts[0]; // 「渡辺 湊」→「渡辺」
+  const max = isMe ? 8 : 6;
+  if (n.length > max) n = n.slice(0, max - 1) + '…';
+  return n;
+}
+function drawNameLabels(ctx, players, w, h) {
+  const FONT = '800 15px sans-serif';
+  const LH = 19; // ラベル高さ
+  ctx.save();
+  ctx.font = FONT;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const prio = p => p.isMe ? 0 : (matchSim && p === matchSim.ballHolder) ? 1 : p.isAce ? 2 : 3;
+  const ordered = players.slice().sort((a, b) => prio(a) - prio(b) || a.y - b.y);
+  const placed = []; // 配置済みラベルの矩形
+  const overlaps = (x, y, lw) => {
+    let area = 0;
+    for (const r of placed) {
+      const ox = Math.min(x + lw / 2, r.x + r.w / 2) - Math.max(x - lw / 2, r.x - r.w / 2);
+      const oy = Math.min(y + LH / 2, r.y + LH / 2) - Math.max(y - LH / 2, r.y - LH / 2);
+      if (ox > 0 && oy > 0) area += ox * oy;
+    }
+    return area;
+  };
+  // 候補オフセット (頭上を基本に、上下左右へ逃がす)
+  const CANDS = [[0, -30], [0, 30], [-34, -24], [34, -24], [-34, 24], [34, 24],
+    [0, -50], [0, 50], [-58, -38], [58, -38], [-58, 38], [58, 38],
+    [-72, 0], [72, 0], [0, -72], [0, 72]];
+  for (const p of ordered) {
+    const text = shortPlayerName(p.name, p.isMe);
+    if (!text) continue;
+    let tw = nameLabelWidthCache.get(text);
+    if (tw === undefined) { tw = ctx.measureText(text).width; nameLabelWidthCache.set(text, tw); }
+    const lw = tw + 12;
+    const baseY = (p._drawCy !== undefined ? p._drawCy : p.y);
+    let best = null;
+    for (const [dx, dy] of CANDS) {
+      const x = clampN(p.x + dx, lw / 2 + 2, w - lw / 2 - 2);
+      const y = clampN(baseY + dy, LH / 2 + 2, h - LH / 2 - 2);
+      const ov = overlaps(x, y, lw);
+      if (ov === 0) { best = { x, y }; break; }
+      if (!best || ov < best.ov) best = { x, y, ov };
+    }
+    placed.push({ x: best.x, y: best.y, w: lw });
+    // 半透明の帯
+    ctx.fillStyle = p.isMe ? 'rgba(3,105,161,0.92)'
+      : p.side === 'home' ? 'rgba(194,65,12,0.82)' : 'rgba(190,18,60,0.82)';
+    const rx = best.x - lw / 2, ry = best.y - LH / 2;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(rx, ry, lw, LH, 6);
+    else ctx.rect(rx, ry, lw, LH);
+    ctx.fill();
+    if (p.isMe) { ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, best.x, best.y + 0.5);
+  }
+  ctx.restore();
+}
 function drawCourt() {
   const canvas = document.getElementById('courtCanvas');
   if (!canvas) return;
@@ -11619,12 +12036,7 @@ function drawCourt() {
     ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 2;
     ctx.fillText(p.label, p.x, cy + 5);
     ctx.shadowBlur = 0;
-    // 名前 (自分と相手エース)
-    if (p.isMe || p.idx === 0) {
-      ctx.font = '700 10px sans-serif';
-      ctx.fillStyle = p.isMe ? '#075985' : '#881337';
-      ctx.fillText(p.name, p.x, cy - 24);
-    }
+    p._drawCy = cy; // 名前ラベルの基準位置 (全員分を後でまとめて描く)
     // 疲労表示 (自分のみ小バー)
     if (p.isMe) {
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
@@ -11635,6 +12047,7 @@ function drawCourt() {
     ctx.restore();
   };
   all.forEach(drawPlayer);
+  drawNameLabels(ctx, all, w, h); // 全10選手の名前 (重なり回避付き・最前面)
 
   // ボール (影+高さ+回転する縫い目)
   const bx = matchSim.ballX, by = matchSim.ballY, bh = matchSim.ballH;
@@ -11981,12 +12394,131 @@ function partnerStageLabel() {
   const label = { crush:'気になる存在', dating:'交際中', engaged:'婚約中', married:'結婚' }[p.stage] || p.stage;
   return `${p.name}（${label}・${partnerTypeOf(p).label}・好感度${p.affection}${p.children ? `・子供${p.children}人` : ''}）`;
 }
-function relationshipSummaryLine() {
-  ensureRelationshipState();
+/* 人間関係の効果はここで一元計算し、表示と実計算で共有する (表示と実効果を一致させる)。
+   効果は「支えが少し効く」程度に抑え、難易度設計を崩さない。 */
+function relationshipEffects() {
+  // 試合中のシュート判定からも呼ばれるため、状態が揃っていれば初期化を省略する
+  const r0 = game.relationships;
+  if (!r0 || !r0.coach || !r0.family || !r0.partner || r0.coach.team !== game.team) ensureRelationshipState();
   const r = game.relationships;
-  const youthNote = getAge() < 18 && r.partner.stage !== 'none'
-    ? (r.partner.affection >= 75 ? '（浮かれ気味・練習効率-3%）' : r.partner.affection >= 50 ? '（応援が力に・練習効率+1%）' : '') : '';
-  return `👨‍🏫 ${r.coach.name} 信頼${r.coach.trust} ／ 👨‍👩‍👧 家族の絆${r.family.bond} ／ 💗 ${partnerStageLabel()}${youthNote} ／ ⚔️ ライバル敬意${game.rival ? game.rival.respect : '-'}`;
+  const family = r.family.bond;
+  const trust = r.coach.trust;
+  const bondVal = game.bond ? game.bond.value : 0;
+  const respect = game.rival && typeof game.rival.respect === 'number' ? game.rival.respect : 30;
+  const partner = r.partner;
+  const hasPartner = partner.stage !== 'none' && !!partner.name;
+  const aff = hasPartner ? partner.affection : 0;
+  // 家族: 休養回復 / スランプ脱出 / 練習の集中 / 怪我回復支援 / 引退評価
+  const familyRest = family >= 85 ? 4 : family >= 75 ? 3 : family >= 60 ? 1 : 0;
+  const familySlump = family >= 70 ? 15 : family >= 55 ? 7 : 0;
+  const familyTrainPct = (family - 50) * 0.04;
+  const familyInjuryHelp = family >= 80 ? 0.35 : 0; // 休養時に回復+1が追加で進む確率
+  // 恋愛: 休養回復 / スランプ脱出 / シーズン開始の支え / 学生時代の応援と浮かれ / 性格補正
+  const partnerRest = hasPartner ? (aff >= 65 ? 2 : 0) + (partnerTypeOf(partner).id === 'cheer' ? 1 : 0) : 0;
+  const partnerSlump = hasPartner ? (aff >= 70 ? 8 : aff >= 55 ? 4 : 0) : 0;
+  const partnerSeasonSupport = hasPartner && ['dating','engaged','married'].includes(partner.stage) && aff >= 65;
+  const youthShotPct = hasPartner && getAge() < 18 && aff >= 65 ? 1.2 : 0;
+  let partnerTrainMult = 1;
+  if (hasPartner && getAge() < 18) {
+    if (aff >= 75) partnerTrainMult *= 0.97;
+    else if (aff >= 50) partnerTrainMult *= 1.01;
+  }
+  if (hasPartner) {
+    const pt = partnerTypeOf(partner).id;
+    if (pt === 'strict') partnerTrainMult *= 1.01;
+    else if (pt === 'sporty') partnerTrainMult *= 1.005;
+  }
+  // 監督: 使用率 / 練習の質 (出場時間は currentRoleInfo でも信頼を反映)
+  const coachUsage = trust >= 75 ? 1.10 : trust >= 60 ? 1.05 : trust <= 30 ? 0.90 : trust <= 42 ? 0.95 : 1.0;
+  const coachTrainPct = (trust - 50) * 0.08;
+  // チームメイトの絆: コンビプレーのシュート成功率 / シーズンAST / パス回り
+  const bondShotPct = bondVal >= 80 ? 1.5 : bondVal >= 65 ? 1.0 : bondVal >= 50 ? 0.6 : 0;
+  const bondAstPct = bondVal >= 80 ? 6 : bondVal >= 50 ? 3 : 0;
+  // ライバル敬意: 高め合う刺激で練習効率が上がる (冷えた関係では少し下がる)
+  const rivalTrainPct = respect >= 80 ? 2 : respect >= 60 ? 1 : respect <= 20 ? -1 : 0;
+  const trainingMult = (1 + (coachTrainPct + familyTrainPct + rivalTrainPct) / 100) * partnerTrainMult;
+  // 引退評価「支えてくれた人々」最大+2.0pt (LEGEND条件そのものは変えない)
+  const retireSupportPts = Math.round((
+    (family >= 80 ? 0.8 : family >= 60 ? 0.4 : 0)
+    + (hasPartner && aff >= 70 ? (['engaged','married'].includes(partner.stage) ? 0.7 : 0.4) : 0)
+    + (bondVal >= 80 ? 0.3 : 0)
+    + (respect >= 70 ? 0.2 : 0)) * 10) / 10;
+  return {
+    family, trust, bondVal, respect, aff, hasPartner,
+    familyRest, familySlump, familyTrainPct, familyInjuryHelp,
+    partnerRest, partnerSlump, partnerSeasonSupport, youthShotPct, partnerTrainMult,
+    restBonus: familyRest + partnerRest,
+    slumpEscapeBonus: Math.min(20, familySlump + partnerSlump), // 支えの合計は+20%まで
+    coachUsage, coachTrainPct, bondShotPct, bondAstPct, rivalTrainPct,
+    trainingMult, retireSupportPts
+  };
+}
+function fmtSignedPct(v, digits) {
+  const d = digits === undefined ? 1 : digits;
+  return `${v > 0 ? '+' : ''}${v.toFixed(d)}%`;
+}
+function relationshipEffectLines() {
+  const e = relationshipEffects();
+  const r = game.relationships;
+  const lines = [];
+  // 家族
+  {
+    const parts = [];
+    if (e.familyRest) parts.push(`休養回復+${e.familyRest}`);
+    if (e.familySlump) parts.push(`スランプ脱出+${e.familySlump}%`);
+    parts.push(`練習${fmtSignedPct(e.familyTrainPct)}`);
+    if (e.familyInjuryHelp) parts.push('休養で怪我回復が進みやすい');
+    const next = e.family < 55 ? '55でスランプ脱出+7%'
+      : e.family < 60 ? '60で休養回復+1'
+      : e.family < 70 ? '70でスランプ脱出+15%'
+      : e.family < 75 ? '75で休養回復+3'
+      : e.family < 80 ? '80で怪我回復支援'
+      : e.family < 85 ? '85で休養回復+4' : '';
+    lines.push(`👨‍👩‍👧 家族の絆${e.family}：${parts.join('・')}${next ? `（次は${next}）` : ''}`);
+  }
+  // チームメイト
+  {
+    const parts = e.bondShotPct
+      ? [`コンビシュート成功率+${e.bondShotPct.toFixed(1)}%`, `シーズンAST+${e.bondAstPct}%`, '互いにパスが回りやすい']
+      : ['効果なし'];
+    const next = e.bondVal < 50 ? '50でコンビ効果が発動'
+      : e.bondVal < 65 ? '65で成功率+1.0%'
+      : e.bondVal < 80 ? '80で成功率+1.5%・AST+6%' : '';
+    lines.push(`🤝 絆 ${game.bond.name}（${e.bondVal}/100）：${parts.join('・')}${next ? `（次は${next}）` : ''}`);
+  }
+  // 監督
+  {
+    const next = e.trust < 43 ? '43で使用率の低下が解消'
+      : e.trust < 60 ? '60で使用率×1.05'
+      : e.trust < 75 ? '75で使用率×1.10' : '';
+    lines.push(`👨‍🏫 ${r.coach.name} 信頼${e.trust}：使用率×${e.coachUsage.toFixed(2)}・練習${fmtSignedPct(e.coachTrainPct)}・出場時間にも反映${next ? `（次は${next}）` : ''}`);
+  }
+  // ライバル
+  {
+    const cur = e.rivalTrainPct ? `練習${fmtSignedPct(e.rivalTrainPct, 0)}（高め合う刺激）` : '効果なし';
+    const next = e.respect <= 20 ? '21で練習-1%が解消'
+      : e.respect < 60 ? '60で練習+1%'
+      : e.respect < 80 ? '80で練習+2%' : '';
+    lines.push(`⚔️ ライバル${game.rival ? game.rival.name : ''} 敬意${e.respect}：${cur}${next ? `（次は${next}）` : ''}`);
+  }
+  // 恋愛
+  if (e.hasPartner) {
+    const parts = [];
+    if (e.partnerRest) parts.push(`休養回復+${e.partnerRest}`);
+    if (e.partnerSlump) parts.push(`スランプ脱出+${e.partnerSlump}%`);
+    if (e.partnerSeasonSupport) parts.push('シーズン開始に調子+4・士気+2');
+    if (e.youthShotPct) parts.push(`試合シュート成功率+${e.youthShotPct.toFixed(1)}%`);
+    if (Math.abs(e.partnerTrainMult - 1) >= 0.001) parts.push(`練習${fmtSignedPct((e.partnerTrainMult - 1) * 100)}`);
+    if (!parts.length) parts.push('効果なし（好感度55でスランプ脱出+4%）');
+    lines.push(`💗 ${partnerStageLabel()}：${parts.join('・')}`);
+  } else {
+    lines.push('💗 恋愛：なし（支えてくれる存在がいると休養・スランプ脱出が楽になる）');
+  }
+  if (e.retireSupportPts > 0) lines.push(`🌅 支えてくれた人々：引退評価+${e.retireSupportPts.toFixed(1)}pt（最大+2.0pt）`);
+  return lines;
+}
+function relationshipSummaryLine() {
+  return relationshipEffectLines().join('<br>');
 }
 function adjustCoachTrust(delta, reason) {
   ensureRelationshipState();
@@ -12008,34 +12540,9 @@ function adjustPartnerAffection(delta, reason) {
   p.affection = Math.max(0, Math.min(100, p.affection + delta));
   if (reason) addLog(`💗 ${reason}（${p.name}への好感度 ${p.affection}）`, delta > 0 ? 'good' : delta < 0 ? 'bad' : '');
 }
-function coachUsageMult() {
-  ensureRelationshipState();
-  const t = game.relationships.coach.trust;
-  return t >= 75 ? 1.10 : t >= 60 ? 1.05 : t <= 30 ? 0.90 : t <= 42 ? 0.95 : 1.0;
-}
-function supportRecoveryBonus() {
-  ensureRelationshipState();
-  const r = game.relationships;
-  return (r.family.bond >= 75 ? 3 : r.family.bond >= 60 ? 1 : 0)
-       + (r.partner.stage !== 'none' && r.partner.affection >= 65 ? 2 : 0)
-       + (r.partner.stage !== 'none' && partnerTypeOf(r.partner).id === 'cheer' ? 1 : 0);
-}
-function trainingRelationshipMult() {
-  ensureRelationshipState();
-  const r = game.relationships;
-  let mult = 1 + (r.coach.trust - 50) * 0.0008 + (r.family.bond - 50) * 0.0004;
-  // 学生時代の恋愛: 応援は力になるが、浮かれすぎると練習の集中が落ちる
-  if (getAge() < 18 && r.partner.stage !== 'none') {
-    if (r.partner.affection >= 75) mult *= 0.97;
-    else if (r.partner.affection >= 50) mult *= 1.01;
-  }
-  if (r.partner.stage !== 'none') {
-    const pt = partnerTypeOf(r.partner).id;
-    if (pt === 'strict') mult *= 1.01;       // しっかり者が生活リズムを整えてくれる
-    else if (pt === 'sporty') mult *= 1.005; // 一緒に身体を動かす習慣
-  }
-  return mult;
-}
+function coachUsageMult() { return relationshipEffects().coachUsage; }
+function supportRecoveryBonus() { return relationshipEffects().restBonus; }
+function trainingRelationshipMult() { return relationshipEffects().trainingMult; }
 function seasonRelationshipUpkeep() {
   ensureMetaState();
   const key = currentSeasonKey();
@@ -12064,7 +12571,7 @@ function seasonRelationshipUpkeep() {
         adjustPartnerAffection(-6, 'お金に余裕がなく、すれ違いが増えた');
       }
     }
-    if (p.affection >= 65) {
+    if (relationshipEffects().partnerSeasonSupport) {
       game.condition = Math.min(100, game.condition + 4);
       game.chemistry = Math.min(100, game.chemistry + 2);
     }
@@ -12098,7 +12605,7 @@ function relationshipEvents() {
     id:'familySupport', kind:'daily', weight:1, title:'家族からの連絡', tag:'RELATIONSHIP',
     desc:`家族（絆${r.family.bond}）から連絡が来た。${game.slump>0?'スランプ中の今、支えが心強い。':'近況を伝える良い機会だ。'}`,
     choices:[
-      { text:'ゆっくり電話で話す（絆+7／調子+6）', run:()=>{ game.condition=Math.min(100,game.condition+6); adjustFamilyBond(7,'家族とゆっくり話した'); if (game.slump>0 && r.family.bond>=65 && Math.random()<0.5){ game.slump=0; addLog('😄 家族の言葉で吹っ切れ、スランプを抜け出した！','good'); } } },
+      { text:`ゆっくり電話で話す（絆+7／調子+6${game.slump>0 ? `／${35 + relationshipEffects().slumpEscapeBonus}%でスランプ脱出` : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+6); adjustFamilyBond(7,'家族とゆっくり話した'); if (game.slump>0 && Math.random()<0.35 + relationshipEffects().slumpEscapeBonus/100){ game.slump=0; addLog('😄 家族の言葉で吹っ切れ、スランプを抜け出した！','good'); } } },
       ...(game.stageIdx>=2 ? [{ text:'感謝を込めて仕送りする（絆+10）', run:()=>{ const amt=Math.min(game.money, Math.round((game.salaryYen||0)*0.03)); if (amt>0){ game.money-=amt; adjustFamilyBond(10,`家族へ${formatMoney(amt)}仕送りした`); } else adjustFamilyBond(-2,'仕送りする余裕がなかった'); } }] : []),
       { text:'練習を優先して短く済ませる（絆-4／シュート力成長）', run:()=>{ adjustFamilyBond(-4,'家族との時間を削って練習した'); const g=adjustStat('shoot',1.3*getAgeGrowthMultiplier()*(game.effects.growthMult.shoot||1),false); addLog(`練習に集中した（シュート力 +${g}）`,''); } }
     ]});
@@ -12879,6 +13386,7 @@ function computeCareerRank() {
   score += add(`人気（ピーク${formatFollowers(game.peakFollowers || 0)}人）`, getFollowerTier(game.peakFollowers || 0).index * 1.5);
   score += add(`現役${games}試合の継続`, Math.min(6, games * 0.012)); // 500試合で上限
   score += add(`実績 ${(game.achievements || []).length}個`, Math.min(5, (game.achievements || []).length * 0.35));
+  score += add('支えてくれた人々（家族・恋愛・絆・ライバル）', relationshipEffects().retireSupportPts);
   // エクストリームでNBA正式契約まで辿り着いたキャリア自体を伝説級の評価に反映する
   if (isExtremeMode() && game.flags.formalNBA) score += add('エクストリームでのNBA正式契約到達', 2);
   score = Math.round(score * 10) / 10;
