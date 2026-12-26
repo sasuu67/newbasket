@@ -2155,13 +2155,13 @@
     <div id="gachaInfo" style="font-size:12.5px;color:var(--muted);font-weight:700;"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
       <button class="btn btn-gold" id="btnGacha1" onclick="drawGacha(1)">1回引く</button>
-      <button class="btn btn-gold" id="btnGacha10" onclick="drawGacha(10)">10連（9回分の料金・SR以上1枠確定）</button>
+      <button class="btn btn-gold" id="btnGacha10" onclick="drawGacha(10)">10連（最高財産の9%・SR以上1枠確定）</button>
     </div>
     <h4 style="margin:14px 0 6px;">⚔️ 必殺技ガチャ（任意・伝説選手のシグネチャームーブ）</h4>
     <div id="moveGachaInfo" style="font-size:12.5px;color:var(--muted);font-weight:700;"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0;">
       <button class="btn btn-gold" id="btnMoveGacha1" onclick="drawMoveGacha(1)">1回引く</button>
-      <button class="btn btn-gold" id="btnMoveGacha10" onclick="drawMoveGacha(10)">10連（9回分の料金・SR以上1枠確定）</button>
+      <button class="btn btn-gold" id="btnMoveGacha10" onclick="drawMoveGacha(10)">10連（最高財産の9%・SR以上1枠確定）</button>
     </div>
     <div class="skill-grid" id="moveList"></div>
     <h4 style="margin:14px 0 6px;">🎲 才能リロールガチャ（任意・才能を1枠引き直す）</h4>
@@ -8346,28 +8346,28 @@ const SHOP_ITEMS = [
   { id:'physio',  icon:'🩺', name:'専属フィジオの治療',   price:160000,   kind:'consumable', seasonLimit:2, desc:'怪我の回復+1（怪我中のみ・シーズン2回まで）' },
   { id:'mental',  icon:'🧠', name:'メンタルコーチング',   price:30000,    kind:'consumable', seasonLimit:1, reqStage:1, desc:'チームケミストリー+8／スランプ解消（高校以上・シーズン1回まで）' },
   { id:'nutrition',icon:'🥗', name:'栄養士プラン',         price:50000,    kind:'consumable', seasonLimit:1, reqFans:50000, desc:'今シーズン中、休養の調子回復+3（フォロワー5万人で解禁・シーズン1回まで）' },
-  { id:'wear',    icon:'🩳', name:'リカバリーウェア',     prices:[40000,200000,1000000], kind:'tier', reqFans:10000, desc:'1段階ごとに休養の調子回復+1（フォロワー1万人で解禁）' },
-  { id:'shoes',   icon:'👟', name:'シグネチャーシューズ', prices:[15000,80000,500000,3000000], kind:'tier', desc:'1段階ごとに自分のシュート成功率+0.4%' },
-  { id:'trainer', icon:'🏋️', name:'専属トレーナー',       prices:[500000,5000000,50000000],     kind:'tier', desc:'1段階ごとに練習の成長量+3%' },
-  { id:'gym',     icon:'🏟️', name:'自宅トレーニング施設', prices:[2000000,30000000,300000000],  kind:'tier', desc:'1段階ごとに練習の成長量+2%、休養の調子回復+3' },
-  { id:'collection',icon:'🎽', name:'限定ユニフォームコレクション', price:800000, kind:'collection', fans:30000, reqStage:2, desc:'Bリーグ以上で購入可。各ステージで1回まで購入でき、購入時にフォロワー+3万人（コレクション要素）' },
-  { id:'car',     icon:'🚗', name:'高級車',               price:30000000,   kind:'luxury', fans:50000,  desc:'購入時にフォロワー+5万人' },
-  { id:'mansion', icon:'🏙️', name:'都心マンション',       price:200000000,  kind:'luxury', fans:200000, desc:'購入時にフォロワー+20万人' },
-  { id:'villa',   icon:'🏝️', name:'南の島の別荘',         price:1000000000, kind:'luxury', fans:800000, desc:'購入時にフォロワー+80万人' },
+  { id:'wear',    icon:'🩳', name:'リカバリーウェア',     prices:[100000,1000000,10000000], kind:'tier', reqFans:10000, desc:'1段階ごとに休養の調子回復+1（フォロワー1万人で解禁）' },
+  { id:'shoes',   icon:'👟', name:'シグネチャーシューズ', prices:[50000,300000,2000000,20000000], kind:'tier', desc:'1段階ごとに自分のシュート成功率+0.4%' },
+  { id:'trainer', icon:'🏋️', name:'専属トレーナー',       prices:[2000000,20000000,200000000],     kind:'tier', desc:'1段階ごとに練習の成長量+3%' },
+  { id:'gym',     icon:'🏟️', name:'自宅トレーニング施設', prices:[10000000,100000000,1000000000],  kind:'tier', desc:'1段階ごとに練習の成長量+2%、休養の調子回復+3' },
+  { id:'collection',icon:'🎽', name:'限定ユニフォームコレクション', price:5000000, kind:'collection', fans:30000, reqStage:2, desc:'Bリーグ以上で購入可。各ステージで1回まで購入でき、購入時にフォロワー+3万人（コレクション要素）' },
+  { id:'car',     icon:'🚗', name:'高級車',               price:100000000,   kind:'luxury', fans:50000,  desc:'購入時にフォロワー+5万人' },
+  { id:'mansion', icon:'🏙️', name:'都心マンション',       price:800000000,  kind:'luxury', fans:200000, desc:'購入時にフォロワー+20万人' },
+  { id:'villa',   icon:'🏝️', name:'南の島の別荘',         price:5000000000, kind:'luxury', fans:800000, desc:'購入時にフォロワー+80万人' },
   // 継続契約 (シーズン単位・毎年更新でお金に使いどころを作る)
-  { id:'coachContract',   icon:'🎯', name:'専属スキルコーチ契約',   price:3000000, kind:'contract', seasonLimit:1, reqStage:2, desc:'今シーズン中、練習の成長量+3%（Bリーグ以上・シーズン契約）' },
-  { id:'chefContract',    icon:'👨‍🍳', name:'専属シェフ＆栄養チーム', price:1500000, kind:'contract', seasonLimit:1, reqStage:2, desc:'今シーズン中、休養の調子回復+3（Bリーグ以上・シーズン契約）' },
-  { id:'recoveryContract',icon:'🧊', name:'リカバリー専門チーム',   price:2000000, kind:'contract', seasonLimit:1, reqStage:2, desc:'今シーズン中、怪我中の休養で回復ポイント+1追加（Bリーグ以上・シーズン契約）' },
+  { id:'coachContract',   icon:'🎯', name:'専属スキルコーチ契約',   price:10000000, kind:'contract', seasonLimit:1, reqStage:2, desc:'今シーズン中、練習の成長量+3%（Bリーグ以上・シーズン契約）' },
+  { id:'chefContract',    icon:'👨‍🍳', name:'専属シェフ＆栄養チーム', price:5000000, kind:'contract', seasonLimit:1, reqStage:2, desc:'今シーズン中、休養の調子回復+3（Bリーグ以上・シーズン契約）' },
+  { id:'recoveryContract',icon:'🧊', name:'リカバリー専門チーム',   price:8000000, kind:'contract', seasonLimit:1, reqStage:2, desc:'今シーズン中、怪我中の休養で回復ポイント+1追加（Bリーグ以上・シーズン契約）' },
   // 支援・社会貢献 (絆・評判・フォロワー)
-  { id:'familySupport', icon:'🏠', name:'家族への支援',       price:1000000, kind:'support', seasonLimit:2, reqStage:2, desc:'家族の絆+6／評判+1（Bリーグ以上・シーズン2回まで）' },
-  { id:'charity',       icon:'🤲', name:'寄付・社会貢献',     price:500000,  kind:'support', seasonLimit:2, reqStage:2, desc:'評判+4／フォロワー増（Bリーグ以上・シーズン2回まで）' },
-  { id:'fanEvent',      icon:'🎉', name:'ファンイベント開催', price:800000,  kind:'support', seasonLimit:1, reqFans:10000, desc:'フォロワー増／士気+5／評判+2（フォロワー1万人で解禁・シーズン1回まで）' },
+  { id:'familySupport', icon:'🏠', name:'家族への支援',       price:5000000, kind:'support', seasonLimit:2, reqStage:2, desc:'家族の絆+6／評判+1（Bリーグ以上・シーズン2回まで）' },
+  { id:'charity',       icon:'🤲', name:'寄付・社会貢献',     price:3000000,  kind:'support', seasonLimit:2, reqStage:2, desc:'評判+4／フォロワー増（Bリーグ以上・シーズン2回まで）' },
+  { id:'fanEvent',      icon:'🎉', name:'ファンイベント開催', price:1000000,  kind:'support', seasonLimit:1, reqFans:10000, desc:'フォロワー増／士気+5／評判+2（フォロワー1万人で解禁・シーズン1回まで）' },
   // 投資 (翌シーズンに損益確定・元本保証なし)
-  { id:'investFund',    icon:'📈', name:'投資ファンド',       price:5000000, kind:'invest', seasonLimit:3, reqStage:2, desc:'翌シーズン終了時に -30%〜+45% で損益確定（元本保証なし・Bリーグ以上・シーズン3口まで）' },
+  { id:'investFund',    icon:'📈', name:'投資ファンド',       price:20000000, kind:'invest', seasonLimit:3, reqStage:2, desc:'翌シーズン終了時に -30%〜+45% で損益確定（元本保証なし・Bリーグ以上・シーズン3口まで）' },
   // 高額な目標
-  { id:'academy',    icon:'🏫', name:'バスケアカデミー設立', price:500000000,  kind:'luxury', fans:500000,  rep:8,  desc:'購入時にフォロワー+50万人／評判+8。次世代育成の拠点になる' },
-  { id:'foundation', icon:'🌍', name:'自分の財団を設立',     price:1000000000, kind:'luxury', fans:800000,  rep:10, desc:'購入時にフォロワー+80万人／評判+10。社会貢献の象徴' },
-  { id:'jet',        icon:'🛩️', name:'プライベートジェット', price:3000000000, kind:'luxury', fans:2000000, rep:5,  desc:'購入時にフォロワー+200万人／評判+5。移動の疲労とは無縁の生活' }
+  { id:'academy',    icon:'🏫', name:'バスケアカデミー設立', price:3000000000,  kind:'luxury', fans:500000,  rep:8,  desc:'購入時にフォロワー+50万人／評判+8。次世代育成の拠点になる' },
+  { id:'foundation', icon:'🌍', name:'自分の財団を設立',     price:5000000000, kind:'luxury', fans:800000,  rep:10, desc:'購入時にフォロワー+80万人／評判+10。社会貢献の象徴' },
+  { id:'jet',        icon:'🛩️', name:'プライベートジェット', price:15000000000, kind:'luxury', fans:2000000, rep:5,  desc:'購入時にフォロワー+200万人／評判+5。移動の疲労とは無縁の生活' }
 ];
 
 // 怪我は「たまに起きてドラマになる」頻度に抑える。発生率自体を下げ、
@@ -8406,6 +8406,10 @@ function ensureMetaState() {
   if (typeof game.talentAwakenings !== 'number') game.talentAwakenings = 0;
   if (!game.contracts || typeof game.contracts !== 'object') game.contracts = {};
   if (!Array.isArray(game.investments)) game.investments = [];
+  // 最高財産 (財産ピーク): ガチャ価格の基準。旧セーブは現在の財産をピークとして初期化し、
+  // 財産が増えるたびに更新する。引いて財産が減ってもピークは下がらない。
+  if (typeof game.peakWealth !== 'number' || !(game.peakWealth >= 0)) game.peakWealth = gachaWealth();
+  else game.peakWealth = Math.max(game.peakWealth, gachaWealth());
   if (game.gachaCoachId && !COACH_GACHA_POOL.some(c => c.id === game.gachaCoachId)) game.gachaCoachId = null;
   if (!game.moves || typeof game.moves !== 'object') game.moves = {};
   Object.keys(game.moves).forEach(id => { if (!moveById(id)) delete game.moves[id]; });
@@ -8508,7 +8512,11 @@ function sponsorFeeYen(sp) { return Math.round(sponsorBaseFeeYen(sp) * (1 + spon
 function sponsorFanPct(sp) { return sp.fanPct * diffPick(1, 0.5, 0.26); } // スポンサー増加補正: ハード0.5倍 / エクストリーム0.26倍
 function itemPriceYen(item, tier) {
   const base = item.kind === 'tier' ? item.prices[tier] : item.price;
-  return Math.round(base * diffPick(1, 2.5, 5)); // 価格: ハード2.5倍 / エクストリーム5倍
+  // 継続契約・支援・投資・コレクションはBリーグ水準の価格が基準。
+  // NBAは年俸が約18億〜72億円のため30倍にし、億単位の収入に見合う使いどころにする
+  const stageMult = (game && game.stageIdx >= 3
+    && ['contract', 'support', 'invest', 'collection'].includes(item.kind)) ? 30 : 1;
+  return Math.round(base * stageMult * diffPick(1, 2.5, 5)); // 価格: ハード2.5倍 / エクストリーム5倍
 }
 function skillCostPt(sk) { return sk.cost + diffPick(0, 1, 3); } // 技コスト: ハード+1pt / エクストリーム+3pt
 function currentSeasonKey() {
@@ -8873,8 +8881,40 @@ function coachEffectText(coach) {
   const target = coach.specialty === 'all' ? '全能力' : STAT_LABELS[coach.specialty];
   return `${target}の練習成長+${Math.round(coach.bonus * 1000) / 10}%`;
 }
+// ガチャ価格は固定額ではなく最高財産連動: 1回＝最高財産の1% (才能リロールは1.5%)。
+// 財産＝所持金＋投資ファンドの元本。最高財産はこれまでの財産ピークで、
+// 稼いでピークが更新されると価格も上がるが、引いて財産が減っても価格は下がらない
+// (現在財産基準だと引くたびに安くなって永久に引けてしまうため)。
+// 10連は最高財産の9% (1回分お得)。財産が極端に少ない場合に備え、
+// ステージ別の最低価格を設ける。
+function gachaWealth() {
+  if (!game) return 0;
+  const invested = Array.isArray(game.investments)
+    ? game.investments.reduce((sum, inv) => sum + (inv.amount || 0), 0) : 0;
+  return Math.max(0, game.money || 0) + invested;
+}
+function gachaPeakWealth() {
+  if (!game) return 0;
+  const now = gachaWealth();
+  if (typeof game.peakWealth !== 'number' || !(game.peakWealth >= 0)) game.peakWealth = now;
+  else if (now > game.peakWealth) game.peakWealth = now;
+  return game.peakWealth;
+}
+function gachaWealthText() {
+  const invested = Array.isArray(game.investments)
+    ? game.investments.reduce((sum, inv) => sum + (inv.amount || 0), 0) : 0;
+  return `財産 ${formatMoney(gachaWealth())}（所持金 ${formatMoney(game.money || 0)}`
+    + (invested ? `＋投資元本 ${formatMoney(invested)}` : '') + '）'
+    + `／最高財産 ${formatMoney(gachaPeakWealth())}`;
+}
+function gachaFloorPrice() {
+  return [1000, 3000, 100000, 1000000][game.stageIdx] || 1000;
+}
 function gachaPrice() {
-  return Math.round([3000, 10000, 300000, 3000000][game.stageIdx] * diffPick(1, 1.5, 2));
+  return Math.max(gachaFloorPrice(), Math.round(gachaPeakWealth() * 0.01));
+}
+function gachaTenPrice() {
+  return Math.max(gachaFloorPrice() * 9, Math.round(gachaPeakWealth() * 0.09));
 }
 function rollGachaRarity(minRarity) {
   const order = ['R', 'SR', 'SSR', 'UR', 'SUR'];
@@ -8891,7 +8931,7 @@ function rollGachaRarity(minRarity) {
 function drawGacha(count) {
   ensureMetaState();
   const unit = gachaPrice();
-  const cost = count === 10 ? unit * 9 : unit;
+  const cost = count === 10 ? gachaTenPrice() : unit;
   if (game.money < cost) {
     addLog(`🎰 監督ガチャ料金 ${formatMoney(cost)} が足りない（所持金 ${formatMoney(game.money)}）`, 'bad');
     renderShopModal();
@@ -8954,13 +8994,14 @@ function renderGachaInfo() {
   const unit = gachaPrice();
   const odds = GACHA_ODDS.map(o => `${o.rarity} ${Math.round(o.p * 100)}%`).join(' / ');
   const coach = gachaCoach();
-  info.textContent = `1回 ${formatMoney(unit)}／10連 ${formatMoney(unit * 9)}（SR以上1枠確定）　確率: ${odds}　`
+  const ten = gachaTenPrice();
+  info.textContent = `1回 ${formatMoney(unit)}（${gachaWealthText()}の1%）／10連 ${formatMoney(ten)}（最高財産の9%・SR以上1枠確定）　確率: ${odds}　`
     + (coach ? `現在の監督: 【${coach.rarity}】${coach.name}（${coachEffectText(coach)}）。引くと交代します`
              : '監督はまだいません。引いた監督が就任し、得意分野の練習成長が上がります');
   const b1 = document.getElementById('btnGacha1');
   const b10 = document.getElementById('btnGacha10');
   if (b1) { b1.disabled = game.money < unit; b1.textContent = game.money < unit ? '1回引く（所持金不足）' : `1回引く（${formatMoney(unit)}）`; }
-  if (b10) { b10.disabled = game.money < unit * 9; b10.textContent = game.money < unit * 9 ? '10連（所持金不足）' : `10連（${formatMoney(unit * 9)}・SR以上確定）`; }
+  if (b10) { b10.disabled = game.money < ten; b10.textContent = game.money < ten ? '10連（所持金不足）' : `10連（${formatMoney(ten)}・SR以上確定）`; }
 }
 
 /* ---------- 必殺技ガチャ / 才能リロールガチャ ----------
@@ -9039,7 +9080,10 @@ function moveTriggerBonus(move) {
   return 0.04 + MOVE_RARITY_ORDER.indexOf(move.rarity) * 0.015; // R+4%〜SUR+10%
 }
 function moveGachaPrice() {
-  return Math.round([9000, 30000, 900000, 9000000][game.stageIdx] * diffPick(1, 1.5, 2));
+  return Math.max(gachaFloorPrice(), Math.round(gachaPeakWealth() * 0.01)); // 最高財産の1%
+}
+function moveGachaTenPrice() {
+  return Math.max(gachaFloorPrice() * 9, Math.round(gachaPeakWealth() * 0.09)); // 最高財産の9%
 }
 function seasonPickupMove() {
   const pool = MOVE_GACHA_POOL.filter(m => MOVE_RARITY_ORDER.indexOf(m.rarity) >= 2);
@@ -9082,7 +9126,7 @@ function rollMoveGachaOne(minRarity) {
 function drawMoveGacha(count) {
   ensureMetaState();
   const unit = moveGachaPrice();
-  const cost = count === 10 ? unit * 9 : unit;
+  const cost = count === 10 ? moveGachaTenPrice() : unit;
   if (game.money < cost) {
     addLog(`⚔️ 必殺技ガチャ料金 ${formatMoney(cost)} が足りない（所持金 ${formatMoney(game.money)}）`, 'bad');
     renderShopModal();
@@ -9175,7 +9219,7 @@ function renderMoveGachaInfo() {
   const normalShare = Math.round(1000 / sameRarityCount) / 10;
   const pity = game.moveGachaPity;
   info.innerHTML =
-    `1回 ${formatMoney(unit)}／10連 ${formatMoney(unit * 9)}（SR以上1枠確定）　確率: ${odds}<br>`
+    `1回 ${formatMoney(unit)}（${gachaWealthText()}の1%）／10連 ${formatMoney(moveGachaTenPrice())}（最高財産の9%・SR以上1枠確定）　確率: ${odds}<br>`
     + `⭐ 今シーズンのピックアップ: 【${pickup.rarity}】${pickup.icon} ${pickup.name}（${pickup.owner}）`
     + `— ${pickup.rarity}を引いたとき同レア内で${Math.round(MOVE_PICKUP_SHARE * 100)}%（通常約${normalShare}%）で出現`
     + `＝1回あたり約${Math.round(pickupOdds * MOVE_PICKUP_SHARE * 1000) / 10}%<br>`
@@ -9186,7 +9230,8 @@ function renderMoveGachaInfo() {
   const b1 = document.getElementById('btnMoveGacha1');
   const b10 = document.getElementById('btnMoveGacha10');
   if (b1) { b1.disabled = game.money < unit; b1.textContent = game.money < unit ? '1回引く（所持金不足）' : `1回引く（${formatMoney(unit)}）`; }
-  if (b10) { b10.disabled = game.money < unit * 9; b10.textContent = game.money < unit * 9 ? '10連（所持金不足）' : `10連（${formatMoney(unit * 9)}・SR以上確定）`; }
+  const ten = moveGachaTenPrice();
+  if (b10) { b10.disabled = game.money < ten; b10.textContent = game.money < ten ? '10連（所持金不足）' : `10連（${formatMoney(ten)}・SR以上確定）`; }
   const list = document.getElementById('moveList');
   if (list) {
     const owned = MOVE_GACHA_POOL.filter(m => moveLevel(m.id) > 0)
@@ -9215,7 +9260,8 @@ const TALENT_PICKUP_SHARE = 0.3;    // ピックアップ才能は同レア内�
 const TALENT_PITY_SSR = 20;         // 20回でSSR以上確定
 const TALENT_PITY_UR = 60;          // 60回でUR以上（伝説含む）確定
 function talentRerollPrice() {
-  return Math.round([15000, 50000, 1500000, 15000000][game.stageIdx] * diffPick(1, 1.5, 2));
+  // 最高財産の1.5% (他ガチャより少し高め)。最低価格も1.5倍
+  return Math.max(Math.round(gachaFloorPrice() * 1.5), Math.round(gachaPeakWealth() * 0.015));
 }
 function seasonPickupTalent() {
   const pool = TALENTS.filter(t => t.rarity === 'SSR' || t.rarity === 'UR');
@@ -9353,7 +9399,7 @@ function renderTalentRerollInfo() {
   const pickupOdds = TALENT_REROLL_ODDS.find(o => o.rarity === pickup.rarity).p;
   const pity = game.talentRerollPity;
   info.innerHTML =
-    `1回 ${formatMoney(unit)}（引き直す才能を選んで押す）　確率: ${odds}<br>`
+    `1回 ${formatMoney(unit)}（${gachaWealthText()}の1.5%・引き直す才能を選んで押す）　確率: ${odds}<br>`
     + `⭐ 今シーズンのピックアップ: 【${pickup.rarity}】${pickup.name}`
     + `— ${pickup.rarity}を引いたとき同レア内で${Math.round(TALENT_PICKUP_SHARE * 100)}%（通常約${Math.round(1000 / sameRarityCount) / 10}%）で出現`
     + `＝1回あたり約${Math.round(pickupOdds * TALENT_PICKUP_SHARE * 1000) / 10}%（既に持っている場合は通常抽選）<br>`
@@ -15316,6 +15362,7 @@ function renderGame() {
   if (!game) return;
   const ovr = calcOvr(game.stats);
   game.peakOvr = Math.max(game.peakOvr || 0, ovr);
+  gachaPeakWealth(); // 最高財産ピークを更新 (ガチャ価格基準)
   const cap = getCap();
   const stage = STAGES[game.stageIdx];
   const age = getAge();
