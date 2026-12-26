@@ -366,11 +366,15 @@
     font-size: 14px;
   }
 
-  .story-person-row{display:flex;gap:8px}
+  .story-people-list{display:flex;flex-direction:column;gap:8px}
+  .story-person-row{display:flex;gap:8px;align-items:stretch}
   .story-person-row input{flex:1 1 auto;min-width:0}
   .story-person-row select{flex:0 0 132px;width:132px}
+  .story-person-remove{flex:0 0 42px;width:42px;padding:0;font-size:18px;line-height:1}
+  .story-people-actions{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .story-people-count{font-size:11px;font-weight:800;color:var(--muted)}
   .field-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
-  @media(max-width:560px){.story-person-row select{flex-basis:118px;width:118px}}
+  @media(max-width:560px){.story-person-row{gap:6px}.story-person-row select{flex-basis:112px;width:112px}.story-person-remove{flex-basis:40px;width:40px;min-height:44px}}
   .position-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:9px}
   @media(max-width:560px){.position-grid{grid-template-columns:repeat(3,1fr)}}
   .position-card{border:2px solid var(--border);background:linear-gradient(180deg,#fff,#eef7ff);color:var(--text);border-radius:12px;padding:9px 4px 8px;cursor:pointer;text-align:center;transition:.15s ease;box-shadow:0 3px 10px rgba(14,116,144,.07)}
@@ -1782,16 +1786,13 @@
             <input type="number" id="inpNum" value="7" min="0" max="99">
           </div>
           <div class="field">
-            <label>物語に登場する人物（任意）</label>
-            <div class="story-person-row">
-              <input type="text" id="inpStoryName" placeholder="名前（空欄でランダム）" maxlength="16" autocomplete="off">
-              <select id="inpStoryGender" aria-label="登場人物の性別">
-                <option value="">性別：指定なし</option>
-                <option value="female">女性</option>
-                <option value="male">男性</option>
-              </select>
+            <label>物語に登場する人物（任意・最大5人）</label>
+            <div id="storyPeopleList" class="story-people-list"></div>
+            <div class="story-people-actions">
+              <button type="button" id="btnAddStoryPerson" class="btn btn-sm" onclick="addStoryPersonInput()">＋ 人物を追加</button>
+              <span id="storyPeopleCount" class="story-people-count"></span>
             </div>
-            <div class="field-note">入力すると、その人物が物語に時々登場します。恋愛相手になることもあります。</div>
+            <div class="field-note">入力した人物が物語に時々登場します。空欄の行は無視され、恋愛相手になることもあります。</div>
           </div>
         </div>
 
@@ -1815,7 +1816,7 @@
           </div>
           <div class="prob-note">
             生まれる瞬間の「才能（R / SR / SSR / UR）」が1〜2個（まれに3個）出現します。<br>
-            確率目安：<strong>R 62%</strong> / <strong>SR 25%</strong> / <strong>SSR 10%</strong> / <strong>UR 3%</strong>（URはぶっちぎりの性能！）<br>
+            1枠あたりの確率目安：<strong>R 約61.8%</strong> / <strong>SR 約24.9%</strong> / <strong>SSR 約10.0%</strong> / <strong>UR 約3.0%</strong> / <strong>伝説選手専用才能 0.3%</strong>（伝説才能は90種から均等抽選。1キャリアで1つ以上当たる確率は約0.5%で、救済再抽選を含めても1%未満）<br>
             現役は<strong>最長40歳まで</strong>（40歳で引退）。27歳までは全盛期で加齢低下なし、28歳頃から成長が鈍り、30歳を過ぎると年齢を重ねるごとにステータスが実際に減っていく（35歳以降ははっきり、38歳以降は急激に。身体能力から落ち、バスケIQは落ちにくい）。ケアと選択次第で衰えは抑えられる。
           </div>
           <div class="mobile-only prob-short">才能1〜3個出現／27歳まで全盛期、30歳過ぎから毎年低下／現役は最長40歳</div>
@@ -2670,6 +2671,120 @@ const TALENTS = [
   { id:'ur_worldKing', rarity:'UR', name:"【UR】世界を背負う王", desc:"【ぶっちぎり】シュート力伸び率 1.8倍／ハンドリング＆パス伸び率 1.8倍／ディフェンス伸び率 1.65倍／身体能力伸び率 1.7倍／バスケIQ伸び率 1.85倍／シュート成功率+12%／加齢耐性+0.19／負傷率0.57倍／フォロワー増加1.65倍。プレーも人気も世界の中心。", color:'#d97706', svg:"<path d=\"M12 29 L19 17 L25 26 L32 13\" fill=\"none\" stroke=\"#ffd166\" stroke-width=\"2.5\"/><circle cx=\"32\" cy=\"13\" r=\"3\" fill=\"#f59e0b\"/>", growthMult:{shoot:1.8,playmaking:1.8,defense:1.65,physical:1.7,iq:1.85}, ageResist:0.19, injuryMod:0.57, shootBoost:0.12, fanAppeal:1.65 },
 ];
 
+
+/* ---------- 伝説選手の専用才能 ----------
+   選手名が伝説選手と一致した時は、その選手専用の才能3つを付ける。
+   通常抽選でも1枠あたり0.3%だけ、90種の伝説才能から均等に当たる。
+   才能数は1個48%・2個44%・3個8%なので、通常抽選で少なくとも
+   1つ当たる確率は約0.49%（全R時の救済再抽選を含めても1%未満）。
+   3つ合計効果は単体URを上回る水準で、普通に育てればNBAトップ級〜
+   LEGENDに届く。難易度差は既存の成長・オファー・相手強化と
+   エクストリームの才能増幅で残す。 */
+const LEGEND_DRAW_CHANCE_PER_SLOT = 0.003;
+const LEGEND_PLAYERS = [
+  { id:'jordan', name:'マイケル・ジョーダン', aliases:['Michael Jordan'], profile:[5,3,5,5,4], shoot:0.17, age:0.18, injury:0.62, fan:1.65, talents:[['エア・ジョーダン','滞空時間と得点力で相手を置き去りにする。'],['クラッチの神様','最後のワンプレーほど冷静に、確実に決める。'],['負けず嫌いの闘志','敗北を燃料に変えて、攻守で支配し続ける。']] },
+  { id:'lebron', name:'レブロン・ジェームズ', aliases:['LeBron James'], profile:[5,5,4,5,5], shoot:0.14, age:0.24, injury:0.55, fan:1.75, talents:[['キングの万能支配','得点・パス・守備の全てで試合を操る。'],['選ばれし者の身体','規格外の身体で長く頂点に立ち続ける。'],['時代を背負うカリスマ','プレーも人気もリーグの中心になる。']] },
+  { id:'kareem', name:'カリーム・アブドゥル＝ジャバー', aliases:['Kareem Abdul-Jabbar','カリーム・アブドゥル・ジャバー'], profile:[5,2,5,4,4], shoot:0.15, age:0.30, injury:0.55, fan:1.35, talents:[['スカイフックの芸術','誰にも止められない高さから決め続ける。'],['20年の鉄人','長い現役生活でも衰え知らずで積み上げる。'],['静かなる巨塔','ゴール下の守護神として君臨する。']] },
+  { id:'magic', name:'マジック・ジョンソン', aliases:['Magic Johnson'], profile:[4,5,3,4,5], shoot:0.11, age:0.16, injury:0.72, fan:1.60, talents:[['ショータイムの魔法','華麗な速攻で観客も味方も沸かせる。'],['ノールックの帝王','視線の先にいない味方へ正確に届ける。'],['笑顔のリーダーシップ','明るさでチーム全体を引き上げる。']] },
+  { id:'bird', name:'ラリー・バード', aliases:['Larry Bird'], profile:[5,5,3,3,5], shoot:0.16, age:0.14, injury:0.75, fan:1.45, talents:[['バードの千里眼','次の一手を読み、パスとシュートで刺す。'],['宣言通りの決勝弾','決める場所を予告して本当に決める。'],['泥臭い天才','派手さより勝つための全てをやり切る。']] },
+  { id:'russell', name:'ビル・ラッセル', aliases:['Bill Russell'], profile:[3,3,5,5,5], shoot:0.08, age:0.22, injury:0.60, fan:1.35, talents:[['11冠の守護神','優勝するために守備とリバウンドを極める。'],['ウィニング・カルチャー','チームを勝つ集団へ変える統率力。'],['跳躍する要塞','ブロックと機動力でゴール下を封鎖する。']] },
+  { id:'wilt', name:'ウィルト・チェンバレン', aliases:['Wilt Chamberlain'], profile:[5,2,5,5,3], shoot:0.14, age:0.20, injury:0.55, fan:1.50, talents:[['100点ゲームの怪物','一試合で記録そのものを塗り替える。'],['規格外の身体','力・跳躍・持久力の全てが桁違い。'],['記録を塗り替える力','得点もリバウンドも歴史級に積み上げる。']] },
+  { id:'kobe', name:'コービー・ブライアント', aliases:['Kobe Bryant'], profile:[5,3,4,4,4], shoot:0.17, age:0.18, injury:0.68, fan:1.65, talents:[['マンバ・メンタリティ','誰よりも練習し、誰よりも勝ちにこだわる。'],['81点の執念','止められても撃ち続け、試合を支配する。'],['孤高の求道者','技術を磨き続けて完成度を高める。']] },
+  { id:'duncan', name:'ティム・ダンカン', aliases:['Tim Duncan'], profile:[4,3,5,4,5], shoot:0.11, age:0.26, injury:0.60, fan:1.30, talents:[['ビッグ・ファンダメンタル','基本を極めた正確なプレーで勝ち続ける。'],['静寂の石壁','感情を表に出さずゴール下を守り切る。'],['19年の安定感','長く高い水準を保ち続ける持続力。']] },
+  { id:'shaq', name:'シャキール・オニール', aliases:['Shaquille ONeal',"Shaquille O'Neal"], profile:[5,2,4,5,3], shoot:0.12, age:0.16, injury:0.68, fan:1.60, talents:[['シャック・アタック','ゴール下へ力でねじ込み、リングを揺らす。'],['破壊する巨体','相手の守備陣形そのものを崩壊させる。'],['ゴール下の台風','存在感だけで相手を怯ませる。']] },
+  { id:'curry', name:'ステフィン・カリー', aliases:['Stephen Curry','ステファン・カリー'], profile:[5,4,2,3,5], shoot:0.20, age:0.20, injury:0.70, fan:1.70, talents:[['ロゴからの革命','常識外れの距離から試合を変える。'],['史上最高のシューター','速く正確なリリースで決め続ける。'],['無限のオフボールムーブ','走り続けてフリーを作り出す。']] },
+  { id:'hakeem', name:'アキーム・オラジュワン', aliases:['Hakeem Olajuwon'], profile:[5,2,5,5,4], shoot:0.13, age:0.22, injury:0.62, fan:1.35, talents:[['ドリームシェイク','足技とフェイクで相手を翻弄する。'],['史上最高のブロック','読みと跳躍でシュートを消し去る。'],['夢幻のフットワーク','巨体とは思えない滑らかな動き。']] },
+  { id:'oscar', name:'オスカー・ロバートソン', aliases:['Oscar Robertson'], profile:[5,5,3,4,5], shoot:0.13, age:0.22, injury:0.62, fan:1.40, talents:[['トリプルダブルの原点','得点・リバウンド・アシストを量産する。'],['ビッグOの万能性','大きなガードとして全てをこなす。'],['時代を先取りした巨人ガード','現代バスケの原型を体現する。']] },
+  { id:'west', name:'ジェリー・ウェスト', aliases:['Jerry West'], profile:[5,4,4,3,5], shoot:0.15, age:0.18, injury:0.72, fan:1.40, talents:[['ミスター・クラッチ','勝負どころで決めるための存在。'],['ロゴの男','リーグの象徴になる完成されたプレー。'],['勝負強さの象徴','苦しい場面ほど正確さが増す。']] },
+  { id:'durant', name:'ケビン・デュラント', aliases:['Kevin Durant'], profile:[5,3,3,4,4], shoot:0.19, age:0.20, injury:0.70, fan:1.60, talents:[['スリム・リーパー','長い腕と高さで止められない得点力。'],['止められない7フッター','ガードの技術を持つ長身スコアラー。'],['静かな得点王','淡々と、しかし確実に点を積む。']] },
+  { id:'karlMalone', name:'カール・マローン', aliases:['Karl Malone'], profile:[5,2,4,5,3], shoot:0.13, age:0.28, injury:0.50, fan:1.35, talents:[['メールマンの配達','確実に得点を届け続ける安定感。'],['鉄人パワーフォワード','強靭な身体で長く走り続ける。'],['ピック＆ロールの完成形','相棒との連携でゴール下を制圧する。']] },
+  { id:'stockton', name:'ジョン・ストックトン', aliases:['John Stockton'], profile:[3,5,4,3,5], shoot:0.09, age:0.28, injury:0.52, fan:1.30, talents:[['史上最高のアシスト王','味方を活かすパスを量産し続ける。'],['スティールの職人','読みの鋭さでボールを奪い取る。'],['19年連続の鉄人','休まず高い水準を保ち続ける。']] },
+  { id:'iverson', name:'アレン・アイバーソン', aliases:['Allen Iverson'], profile:[5,4,3,4,3], shoot:0.15, age:0.14, injury:0.72, fan:1.65, talents:[['アンサー','小さな身体で全ての疑問に答える。'],['クロスオーバーの革命','鋭い切り返しで相手を置き去りにする。'],['小さな巨人の闘志','倒されても立ち上がり攻め続ける。']] },
+  { id:'barkley', name:'チャールズ・バークレー', aliases:['Charles Barkley'], profile:[5,3,3,5,3], shoot:0.13, age:0.16, injury:0.70, fan:1.55, talents:[['空飛ぶ冷蔵庫','重さと跳躍を両立した規格外の身体。'],['リバウンドの猛獣','大きな相手にも競り勝つ執念。'],['空気を読まない爆発力','一気に試合の流れを変える。']] },
+  { id:'dirk', name:'ダーク・ノヴィツキー', aliases:['Dirk Nowitzki','ダーク・ノビツキー'], profile:[5,2,2,4,4], shoot:0.18, age:0.26, injury:0.62, fan:1.45, talents:[['ワンレッグ・フェイダウェイ','真似できない角度から決め続ける。'],['ドイツの精密機械','正確なシュートと安定した得点力。'],['21年の忠誠と長寿','一つのチームで長く頂点に立つ。']] },
+  { id:'garnett', name:'ケビン・ガーネット', aliases:['Kevin Garnett'], profile:[4,3,5,5,4], shoot:0.11, age:0.24, injury:0.62, fan:1.45, talents:[['ビッグ・チケットの咆哮','闘志を全面に出してチームを燃やす。'],['守備範囲の怪物','広い範囲を一人でカバーする。'],['闘志の伝道師','味方の熱量まで引き上げる。']] },
+  { id:'wade', name:'ドウェイン・ウェイド', aliases:['Dwyane Wade'], profile:[5,4,4,5,4], shoot:0.14, age:0.16, injury:0.70, fan:1.55, talents:[['フラッシュの閃光','一瞬の加速でゴールへ切り込む。'],['ブロックするガード','後方からでもシュートを叩き落とす。'],['2006年の英雄','決勝の舞台でチームを背負って勝つ。']] },
+  { id:'pippen', name:'スコッティ・ピッペン', aliases:['Scottie Pippen'], profile:[4,4,5,5,4], shoot:0.11, age:0.22, injury:0.62, fan:1.35, talents:[['史上最高の相棒','エースを支えながら自分も支配する。'],['万能ディフェンダー','どのポジションも守れる守備力。'],['ポイント・フォワードの先駆者','大きな身体でゲームを組み立てる。']] },
+  { id:'isiah', name:'アイザイア・トーマス', aliases:['Isiah Thomas','アイゼイア・トーマス'], profile:[4,5,4,4,5], shoot:0.14, age:0.18, injury:0.66, fan:1.50, talents:[['バッドボーイズの司令塔','荒々しいチームを操る小さな将軍。'],['小さな将軍','速さと判断で試合を支配する。'],['笑顔の勝負師','苦しい場面ほど大胆に決める。']] },
+  { id:'erving', name:'ジュリアス・アービング', aliases:['Julius Erving','ジュリアス・アーヴィング'], profile:[5,3,3,5,3], shoot:0.14, age:0.18, injury:0.68, fan:1.60, talents:[['Dr.Jの空中芸術','空中で姿勢を変えて決める美しさ。'],['ロック・ザ・ベイビー','片手で掴んで叩き込む豪快さ。'],['ABAとNBAを繋いだ翼','リーグの人気を押し上げるスター性。']] },
+  { id:'mosesMalone', name:'モーゼス・マローン', aliases:['Moses Malone'], profile:[5,1,4,5,3], shoot:0.12, age:0.24, injury:0.55, fan:1.30, talents:[['オフェンシブリバウンドの王','外れたボールを何度でも自分のものにする。'],['予言するセンター','優勝への道筋を宣言して実現する。'],['労働者階級の巨人','泥臭く働き続けるゴール下の職人。']] },
+  { id:'robinson', name:'デビッド・ロビンソン', aliases:['David Robinson'], profile:[4,2,5,5,4], shoot:0.11, age:0.22, injury:0.60, fan:1.35, talents:[['海軍大将の規律','鍛え抜かれた身体と正確なプレー。'],['71点の爆発力','一試合で得点王を掴む爆発力。'],['完成されたアスリート','速さ・跳躍・守備を兼ね備える。']] },
+  { id:'ewing', name:'パトリック・ユーイング', aliases:['Patrick Ewing'], profile:[5,1,5,5,3], shoot:0.13, age:0.20, injury:0.66, fan:1.35, talents:[['ニューヨークの守護神','大都市の期待を背負って守り続ける。'],['汗と涙のジャンプシュート','巨体から放つ正確なミドルレンジ。'],['傷だらけの巨塔','痛みを抱えてもゴール下に立ち続ける。']] },
+  { id:'giannis', name:'ヤニス・アデトクンボ', aliases:['Giannis Antetokounmpo','ヤニス・アンテトクンポ'], profile:[5,4,5,5,3], shoot:0.13, age:0.18, injury:0.60, fan:1.65, talents:[['ギリシャの怪物','長い手足と力でコートを支配する。'],['ユーロステップの嵐','大きな歩幅で守備を切り裂く。'],['50点の戴冠','決勝の大舞台で圧倒して頂点に立つ。']] },
+  { id:'jokic', name:'ニコラ・ヨキッチ', aliases:['Nikola Jokic','ニコラ・ヨキチ'], profile:[5,5,3,4,5], shoot:0.15, age:0.20, injury:0.60, fan:1.55, talents:[['ジョーカーの魔法','予測不能なパスとシュートで操る。'],['センターの司令塔','ゴール下から試合全体を組み立てる。'],['スローモーションの天才','速さではなく読みと技術で勝つ。']] }
+];
+const LEGEND_TALENT_SVGS = [
+  '<path d="M22 7 L26 16 L36 17 L28 24 L31 34 L22 29 L13 34 L16 24 L8 17 L18 16 Z" fill="none" stroke="#ffd166" stroke-width="2.6"/><circle cx="22" cy="21" r="3.5" fill="#ff3b6b"/>',
+  '<circle cx="22" cy="22" r="13" fill="none" stroke="#ffd166" stroke-width="2.6"/><circle cx="22" cy="22" r="6" fill="none" stroke="#ff6b1a" stroke-width="2.2"/><circle cx="22" cy="22" r="2.5" fill="#ff3b6b"/>',
+  '<path d="M22 6 L35 12 V23 C35 31 29 36 22 39 C15 36 9 31 9 23 V12 Z" fill="none" stroke="#ffd166" stroke-width="2.8"/><circle cx="22" cy="22" r="5" fill="#ff6b1a"/>'
+];
+function legendTalentDesc(playerName, growthMult, shootBoost, ageResist, injuryMod, fanAppeal, flavor) {
+  const labels = { shoot:'シュート力', playmaking:'ハンドリング＆パス', defense:'ディフェンス', physical:'身体能力', iq:'バスケIQ' };
+  const parts = STAT_KEYS.map(k => `${labels[k]}伸び率 ${growthMult[k].toFixed(2)}倍`);
+  parts.push(`シュート成功率+${(shootBoost * 100).toFixed(1).replace(/\.0$/, '')}%`);
+  parts.push(`加齢耐性+${ageResist.toFixed(2)}`);
+  parts.push(`負傷率${injuryMod.toFixed(2)}倍`);
+  parts.push(`フォロワー増加${fanAppeal.toFixed(2)}倍`);
+  return `【伝説専用：${playerName}】${parts.join('／')}。${flavor}`;
+}
+const LEGEND_TALENTS = LEGEND_PLAYERS.flatMap((player, playerIdx) =>
+  player.talents.map(([talentName, flavor], talentIdx) => {
+    const growthMult = {};
+    STAT_KEYS.forEach((k, statIdx) => {
+      const p = player.profile[statIdx];
+      const raw = talentIdx === 0 ? 1.04 + p * 0.10
+        : talentIdx === 1 ? 1.03 + p * 0.075
+        : 1.10 + p * 0.04;
+      growthMult[k] = Number(raw.toFixed(2));
+    });
+    const shootBoost = Number((player.shoot * [0.45, 0.35, 0.20][talentIdx]).toFixed(3));
+    const ageResist = Number((player.age * [0.40, 0.30, 0.30][talentIdx]).toFixed(2));
+    const injuryMod = Number(Math.pow(player.injury, 1 / 3).toFixed(2));
+    const fanAppeal = Number(Math.pow(player.fan, 1 / 3).toFixed(2));
+    return {
+      id: `legend_${player.id}_${talentIdx + 1}`,
+      rarity: 'UR',
+      name: `【伝説】${talentName}`,
+      desc: legendTalentDesc(player.name, growthMult, shootBoost, ageResist, injuryMod, fanAppeal, flavor),
+      legendPlayerName: player.name,
+      color: '#d97706',
+      svg: LEGEND_TALENT_SVGS[(playerIdx + talentIdx) % LEGEND_TALENT_SVGS.length],
+      growthMult,
+      ageResist,
+      injuryMod,
+      shootBoost,
+      fanAppeal,
+      legendPlayerId: player.id
+    };
+  })
+);
+const ALL_TALENTS = [...TALENTS, ...LEGEND_TALENTS];
+function normalizeLegendName(name) {
+  return String(name || '')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s　・=＝\-‐‑–—.．'’]/g, '')
+    .replace(/ー/g, '');
+}
+function legendPlayerForName(name) {
+  const key = normalizeLegendName(name);
+  if (!key) return null;
+  return LEGEND_PLAYERS.find(player =>
+    normalizeLegendName(player.name) === key
+    || (player.aliases || []).some(alias => normalizeLegendName(alias) === key)
+  ) || null;
+}
+function legendTalentsForName(name) {
+  const player = legendPlayerForName(name);
+  return player ? LEGEND_TALENTS.filter(t => t.legendPlayerId === player.id) : [];
+}
+function legendTalentOwnerName(talent) {
+  if (!talent || !talent.legendPlayerId) return '';
+  if (talent.legendPlayerName) return talent.legendPlayerName;
+  const player = LEGEND_PLAYERS.find(p => p.id === talent.legendPlayerId);
+  return player ? player.name : '';
+}
+
 function pickRarity() {
   const total = RARITY_ODDS.reduce((s, o) => s + o.weight, 0);
   let r = Math.random() * total;
@@ -2684,6 +2799,15 @@ function rollBornTalents(count) {
   const chosen = [];
   const usedIds = new Set();
   for (let i = 0; i < count; i++) {
+    // 本当に稀な伝説才能枠: 1枠0.3%で90種から均等抽選。
+    // 複数枠で当たることもあり得るが、確率はさらに極小になる。
+    if (Math.random() < LEGEND_DRAW_CHANCE_PER_SLOT) {
+      const legendPool = LEGEND_TALENTS.filter(t => !usedIds.has(t.id));
+      const picked = legendPool[Math.floor(Math.random() * legendPool.length)];
+      chosen.push(picked);
+      usedIds.add(picked.id);
+      continue;
+    }
     const rar = pickRarity();
     let pool = TALENTS.filter(t => t.rarity === rar && !usedIds.has(t.id));
     if (pool.length === 0) {
@@ -2723,16 +2847,22 @@ function getCombinedTalentEffects(talents) {
     fanAppeal *= fa > 1 ? 1 + (fa - 1) * amp : fa;
   });
 
+  // 伝説才能3つセットは単体UR・通常の重ね掛けとは別水準。
+  // 名前一致で3つ付いた選手が、普通に育てればNBAトップ級〜LEGENDへ
+  // 届くよう、セット時のみ上限を引き上げる（通常抽選で1つ当たった
+  // 場合は通常上限のまま）。
+  const legendSet = (talents || []).filter(t => t && t.legendPlayerId).length >= 3;
+  const growthCap = legendSet ? (extreme ? 3.80 : 2.60) : (extreme ? 2.5 : 1.55);
   STAT_KEYS.forEach(k => {
-    growthMult[k] = Number(Math.min(extreme ? 2.5 : 1.55, growthMult[k]).toFixed(2)); // 才能の重ね掛けにも上限 (エクストリームは2.6倍まで。良い才能を引いた時だけ天井が跳ねる)
+    growthMult[k] = Number(Math.min(growthCap, growthMult[k]).toFixed(2));
   });
 
   return {
     growthMult,
-    ageResist: Math.min(extreme ? 0.45 : 0.35, ageResist),
-    injuryMod: Math.max(extreme ? 0.22 : 0.30, injuryMod),
-    shootBoost: Math.min(extreme ? 0.38 : 0.25, shootBoost),
-    fanAppeal: Math.min(extreme ? 2.8 : 2.0, fanAppeal)
+    ageResist: Math.min(legendSet ? (extreme ? 0.65 : 0.50) : (extreme ? 0.45 : 0.35), ageResist),
+    injuryMod: Math.max(legendSet ? (extreme ? 0.15 : 0.22) : (extreme ? 0.22 : 0.30), injuryMod),
+    shootBoost: Math.min(legendSet ? (extreme ? 0.45 : 0.32) : (extreme ? 0.38 : 0.25), shootBoost),
+    fanAppeal: Math.min(legendSet ? (extreme ? 3.4 : 2.6) : (extreme ? 2.8 : 2.0), fanAppeal)
   };
 }
 
@@ -2976,6 +3106,7 @@ const ACTIONS = [
 
 let selectedMode = 'normal';
 let rolledTalents = [];
+let rolledTalentSource = 'normal'; // normal / legend / special
 let talentRerollUsed = false;
 let combinedEffects = getCombinedTalentEffects([]);
 let draftAlloc = { ...PRESETS.twoWay };
@@ -3056,7 +3187,7 @@ function serializeSavePayload() {
   if (!game) return null;
   ensureMetaState();
   ensureRelationshipState();
-  game.storyPerson = getStoryPerson();
+  syncStoryPeople(getStoryPeople());
   const state = cloneJson(game);
   state.talents = (game.talents || []).map(t => t.id);
   const savedAt = new Date().toISOString();
@@ -3090,7 +3221,7 @@ function validateSavePayload(payload) {
   }
   if (!g.totals || typeof g.totals !== 'object') return '通算記録が壊れています';
   const talentIds = saveTalentIds(g);
-  if (!talentIds.length || talentIds.some(id => !TALENTS.some(t => t.id === id))) {
+  if (!talentIds.length || talentIds.some(id => !ALL_TALENTS.some(t => t.id === id))) {
     return '才能データが現在のバージョンと合いません';
   }
   return null;
@@ -3266,7 +3397,7 @@ function restoreSavePayload(payload) {
   if (error) throw new Error(error);
   const state = cloneJson(payload.game);
   const talentIds = saveTalentIds(state);
-  state.talents = talentIds.map(id => TALENTS.find(t => t.id === id)).filter(Boolean);
+  state.talents = talentIds.map(id => ALL_TALENTS.find(t => t.id === id)).filter(Boolean);
   if (!state.talents.length) throw new Error('才能データが現在のバージョンと合いません');
 
   if (typeof stopVoiceCommentary === 'function') stopVoiceCommentary();
@@ -3275,6 +3406,8 @@ function restoreSavePayload(payload) {
   selectedMode = state.mode;
   game = state;
   rolledTalents = [...game.talents];
+  rolledTalentSource = game.name === 'さすにー' ? 'special'
+    : legendPlayerForName(game.name) ? 'legend' : 'normal';
   combinedEffects = getCombinedTalentEffects(rolledTalents);
   game.effects = { ...combinedEffects };
   draftAlloc = { shoot: 42, playmaking: 42, defense: 42, physical: 42, iq: 42 };
@@ -3285,11 +3418,8 @@ function restoreSavePayload(payload) {
   if (nameEl) nameEl.value = game.name;
   if (posEl) posEl.value = game.pos;
   if (numEl) numEl.value = game.num;
-  game.storyPerson = getStoryPerson();
-  const storyNameEl = document.getElementById('inpStoryName');
-  const storyGenderEl = document.getElementById('inpStoryGender');
-  if (storyNameEl) storyNameEl.value = game.storyPerson ? game.storyPerson.name : '';
-  if (storyGenderEl) storyGenderEl.value = game.storyPerson ? game.storyPerson.gender : '';
+  syncStoryPeople(getStoryPeople());
+  renderStoryPeopleInputs(game.storyPeople);
   selectMode(game.mode);
   renderPositionInfo();
 
@@ -3762,34 +3892,55 @@ function isSpecialAllTalentsName() {
   const el = document.getElementById('inpName');
   return !!el && el.value.trim() === 'さすにー'; // 隠し特別枠: 全才能でスタート
 }
+function currentLegendPlayer() {
+  const el = document.getElementById('inpName');
+  return el ? legendPlayerForName(el.value) : null;
+}
 
 function rerollTalents() {
   // 救済リロール: 全てRだった時だけ1回だけ引き直せる (天井は上げず、床だけ救う)
-  if (talentRerollUsed || isSpecialAllTalentsName()) return;
+  if (talentRerollUsed || isSpecialAllTalentsName() || currentLegendPlayer()) return;
   if (!rolledTalents.length || rolledTalents.some(t => t.rarity !== 'R')) return;
   talentRerollUsed = true;
   rolledTalents = rollBornTalents(rolledTalents.length);
+  rolledTalentSource = 'normal';
   combinedEffects = getCombinedTalentEffects(rolledTalents);
   renderStep2Talents(false);
 }
 function rollBornTalentsAndGoStep2() {
   talentRerollUsed = false;
   const special = isSpecialAllTalentsName();
+  const legend = special ? null : currentLegendPlayer();
   if (special) {
     rolledTalents = [...TALENTS];
+    rolledTalentSource = 'special';
+  } else if (legend) {
+    rolledTalents = legendTalentsForName(legend.name);
+    rolledTalentSource = 'legend';
   } else {
     const count = rollTalentCount();
     rolledTalents = rollBornTalents(count);
+    rolledTalentSource = 'normal';
   }
   combinedEffects = getCombinedTalentEffects(rolledTalents);
-  renderStep2Talents(special);
+  renderStep2Talents(special, legend);
 }
-function renderStep2Talents(special) {
+function renderStep2Talents(special, legend = null) {
+  const drawnLegendTalents = (!special && !legend)
+    ? rolledTalents.filter(t => t.legendPlayerId) : [];
   document.getElementById('step2Heading').textContent = special
     ? `STEP 2: 特別枠！全才能（${rolledTalents.length}個すべて）で誕生`
+    : legend
+    ? `STEP 2: 伝説枠！${legend.name}専用才能（3個）で誕生`
+    : drawnLegendTalents.length
+    ? `STEP 2: 🏆 伝説才能降臨！（${rolledTalents.length}個出現）`
     : `STEP 2: 生まれた瞬間に宿った才能（${rolledTalents.length}個出現・再抽選なし）`;
   document.getElementById('step2Subtext').textContent = special
     ? `名前「さすにー」の特別枠として、才能プールの全${rolledTalents.length}個が付いた状態でスタートする。効果はすべて適用されるが、成長倍率は上限1.55倍・成功率補正は上限+25%等のスタッキング上限がかかる。`
+    : legend
+    ? `伝説選手「${legend.name}」の名前により、プレースタイルに合わせた専用才能3つが付いた状態でスタートする。3つセット時は成長倍率上限が通常1.55倍ではなく2.60倍（エクストリーム3.80倍）になり、合計効果は単体URを大きく上回る。普通に育てればNBAトップ級〜LEGENDに届く水準だが、初期能力は凡人水準で、選択を誤れば届かないこともある。`
+    : drawnLegendTalents.length
+    ? `通常抽選の1枠0.3%を引いた！${drawnLegendTalents.map(t => `${legendTalentOwnerName(t)}の${t.name}`).join(' / ')}が宿った。名前一致の3つセットではないが、伝説選手の才能そのものが1つ付いている。`
     : selectedMode === 'extreme'
       ? 'エクストリームではSSR・UR才能の効果が増幅される（SRも少し）。全体はめちゃくちゃ厳しいが、才能と運と選択が噛み合えば伝説級に届く。'
       : rolledTalents.length === 3
@@ -3825,8 +3976,14 @@ function renderStep2Talents(special) {
   }
 
   setWizardStep(2);
-  // 確定演出: SSR/URを引いたら派手に祝う
-  if (!special && rolledTalents.length <= 6) {
+  // 確定演出: 伝説枠・SSR/URを引いたら派手に祝う
+  if (legend) {
+    setTimeout(() => showRareEffect('🏆 伝説枠！！', `${legend.name}専用才能3つ`), 350);
+  } else if (drawnLegendTalents.length) {
+    const names = drawnLegendTalents
+      .map(t => `${legendTalentOwnerName(t)}「${t.name}」`).join(' / ');
+    setTimeout(() => showRareEffect('🏆 伝説才能降臨！！', names), 350);
+  } else if (!special && rolledTalents.length <= 6) {
     const best = rolledTalents.some(t => t.rarity === 'UR') ? 'UR'
       : rolledTalents.some(t => t.rarity === 'SSR') ? 'SSR' : null;
     if (best) {
@@ -4327,35 +4484,47 @@ function calcOvr(stats) {
 
 function startCareer() {
   const name = document.getElementById('inpName').value.trim() || '蒼馬 翔';
-  // 名前と才能を最終一致させる (特別枠の付け外し漏れ防止)
-  if (name === 'さすにー' && rolledTalents.length !== TALENTS.length) {
-    rolledTalents = [...TALENTS];
-    combinedEffects = getCombinedTalentEffects(rolledTalents);
-  } else if (name !== 'さすにー' && rolledTalents.length === TALENTS.length) {
+  // 名前と才能を最終一致させる (特別枠・伝説枠の付け外し漏れ防止)
+  const legend = name === 'さすにー' ? null : legendPlayerForName(name);
+  if (name === 'さすにー') {
+    if (rolledTalentSource !== 'special' || rolledTalents.length !== TALENTS.length) {
+      rolledTalents = [...TALENTS];
+    }
+    rolledTalentSource = 'special';
+  } else if (legend) {
+    const legendTalents = legendTalentsForName(legend.name);
+    const currentIds = rolledTalents.map(t => t.id).join(',');
+    if (rolledTalentSource !== 'legend'
+        || currentIds !== legendTalents.map(t => t.id).join(',')) {
+      rolledTalents = legendTalents;
+    }
+    rolledTalentSource = 'legend';
+  } else if (rolledTalentSource !== 'normal' || !rolledTalents.length) {
+    // 名前一致の伝説3つ・全才能を通常名へ持ち越さない。
+    // 一方、通常抽選で稀に当たった伝説才能はそのまま保持する。
     rolledTalents = rollBornTalents(rollTalentCount());
-    combinedEffects = getCombinedTalentEffects(rolledTalents);
+    rolledTalentSource = 'normal';
   }
   // 難易度に応じた才能効果 (エクストリームの増幅) を開始時点で確定させる
   combinedEffects = getCombinedTalentEffects(rolledTalents);
   const pos = document.getElementById('inpPos').value;
   const num = Math.max(0, Math.min(99, parseInt(document.getElementById('inpNum').value || '7', 10)));
-  const storyNameEl = document.getElementById('inpStoryName');
-  const storyGenderEl = document.getElementById('inpStoryGender');
-  const storyPerson = normalizeStoryPerson(
-    storyNameEl ? storyNameEl.value : '',
-    storyGenderEl ? storyGenderEl.value : ''
-  );
+  const storyPeople = readStoryPeopleInputs();
+  const storyPerson = storyPeople[0] || null;
 
   game = {
     name,
     pos,
     num,
+    storyPeople,
     storyPerson,
     talents: [...rolledTalents],
+    legendPlayerId: legend ? legend.id : null,
     effects: { ...combinedEffects },
     mode: selectedMode,
     stageIdx: 0,
     seasonInStage: 1,
+    seasonSerial: 1,
     team: '北星中学校バスケ部',
     contractInfo: '中学部活',
     ap: 4,
@@ -4375,6 +4544,12 @@ function startCareer() {
     routeOfferBonus: 0,
     careerEndingInjury: null,
     contractYearsLeft: 0,
+    currentContractFormal: false,
+    releasedCount: 0,
+    tryoutFailCount: 0,
+    lowerLeagueStints: 0,
+    comebackCount: 0,
+    demotedFromStage: 0,
     tradeCount: 0,
     rival: createRival(),
     injured: false,
@@ -4423,8 +4598,9 @@ function startCareer() {
   game.bond.name = pickBondMateName();
   addLog(`⚔️ 同世代ライバル「${game.rival.name}（${game.rival.pos}）」が現れた。試合のたびに勝負だ！`, '');
   addLog(`🤝 チームメイトの${game.bond.name}と気が合いそうだ。絆を深めればコンビプレーが冴える。スキルポイント1pt所持。`, '');
-  if (game.storyPerson) {
-    addLog(`🌸 物語には${game.storyPerson.name}さんも登場する。どんな場面で顔を出すかは、これからのお楽しみだ。`, '');
+  if (game.storyPeople && game.storyPeople.length) {
+    const storyNames = game.storyPeople.map(sp => `${sp.name}さん`).join('、');
+    addLog(`🌸 物語には${storyNames}も登場する。どんな場面で顔を出すかは、これからのお楽しみだ。`, '');
   }
   const tNames = game.talents.map(t => `[${t.rarity}]${t.name}`).join(' / ');
   addLog(
@@ -6108,6 +6284,12 @@ function declineEarlyOffer() {
   addLog('✈️ NBAからの早期オファーを断り、現在のチームでさらに鍛えることにした。スカウト評価は維持され、来季また打診が来る可能性がある。', '');
   renderGame();
 }
+function declineComebackOffer() {
+  game.comebackDeclinedKey = currentSeasonKey();
+  document.getElementById('offerModal').classList.remove('open');
+  addLog('🔥 NBA復帰オファーを断り、下部リーグでさらに実績を積むことにした。来季また打診が来る可能性がある。', '');
+  renderGame();
+}
 
 
 /* ==================== 人生の転機 (稀な大イベント) ====================
@@ -6456,25 +6638,105 @@ function currentRoleInfo() {
     : minutes >= 13 ? 'ベンチ' : '出場機会少なめ';
   return { role, minutes: Math.round(minutes) };
 }
+function lowerLeagueDestination(fromStageIdx) {
+  // 下部リーグの受け皿はBリーグ下位チームの育成枠。NBAから落ちた場合も
+  // Bリーグへ降格して再起を図り、活躍次第で正式契約・NBA復帰の道が開ける。
+  const bottom = B_LEAGUE_TEAMS.slice(-6);
+  const candidates = bottom.filter(t => t.name !== game.team);
+  const pool = candidates.length ? candidates : bottom;
+  const idx = ((game.releasedCount || 0) + (game.tryoutFailCount || 0)) % pool.length;
+  return pool[idx];
+}
+function canRetryFromLowerLeague(ovr, age) {
+  if (age >= 40 || game.careerEndingInjury) return false;
+  // 何度でも延命できる形にはしない。失敗を重ね、年齢・能力も厳しい場合は
+  // 下部リーグからも声が掛からなくなり、現実的に引退へ向かう。
+  if ((game.tryoutFailCount || 0) >= 3 && (age >= 35 || ovr < 62)) return false;
+  if (age >= 38 && ovr < 68) return false;
+  return true;
+}
+function acceptLowerLeagueRetry(fromStageIdx, dest) {
+  ensureMetaState();
+  const age = getAge();
+  const fromTeam = game.team;
+  game.demotedFromStage = Math.max(game.demotedFromStage || 0, fromStageIdx >= 3 ? 3 : 2);
+  game.stageIdx = 2;
+  game.seasonInStage = 1;
+  game.ageOffset = age - STAGES[2].startAge; // 降格しても年齢は巻き戻らない
+  // advanceSeason() で翌シーズン（Bリーグ2年目表示・年齢+1）へ進む。
+  // Bリーグ4年目終了直後でもNBAオファーへ飛ばず、下部リーグで1季戦える。
+  game.team = dest.name;
+  game.contractInfo = '下部リーグ育成枠';
+  game.currentContractFormal = false;
+  game.salaryYen = salaryWithMode(parseSalaryYen(game.contractInfo, game.stageIdx));
+  game.contractYearsLeft = 1;
+  game.lowerLeagueStints = (game.lowerLeagueStints || 0) + 1;
+  game.chemistry = Math.max(30, game.chemistry - 15);
+  game.reputation = Math.max(0, (game.reputation || 50) - 3);
+  game.bond = { name: pickBondMateName(), value: 20 };
+  // 降格でシーズンキーが変わっても、今季のシーズン終了処理を二重に走らせない。
+  // 来季からは正式契約昇格・NBA復帰オファーの判定が通常通り開く。
+  const key = currentSeasonKey();
+  game.seasonEndDoneKey = key;
+  game.releaseSurvivedKey = key;
+  game.scoutSeasonKey = key;
+  game.playoffDoneKey = key;
+  game.turningPointSeasonKey = key;
+  game.promotionDeclinedKey = key;
+  game.comebackDeclinedKey = key;
+  if (game.national) game.national.lastKey = key;
+  ensureRelationshipState(); // 新チームの監督に交代
+  addLog(`⬇️ ${fromTeam}を離れ、${dest.name}の下部リーグ育成枠で再挑戦することにした（年俸 ${formatMoney(game.salaryYen)}／1年契約）。活躍すれば${fromStageIdx >= 3 ? 'NBA復帰' : 'Bリーグ正式契約'}の道が開ける。`, 'lb');
+  advanceSeason();
+}
+function openTryoutFailed(fromStageIdx) {
+  ensureMetaState();
+  game.tryoutFailCount = (game.tryoutFailCount || 0) + 1;
+  const ovr = calcOvr(game.stats), age = getAge();
+  const dest = lowerLeagueDestination(fromStageIdx);
+  const canRetry = canRetryFromLowerLeague(ovr, age);
+  const comebackText = fromStageIdx >= 3
+    ? 'Bリーグで活躍すれば、正式契約を経てNBA復帰オファーの道が開ける'
+    : '下部リーグで活躍すれば、Bリーグ正式契約への昇格の道が開ける';
+  openEventModal({
+    title: '📄 トライアウト不合格', tag: 'TRYOUT',
+    desc: canRetry
+      ? `トライアウトでは契約を掴めなかった（OVR ${ovr}／${age}歳／失敗${game.tryoutFailCount}回目）。ただし即引退ではない。${dest.name}の下部リーグ育成枠から再挑戦できる。${comebackText}。年俸と環境は厳しくなるが、ここで終わるかは自分で決められる。`
+      : `トライアウトでは契約を掴めず、下部リーグからも声が掛からなかった（OVR ${ovr}／${age}歳／失敗${game.tryoutFailCount}回目）。年齢と衰え、繰り返しの失敗により、現役続行の道は閉ざされた。`,
+    choices: canRetry ? [
+      { text: `${dest.name}の下部リーグから再挑戦する（育成枠・1年契約）`, run: () => acceptLowerLeagueRetry(fromStageIdx, dest) },
+      { text: 'ここで引退を受け入れる', run: () => openSummaryModal('戦力外通告とトライアウト不合格を受けて引退') }
+    ] : [
+      { text: '引退を受け入れる', run: () => openSummaryModal('戦力外通告とトライアウト不合格を受けて引退') }
+    ]
+  });
+}
 function openReleaseTryout(reason) {
+  ensureMetaState();
   game.releasedCount = (game.releasedCount || 0) + 1;
+  const fromStageIdx = game.stageIdx;
   const ovr = calcOvr(game.stats), age = getAge();
   const prob = clampN(0.30 + (ovr - 65) * 0.02 - Math.max(0, age - 33) * 0.04
     - (game.releasedCount - 1) * 0.08 - (isExtremeMode() ? 0.12 : isHardPlusMode() ? 0.05 : 0), 0.05, 0.85);
   openEventModal({
     title: '📄 戦力外通告', tag: 'RELEASED',
-    desc: `${reason}。チームから契約非更新を告げられた（OVR ${ovr}／${age}歳）。トライアウトで這い上がる道は残っている（成功率 約${Math.round(prob * 100)}%）。`,
+    desc: `${reason}。チームから契約非更新を告げられた（OVR ${ovr}／${age}歳）。トライアウトで這い上がる道は残っている（成功率 約${Math.round(prob * 100)}%）。失敗しても即引退ではなく、下部リーグから再挑戦するか引退するか選べる。`,
     choices: [
-      { text: `トライアウトに挑む（成功率 約${Math.round(prob * 100)}%／育成枠で再契約）`, run: () => {
+      { text: `トライアウトに挑む（成功率 約${Math.round(prob * 100)}%／成功で育成枠再契約・失敗でも下部リーグ再挑戦可）`, run: () => {
           if (Math.random() < prob) {
-            game.salaryYen = Math.round((game.salaryYen || 0) * 0.6);
+            game.team = fromStageIdx >= 3 ? 'Gリーグ／テスト契約' : 'Bリーグ練習生';
+            game.contractInfo = '育成枠';
+            game.currentContractFormal = false;
+            game.salaryYen = salaryWithMode(parseSalaryYen(game.contractInfo, game.stageIdx));
             game.contractYearsLeft = 1;
             game.chemistry = Math.max(30, game.chemistry - 10);
+            game.bond = { name: pickBondMateName(), value: 20 };
             game.releaseSurvivedKey = currentSeasonKey();
+            ensureRelationshipState();
             addLog('🔥 トライアウトを勝ち抜き、育成枠で再契約を掴んだ！ここから這い上がる。', 'lb');
             advanceSeason();
           } else {
-            openSummaryModal('戦力外通告を受け、トライアウトでも契約を掴めず引退');
+            openTryoutFailed(fromStageIdx);
           }
         } },
       { text: '引退を受け入れる', run: () => openSummaryModal('戦力外通告を受けて引退') }
@@ -6606,12 +6868,18 @@ function advanceSeason() {
     game.peakOvr = Math.max(game.peakOvr || 0, calcOvr(game.stats));
   }
 
+  // 下部リーグで再起を図り、評価が戻ればNBA復帰オファーが来る
+  if (maybeComebackOffer()) { renderGame(); return; }
+
   // 引退判定: 40歳が上限。衰えて契約水準を下回ると、もっと早く引退に追い込まれる
   const retireReason = checkForcedRetirement();
-  if (retireReason) {
+  // トライアウト成功・下部リーグ再挑戦で今季を生き残った場合は、
+  // 同じシーズンの引退判定で即座に潰さず、来季の活躍で判断する。
+  const survivedReleaseThisSeason = getAge() < 40
+    && game.releaseSurvivedKey === currentSeasonKey();
+  if (retireReason && !survivedReleaseThisSeason) {
     // プロで衰えによる契約水準割れは、まず戦力外→トライアウトで這い上がる道を残す
-    if (game.stageIdx >= 2 && getAge() < 38 && !game.careerEndingInjury
-        && game.releaseSurvivedKey !== currentSeasonKey()) {
+    if (game.stageIdx >= 2 && getAge() < 38 && !game.careerEndingInjury) {
       openReleaseTryout(retireReason);
       return;
     }
@@ -6623,6 +6891,7 @@ function advanceSeason() {
 
   if (game.seasonInStage < stage.seasons || (game.stageIdx === STAGES.length - 1 && getAge() < 40)) {
     game.seasonInStage += 1;
+    game.seasonSerial = (game.seasonSerial || currentSeasonKey()) + 1;
     game.ap = game.maxAp;
     game.playedMatchThisSeason = false;
     game.condition = Math.min(100, game.condition + 10);
@@ -6637,7 +6906,8 @@ function advanceSeason() {
       }
     }
     // シーズン途中のトレード移籍 (チーム事情で突然移籍することがある)
-    if (game.stageIdx >= 2 && Math.random() < diffPick(0.06, 0.09, 0.14)) {
+    // 育成枠・下部リーグ再挑戦中は正式契約選手ではないため対象外。
+    if (game.stageIdx >= 2 && isFormalContract() && Math.random() < diffPick(0.06, 0.09, 0.14)) {
       const pool = (game.stageIdx >= 3 ? NBA_TEAMS : B_LEAGUE_TEAMS).filter(t => t.name !== game.team);
       const dest = pool[Math.floor(Math.random() * pool.length)];
       if (dest) {
@@ -6679,6 +6949,7 @@ function enterSchoolRoute(route) {
   const nextStage = STAGES[1];
   game.stageIdx = 1;
   game.seasonInStage = 1;
+  game.seasonSerial = (game.seasonSerial || currentSeasonKey()) + 1;
   game.ap = game.maxAp;
   game.playedMatchThisSeason = false;
   game.schoolRoute = route.id;
@@ -6756,7 +7027,9 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
   const { followerBonus, positionFit, routeBonus, eff: effectiveOvr } = effectiveOvrNow();
   const eligible = pool.filter(t => effectiveOvr >= teamReqOvr(t, targetStageIdx) - margin);
 
-  document.getElementById('offerTitle').textContent = opts.early
+  document.getElementById('offerTitle').textContent = opts.comeback
+    ? `🔥 ${nextStage.name} 復帰オファー（${getAge()}歳・下部リーグから再起）`
+    : opts.early
     ? `✈️ ${nextStage.name} 早期オファー（${getAge()}歳・飛び級）`
     : `${nextStage.name} オファー交渉`;
   document.getElementById('offerOvrInfo').textContent = `OVR ${ovr} + 人気補正${followerBonus.ovrBonus} + ${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}（適性値${positionFit.fit}）+ 進路評価${routeBonus} = 評価${effectiveOvr}`;
@@ -6793,7 +7066,7 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
     list.appendChild(c2);
   } else {
     document.getElementById('offerDesc').textContent =
-      (opts.early ? `NBAスカウト評価${Math.round(game.scoutHeat || 0)}が実り、通常より早い${getAge()}歳での正式オファー打診です。断って現在のチームで鍛え続けることもできます。` : '')
+      (opts.comeback ? `下部リーグでの再挑戦が認められ、NBA復帰の正式オファーが届いた！断って現在のチームで鍛え続けることもできます。` : opts.early ? `NBAスカウト評価${Math.round(game.scoutHeat || 0)}が実り、通常より早い${getAge()}歳での正式オファー打診です。断って現在のチームで鍛え続けることもできます。` : '')
       + `評価（OVR ${ovr}＋人気補正${followerBonus.ovrBonus}＋${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}＝${effectiveOvr}）に基づき、${eligible.length}球団からオファーが届きました。弱いチームは要求が低く出場機会が多い代わりに年俸・注目度は控えめ、強いチームは要求が高く競争が激しい代わりに年俸・注目度が高く優勝に近い。${game.pos}として必要な能力が揃っているほど評価されやすくなります。フォロワー${formatFollowers(game.followers)}人の人気により提示条件は+${followerBonus.salaryPct}%上乗せされています。${isHardPlusMode() ? `${isExtremeMode() ? 'エクストリーム' : 'ハード'}のため実際の年俸は提示条件の${isExtremeMode() ? 55 : 80}%になる。` : ''}`;
 
     eligible.forEach(t => {
@@ -6814,16 +7087,16 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
       `;
       list.appendChild(card);
     });
-    if (opts.early) {
+    if (opts.early || opts.comeback) {
       const decline = document.createElement('div');
       decline.className = 'offer-card';
       decline.innerHTML = `
         <div>
           <span class="tag">STAY</span>
           <h4 style="margin:6px 0;">今は断って現在のチームで鍛える</h4>
-          <p style="font-size:12px;color:var(--muted);">スカウト評価は維持され、来季また打診が来る可能性がある。</p>
+          <p style="font-size:12px;color:var(--muted);">${opts.comeback ? '下部リーグでさらに実績を積めば、来季また復帰オファーが来る可能性がある。' : 'スカウト評価は維持され、来季また打診が来る可能性がある。'}</p>
         </div>
-        <button class="btn btn-sm" onclick="declineEarlyOffer()">断る</button>
+        <button class="btn btn-sm" onclick="${opts.comeback ? 'declineComebackOffer()' : 'declineEarlyOffer()'}">断る</button>
       `;
       list.appendChild(decline);
     }
@@ -6835,16 +7108,37 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
 function markFormalContract(stageIdx) {
   if (stageIdx === 2) game.flags.formalB = true;
   if (stageIdx === 3) game.flags.formalNBA = true;
+  if (stageIdx >= 2) game.currentContractFormal = true;
 }
 function markFormalIfEligible(stageIdx) {
   // 残留・再契約で正式化するのは、通常オファー基準 (最弱チーム) を満たす評価の時だけ
   if (stageIdx < 2 || isFormalContract()) return;
   const pool = stageIdx >= 3 ? NBA_TEAMS : B_LEAGUE_TEAMS;
   const minReq = Math.min(...pool.map(t => teamReqOvr(t, stageIdx)));
-  if (effectiveOvrNow().eff >= minReq - offerMargin(stageIdx)) markFormalContract(stageIdx);
+  if (effectiveOvrNow().eff >= minReq - offerMargin(stageIdx)) {
+    markFormalContract(stageIdx);
+    if (String(game.contractInfo || '').includes('育成枠')) game.contractInfo = '正式契約';
+  }
 }
 function isFormalContract() {
-  return game.stageIdx >= 3 ? !!game.flags.formalNBA : game.stageIdx === 2 ? !!game.flags.formalB : false;
+  if (!game || game.stageIdx < 2) return false;
+  if (typeof game.currentContractFormal === 'boolean') return game.currentContractFormal;
+  return game.stageIdx >= 3 ? !!game.flags.formalNBA : !!game.flags.formalB;
+}
+// NBAから下部リーグへ降格した選手が、評価を取り戻したら復帰オファーが来る。
+// 基準は通常のNBA正式オファーと同じで、人気だけでは届かない。
+function maybeComebackOffer() {
+  if (!game || game.stageIdx !== 2 || (game.demotedFromStage || 0) < 3) return false;
+  if (getAge() >= 40 || game.careerEndingInjury) return false;
+  const key = currentSeasonKey();
+  if (game.comebackDeclinedKey === key) return false;
+  const margin = offerMargin(3);
+  const eff = effectiveOvrNow().eff;
+  const eligible = NBA_TEAMS.filter(t => eff >= teamReqOvr(t, 3) - margin);
+  if (!eligible.length) return false;
+  addLog(`🔥 下部リーグでの再起が認められ、NBA復帰オファーが届いた！（評価${eff}／${eligible.length}球団）`, 'lb');
+  openTeamOfferModal(3, { comeback: true });
+  return true;
 }
 // 育成枠でプロ入りした選手が、評価基準を満たしたら正式契約の打診が来る。
 // 基準は通常オファーと同じ (NBAは最弱チームでもノーマル87/ハード88/エクストリーム90)。
@@ -6892,22 +7186,30 @@ function maybeFormalPromotion() {
 function acceptOffer(targetStageIdx, teamName, contractInfo) {
   const nextStage = STAGES[targetStageIdx];
   ensureMetaState();
-  if (targetStageIdx === 3 && getAge() < 22) {
+  const ageBeforeOffer = getAge();
+  const isComebackToNba = targetStageIdx === 3 && (game.demotedFromStage || 0) >= 3;
+  if (targetStageIdx === 3 && ageBeforeOffer < 22 && !isComebackToNba) {
     // 飛び級NBA入り: 年齢が跳ばないよう補正し、40歳まで現役を続けられる
-    game.ageOffset = (game.ageOffset || 0) + (getAge() - 22);
+    game.ageOffset = (game.ageOffset || 0) + (ageBeforeOffer - 22);
     game.flags.earlyNba = true;
-    addLog(`✈️ ${getAge()}歳で飛び級NBA入り！スカウトの目に留まった突出した才能が、通常より早い挑戦を可能にした。`, 'lb');
+    addLog(`✈️ ${ageBeforeOffer}歳で飛び級NBA入り！スカウトの目に留まった突出した才能が、通常より早い挑戦を可能にした。`, 'lb');
+  }
+  if (isComebackToNba) {
+    // 降格時に付けた年齢補正を、来季の年齢に合わせてNBA基準へ戻す
+    game.ageOffset = (ageBeforeOffer + 1) - STAGES[3].startAge;
+    game.demotedFromStage = 0;
+    game.comebackCount = (game.comebackCount || 0) + 1;
+    addLog('🔥 下部リーグから這い上がり、NBA復帰を果たした！', 'lb');
   }
   game.contractYearsLeft = contractInfo === '育成枠' ? 1 : 2; // 契約期間中は移籍できない
   game.stageIdx = targetStageIdx;
   game.seasonInStage = 1;
+  game.seasonSerial = (game.seasonSerial || currentSeasonKey()) + 1;
   game.team = teamName;
   game.contractInfo = contractInfo;
+  game.currentContractFormal = contractInfo !== '育成枠';
   game.salaryYen = salaryWithMode(parseSalaryYen(contractInfo, targetStageIdx));
-  if (contractInfo !== '育成枠') {
-    if (targetStageIdx === 2) game.flags.formalB = true;
-    if (targetStageIdx === 3) game.flags.formalNBA = true;
-  }
+  if (contractInfo !== '育成枠') markFormalContract(targetStageIdx);
   const signingBonus = Math.round(game.salaryYen * 0.1);
   if (signingBonus > 0) {
     game.money += signingBonus;
@@ -7030,6 +7332,7 @@ function stayAndTrain() {
   gainSkillPoints(1, 'シーズン終了');
   if (game.injury) progressInjuryRecovery(2, 'シーズン経過');
   game.seasonInStage += 1;
+  game.seasonSerial = (game.seasonSerial || currentSeasonKey()) + 1;
   game.ap = game.maxAp;
   game.playedMatchThisSeason = false;
   game.condition = Math.max(game.condition, 78);
@@ -7104,6 +7407,10 @@ const INJURY_TRAIN_MULT = [1, 0.85, 0.70, 0.50]; // 練習成長量への倍率
 
 function ensureMetaState() {
   if (!game) return;
+  if (typeof game.seasonSerial !== 'number') {
+    // 旧セーブ互換: 現在シーズンの旧キー値をそのまま通算番号として引き継ぐ
+    game.seasonSerial = (game.stageIdx || 0) * 100 + (game.seasonInStage || 1);
+  }
   ensureSocialState();
   if (typeof game.skillPoints !== 'number') game.skillPoints = 1;
   if (!Array.isArray(game.skills)) game.skills = [];
@@ -7145,6 +7452,21 @@ function ensureMetaState() {
   if (!game.awards) game.awards = { best5: 0, rookie: 0, allstar: 0 };
   if (typeof game.rehabGames !== 'number') game.rehabGames = 0;
   if (typeof game.releasedCount !== 'number') game.releasedCount = 0;
+  if (typeof game.tryoutFailCount !== 'number') game.tryoutFailCount = 0;
+  if (typeof game.lowerLeagueStints !== 'number') game.lowerLeagueStints = 0;
+  if (typeof game.comebackCount !== 'number') game.comebackCount = 0;
+  if (typeof game.demotedFromStage !== 'number') game.demotedFromStage = 0;
+  // legendPlayerId は「名前一致の伝説枠」だけを表す。通常抽選で稀に
+  // 伝説才能を1つ引いた通常名の選手とは混同しない。
+  const legendByName = legendPlayerForName(game.name);
+  game.legendPlayerId = legendByName ? legendByName.id : null;
+  if (typeof game.currentContractFormal !== 'boolean') {
+    // 旧セーブ互換: 現在の契約が正式かどうかを所属・契約表記から復元する。
+    // flags.formalB/formalNBA は「到達実績」として残し、現在の契約状態とは分ける。
+    game.currentContractFormal = game.stageIdx >= 2
+      && !!getTeamByName(game.team)
+      && !String(game.contractInfo || '').includes('育成枠');
+  }
   if (!Array.isArray(game.seasonHistory)) game.seasonHistory = [];
   ensureRelationshipState();
   ensureDopaState();
@@ -7184,7 +7506,14 @@ function itemPriceYen(item, tier) {
   return Math.round(base * diffPick(1, 2.5, 5)); // 価格: ハード2.5倍 / エクストリーム5倍
 }
 function skillCostPt(sk) { return sk.cost + diffPick(0, 1, 3); } // 技コスト: ハード+1pt / エクストリーム+3pt
-function currentSeasonKey() { return game ? (game.stageIdx || 0) * 100 + (game.seasonInStage || 1) : 0; }
+function currentSeasonKey() {
+  if (!game) return 0;
+  // 降格・復帰で stage/seasonInStage が再利用されても、シーズン終了処理や
+  // 記録が別シーズンと混ざらないよう、通算シーズン番号をキーにする。
+  return typeof game.seasonSerial === 'number'
+    ? game.seasonSerial
+    : (game.stageIdx || 0) * 100 + (game.seasonInStage || 1);
+}
 function seasonItemUsed(id) { ensureMetaState(); return game.seasonItemUses.counts[id] || 0; }
 function seasonItemLeft(item) { return item.seasonLimit ? Math.max(0, item.seasonLimit - seasonItemUsed(item.id)) : null; }
 function itemUnlocked(item) {
@@ -11383,15 +11712,95 @@ function drawCourt() {
 /* ==================== 人間関係（恋愛込み） ==================== */
 const COACH_NAMES = ['佐々木コーチ','田村監督','岡田コーチ','中村監督','藤原コーチ','森監督','小林コーチ','高木監督'];
 const PARTNER_NAMES = ['葵','凛','美咲','結衣','陽菜','澪','莉子','紬','杏','栞'];
-/* 物語に登場する人物（開始画面で任意入力。空欄なら従来通りランダム名） */
+/* 物語に登場する人物（開始画面で任意入力・最大5人。空欄なら従来通りランダム名） */
+const MAX_STORY_PEOPLE = 5;
 function normalizeStoryPerson(name, gender) {
   const cleanName = String(name || '').trim().slice(0, 16);
   if (!cleanName) return null;
   return { name: cleanName, gender: ['female', 'male'].includes(gender) ? gender : '' };
 }
+function normalizeStoryPeople(value) {
+  const raw = Array.isArray(value) ? value : (value ? [value] : []);
+  const people = [];
+  const seen = new Set();
+  for (const item of raw) {
+    const person = typeof item === 'string'
+      ? normalizeStoryPerson(item, '')
+      : normalizeStoryPerson(item && item.name, item && item.gender);
+    if (!person) continue;
+    const key = `${person.name}\u0000${person.gender}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    people.push(person);
+    if (people.length >= MAX_STORY_PEOPLE) break;
+  }
+  return people;
+}
+function getStoryPeople() {
+  if (!game) return [];
+  const fromList = normalizeStoryPeople(game.storyPeople);
+  if (fromList.length) return fromList;
+  // 旧セーブデータ（storyPersonに1人だけ）との互換
+  return normalizeStoryPeople(game.storyPerson);
+}
+function syncStoryPeople(people) {
+  const normalized = normalizeStoryPeople(people);
+  if (game) {
+    game.storyPeople = normalized;
+    game.storyPerson = normalized[0] || null; // 旧形式参照・旧セーブ互換用
+  }
+  return normalized;
+}
 function getStoryPerson() {
-  if (!game || !game.storyPerson) return null;
-  return normalizeStoryPerson(game.storyPerson.name, game.storyPerson.gender);
+  return getStoryPeople()[0] || null;
+}
+function readStoryPeopleInputRows() {
+  const rows = document.querySelectorAll('#storyPeopleList .story-person-row');
+  return Array.from(rows).map(row => ({
+    name: row.querySelector('.inpStoryName') ? row.querySelector('.inpStoryName').value : '',
+    gender: row.querySelector('.inpStoryGender') ? row.querySelector('.inpStoryGender').value : ''
+  }));
+}
+function readStoryPeopleInputs() {
+  return normalizeStoryPeople(readStoryPeopleInputRows());
+}
+function renderStoryPeopleInputs(people) {
+  const list = document.getElementById('storyPeopleList');
+  if (!list) return;
+  const rows = Array.isArray(people) ? people.slice(0, MAX_STORY_PEOPLE) : [];
+  if (!rows.length) rows.push({ name: '', gender: '' });
+  list.innerHTML = rows.map((person, index) => {
+    const gender = ['female', 'male'].includes(person && person.gender) ? person.gender : '';
+    return `<div class="story-person-row" data-index="${index}">
+      <input type="text" class="inpStoryName" placeholder="名前${index + 1}（空欄で無視）" maxlength="16" autocomplete="off" value="${escapeHtml(person && person.name ? person.name : '')}" aria-label="登場人物${index + 1}の名前">
+      <select class="inpStoryGender" aria-label="登場人物${index + 1}の性別">
+        <option value=""${gender === '' ? ' selected' : ''}>性別：指定なし</option>
+        <option value="female"${gender === 'female' ? ' selected' : ''}>女性</option>
+        <option value="male"${gender === 'male' ? ' selected' : ''}>男性</option>
+      </select>
+      <button type="button" class="btn btn-sm story-person-remove" onclick="removeStoryPersonInput(this)" aria-label="登場人物${index + 1}を削除" title="削除"${rows.length <= 1 ? ' disabled' : ''}>×</button>
+    </div>`;
+  }).join('');
+  const addBtn = document.getElementById('btnAddStoryPerson');
+  if (addBtn) addBtn.disabled = rows.length >= MAX_STORY_PEOPLE;
+  const count = document.getElementById('storyPeopleCount');
+  if (count) count.textContent = `${rows.length} / ${MAX_STORY_PEOPLE}人`;
+}
+function addStoryPersonInput() {
+  const rows = readStoryPeopleInputRows();
+  if (rows.length >= MAX_STORY_PEOPLE) return;
+  rows.push({ name: '', gender: '' });
+  renderStoryPeopleInputs(rows);
+  const inputs = document.querySelectorAll('#storyPeopleList .inpStoryName');
+  const last = inputs[inputs.length - 1];
+  if (last) last.focus();
+}
+function removeStoryPersonInput(button) {
+  const rows = readStoryPeopleInputRows();
+  const row = button && button.closest ? button.closest('.story-person-row') : null;
+  const index = row ? Number(row.dataset.index) : -1;
+  if (index >= 0 && rows.length > 1) rows.splice(index, 1);
+  renderStoryPeopleInputs(rows);
 }
 function storyPersonPronoun(sp) {
   return sp && sp.gender === 'female' ? '彼女' : sp && sp.gender === 'male' ? '彼' : 'その人';
@@ -11399,9 +11808,16 @@ function storyPersonPronoun(sp) {
 function storyPersonCheer(sp) {
   return sp && sp.gender === 'female' ? 'がんばってね！' : sp && sp.gender === 'male' ? 'がんばれよ！' : 'がんばって！';
 }
+function isStoryPartner(person, partner) {
+  return !!(person && partner && partner.stage !== 'none' && partner.name === person.name
+    && (!partner.gender || !person.gender || partner.gender === person.gender));
+}
 function pickPartnerIdentity() {
-  const sp = getStoryPerson();
-  if (sp) return { name: sp.name, gender: sp.gender, custom: true };
+  const people = getStoryPeople();
+  if (people.length) {
+    const sp = people[Math.floor(Math.random() * people.length)];
+    return { name: sp.name, gender: sp.gender, custom: true };
+  }
   return { name: PARTNER_NAMES[Math.floor(Math.random() * PARTNER_NAMES.length)], gender: 'female', custom: false };
 }
 function createPartner(stage, affection, age) {
@@ -11409,12 +11825,15 @@ function createPartner(stage, affection, age) {
   return { name: identity.name, gender: identity.gender, custom: identity.custom, stage, affection, sinceAge: age };
 }
 function storyPersonEvents() {
-  const sp = getStoryPerson();
-  if (!sp) return [];
+  const people = getStoryPeople();
+  if (!people.length) return [];
   const r = game.relationships;
   const p = r.partner || { stage: 'none' };
   const age = getAge();
-  const isPartner = p.stage !== 'none' && p.name === sp.name;
+  // 人数が増えても人物イベント全体の頻度は増やさず、登場する人物だけをランダムに替える
+  const sp = people[Math.floor(Math.random() * people.length)];
+  const isPartner = isStoryPartner(sp, p);
+  const weightScale = people.length >= 2 ? 0.85 : 1;
   const pronoun = storyPersonPronoun(sp);
   const cheer = storyPersonCheer(sp);
   const affectionNote = isPartner ? `（好感度${p.affection}）` : '';
@@ -11423,7 +11842,7 @@ function storyPersonEvents() {
     ? `${sp.name}さんとの記念日` : `${sp.name}さんとの思い出`;
   return [
     {
-      id:'storyPersonCheer', kind:'daily', weight:3, title:`${sp.name}さんの応援`, tag:'STORY',
+      id:'storyPersonCheer', kind:'daily', weight:3 * weightScale, title:`${sp.name}さんの応援`, tag:'STORY',
       desc:`${age < 18 ? '試合の観客席' : '会場の観客席'}に${sp.name}さんの姿が見えた${affectionNote}。「${cheer}」と${pronoun}の声が届く。`,
       choices:[
         { text:`手を振って応える（調子+6${cheerChoice}）`, run:()=>{ game.condition=Math.min(100,game.condition+6); if (isPartner) adjustPartnerAffection(6,`${sp.name}さんの応援に応えた`); else addLog(`🌸 ${sp.name}さんの応援が力になった（調子+6）`,'good'); } },
@@ -11431,7 +11850,7 @@ function storyPersonEvents() {
       ]
     },
     {
-      id:'storyPersonReunion', kind:'daily', weight:2.5, title:`${sp.name}さんと再会`, tag:'STORY',
+      id:'storyPersonReunion', kind:'daily', weight:2.5 * weightScale, title:`${sp.name}さんと再会`, tag:'STORY',
       desc:`${age < 18 ? '放課後の帰り道' : '移動の合間'}、${sp.name}さんとばったり会った${affectionNote}。${pronoun}とは、話していると不思議と肩の力が抜ける。`,
       choices:[
         { text:`ゆっくり近況を話す（調子+5${isPartner ? '／好感度+8' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+5); if (isPartner) adjustPartnerAffection(8,`${sp.name}さんとゆっくり話した`); else addLog(`🌸 ${sp.name}さんと話してリフレッシュできた（調子+5）`,'good'); } },
@@ -11439,7 +11858,7 @@ function storyPersonEvents() {
       ]
     },
     {
-      id:'storyPersonConsult', kind:'daily', weight:2.5, title:`${sp.name}さんへの相談`, tag:'STORY',
+      id:'storyPersonConsult', kind:'daily', weight:2.5 * weightScale, title:`${sp.name}さんへの相談`, tag:'STORY',
       desc:`最近の悩みを、${sp.name}さんに話すかどうか迷っている${affectionNote}。${pronoun}は事情を察したように、静かに待ってくれている。`,
       choices:[
         { text:`正直に話して相談に乗ってもらう（調子+6／士気+3${isPartner ? '／好感度+8' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+6); game.chemistry=Math.min(100,game.chemistry+3); if (isPartner) adjustPartnerAffection(8,`${sp.name}さんに正直に相談した`); else addLog(`🌸 ${sp.name}さんに相談して気持ちが軽くなった（調子+6／士気+3）`,'good'); } },
@@ -11447,13 +11866,27 @@ function storyPersonEvents() {
       ]
     },
     {
-      id:'storyPersonMemory', kind:'special', weight:2, title:memoryTitle, tag:'STORY',
+      id:'storyPersonMemory', kind:'special', weight:2 * weightScale, title:memoryTitle, tag:'STORY',
       desc:`${sp.name}さんとの${isPartner && p.stage !== 'crush' ? '大切な日' : '何気ない思い出'}を振り返る機会があった${affectionNote}。${pronoun}との時間は、バスケとは違う力をくれる。`,
       choices:[
         { text:`一緒に過ごす時間を作る（調子+7${isPartner ? '／好感度+10' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+7); if (isPartner) adjustPartnerAffection(10,`${sp.name}さんとの時間を大切にした`); else addLog(`🌸 ${sp.name}さんとの時間が良いリフレッシュになった（調子+7）`,'good'); } },
         { text:'練習を優先する（ハンドリング＆パス成長／調子-3）', run:()=>{ game.condition=Math.max(0,game.condition-3); const g=adjustStat('playmaking',1.3*getAgeGrowthMultiplier()*(game.effects.growthMult.playmaking||1),false); addLog(`練習を優先した（ハンドリング＆パス +${g}）`,''); if (isPartner) adjustPartnerAffection(-6,'大切な時間を後回しにしてしまった'); } }
       ]
-    }
+    },
+    ...(people.length >= 2 ? [(() => {
+      const shuffled = [...people].sort(() => Math.random() - 0.5);
+      const group = shuffled.slice(0, Math.min(3, shuffled.length));
+      const names = group.map(person => `${person.name}さん`).join('、');
+      const partnerInGroup = group.some(person => isStoryPartner(person, p));
+      return {
+        id:'storyPeopleGathering', kind:'daily', weight:1.5, title:'みんなで応援', tag:'STORY',
+        desc:`${names}がそろって応援に来てくれた${partnerInGroup ? `（${p.name}さん・好感度${p.affection}）` : ''}。顔ぶれを見ると、自然と背筋が伸びる。`,
+        choices:[
+          { text:`みんなに手を振って応える（調子+7／士気+3${partnerInGroup ? '／好感度+6' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+7); game.chemistry=Math.min(100,game.chemistry+3); if (partnerInGroup) adjustPartnerAffection(6,'みんなの応援に応えた'); else addLog(`🌸 ${names}の応援が力になった（調子+7／士気+3）`,'good'); } },
+          { text:'照れて試合に集中する（バスケIQ成長）', run:()=>{ const g=adjustStat('iq',1.2*getAgeGrowthMultiplier()*(game.effects.growthMult.iq||1),false); addLog(`集中力を保った（バスケIQ +${g}）`,''); if (partnerInGroup) adjustPartnerAffection(-3,'少し素っ気なかった'); } }
+        ]
+      };
+    })()] : [])
   ];
 }
 const PARTNER_TYPES = [
@@ -11483,12 +11916,17 @@ function ensureRelationshipState() {
     if (prevCoach && game.logs) addLog(`👨‍🏫 新しい監督は${r.coach.name}。信頼関係はこれから築いていく（信頼48）。`, '');
   }
   if (!r.family) r.family = { bond: 65 };
-  game.storyPerson = getStoryPerson();
+  syncStoryPeople(getStoryPeople());
   if (!r.partner) r.partner = { name: null, stage: 'none', affection: 0, sinceAge: null };
-  if (r.partner.name && !r.partner.gender) {
-    const sp = getStoryPerson();
-    r.partner.gender = sp && r.partner.name === sp.name ? sp.gender : 'female';
-    r.partner.custom = !!(sp && r.partner.name === sp.name);
+  if (r.partner.name) {
+    const registered = getStoryPeople().find(person => person.name === r.partner.name
+      && (!r.partner.gender || !person.gender || person.gender === r.partner.gender));
+    if (!r.partner.gender) r.partner.gender = registered ? registered.gender : 'female';
+    if (registered) r.partner.custom = true;
+    else if (r.partner.custom && game.storyPeople.length < MAX_STORY_PEOPLE) {
+      // 旧データ等で交際相手だけ残っている場合も、物語の人物として保持する
+      syncStoryPeople([...game.storyPeople, { name: r.partner.name, gender: r.partner.gender || '' }]);
+    }
   }
   if (r.partner.name && !r.partner.type) {
     r.partner.type = PARTNER_TYPES[Math.floor(Math.random() * PARTNER_TYPES.length)].id;
@@ -12471,6 +12909,8 @@ function openSummaryModal(reason) {
     highlights.push(`🌪️ 人生の転機（${tp.age}歳）：${tp.title}`));
   const brokenStats = STAT_KEYS.filter(k => isLimitBroken(k));
   if (brokenStats.length) highlights.push(`★限界突破 ${brokenStats.map(k => `${STAT_LABELS[k]}${game.stats[k]}`).join('・')}`);
+  if ((game.comebackCount || 0) > 0) highlights.push(`下部リーグから這い上がり、NBA復帰を${game.comebackCount}回果たした`);
+  else if ((game.lowerLeagueStints || 0) > 0) highlights.push(`戦力外とトライアウト不合格を乗り越え、下部リーグで${game.lowerLeagueStints}度再挑戦した`);
   if ((game.bestGamePts || 0) >= 20) highlights.push(`1試合${game.bestGamePts}得点の大爆発を記録`);
   if (game.totals.mvps > 0) highlights.push(`シーズンMVP級 ${game.totals.mvps}回`);
   if ((game.peakFollowers || 0) >= 100000) highlights.push(`フォロワーはピーク${formatFollowers(game.peakFollowers)}人（${tier.icon}${tier.title}）`);
@@ -12628,6 +13068,7 @@ function resetGame() {
   game = null;
   matchSim = null;
   rolledTalents = [];
+  rolledTalentSource = 'normal';
   combinedEffects = getCombinedTalentEffects([]);
   resetAllocToBase();
   if (animFrameId) cancelAnimationFrame(animFrameId);
@@ -12668,7 +13109,7 @@ function renderGame() {
   document.getElementById('pMetaDisplay').textContent =
     `${game.pos} ${getPositionProfile(game.pos).catch} ／ ${age}歳 ／ ${game.contractInfo}`;
 
-  document.getElementById('pTalentBox').innerHTML = (isExtremeMode() ? '<div style="font-weight:900;padding:2px;color:#e11d48;">🔥 エクストリーム: SSR・UR才能効果増幅中（成長上限2.5倍）</div>' : '') + (game.talents.length > 6
+  document.getElementById('pTalentBox').innerHTML = (isExtremeMode() ? `<div style="font-weight:900;padding:2px;color:#e11d48;">🔥 エクストリーム: SSR・UR才能効果増幅中（成長上限${game.talents.filter(t => t.legendPlayerId).length >= 3 ? '3.8' : '2.5'}倍）</div>` : '') + (game.talents.length > 6
     ? `<div style="font-weight:900;padding:4px 2px;">🌟 全才能 ${game.talents.length}個（特別枠・成長倍率上限1.55倍）</div>
        <div style="max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;">`
       + game.talents.map(t => `<div style="background:var(--panel-2);border:1px solid var(--border);border-radius:10px;padding:6px 10px;font-weight:800;"><span class="rar-badge rar-${t.rarity}">${t.rarity}</span> <span style="color:${t.rarity === 'UR' ? 'var(--gold)' : 'var(--text)'};">${t.name}</span>${talentTagsHtml(t)}<div class="talent-short" style="font-weight:600;">${talentShortDesc(t)}</div></div>`).join('')
@@ -12804,6 +13245,7 @@ function renderGame() {
   scheduleAutosave();
 }
 
+renderStoryPeopleInputs();
 renderPositionInfo();
 applyRecommendVisibility();
 renderContinueBox();
