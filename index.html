@@ -366,6 +366,11 @@
     font-size: 14px;
   }
 
+  .story-person-row{display:flex;gap:8px}
+  .story-person-row input{flex:1 1 auto;min-width:0}
+  .story-person-row select{flex:0 0 132px;width:132px}
+  .field-note{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
+  @media(max-width:560px){.story-person-row select{flex-basis:118px;width:118px}}
   .position-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:9px}
   @media(max-width:560px){.position-grid{grid-template-columns:repeat(3,1fr)}}
   .position-card{border:2px solid var(--border);background:linear-gradient(180deg,#fff,#eef7ff);color:var(--text);border-radius:12px;padding:9px 4px 8px;cursor:pointer;text-align:center;transition:.15s ease;box-shadow:0 3px 10px rgba(14,116,144,.07)}
@@ -1776,6 +1781,18 @@
             <label>背番号</label>
             <input type="number" id="inpNum" value="7" min="0" max="99">
           </div>
+          <div class="field">
+            <label>物語に登場する人物（任意）</label>
+            <div class="story-person-row">
+              <input type="text" id="inpStoryName" placeholder="名前（空欄でランダム）" maxlength="16" autocomplete="off">
+              <select id="inpStoryGender" aria-label="登場人物の性別">
+                <option value="">性別：指定なし</option>
+                <option value="female">女性</option>
+                <option value="male">男性</option>
+              </select>
+            </div>
+            <div class="field-note">入力すると、その人物が物語に時々登場します。恋愛相手になることもあります。</div>
+          </div>
         </div>
 
         <div>
@@ -2110,7 +2127,7 @@
       <span class="tag">NEW CAREER</span>
     </div>
     <div id="resetSummary" class="reset-summary"></div>
-    <p class="modal-note">名前・ポジション・背番号・難易度は引き継ぐので、すぐに新しい才能で再挑戦できます。</p>
+    <p class="modal-note">名前・ポジション・背番号・難易度・登場人物は引き継ぐので、すぐに新しい才能で再挑戦できます。</p>
     <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
       <button class="btn" onclick="closeResetModal()">キャンセル</button>
       <button class="btn btn-reset" onclick="resetGame()">はい、新しい選手で始める</button>
@@ -3039,6 +3056,7 @@ function serializeSavePayload() {
   if (!game) return null;
   ensureMetaState();
   ensureRelationshipState();
+  game.storyPerson = getStoryPerson();
   const state = cloneJson(game);
   state.talents = (game.talents || []).map(t => t.id);
   const savedAt = new Date().toISOString();
@@ -3267,6 +3285,11 @@ function restoreSavePayload(payload) {
   if (nameEl) nameEl.value = game.name;
   if (posEl) posEl.value = game.pos;
   if (numEl) numEl.value = game.num;
+  game.storyPerson = getStoryPerson();
+  const storyNameEl = document.getElementById('inpStoryName');
+  const storyGenderEl = document.getElementById('inpStoryGender');
+  if (storyNameEl) storyNameEl.value = game.storyPerson ? game.storyPerson.name : '';
+  if (storyGenderEl) storyGenderEl.value = game.storyPerson ? game.storyPerson.gender : '';
   selectMode(game.mode);
   renderPositionInfo();
 
@@ -4316,11 +4339,18 @@ function startCareer() {
   combinedEffects = getCombinedTalentEffects(rolledTalents);
   const pos = document.getElementById('inpPos').value;
   const num = Math.max(0, Math.min(99, parseInt(document.getElementById('inpNum').value || '7', 10)));
+  const storyNameEl = document.getElementById('inpStoryName');
+  const storyGenderEl = document.getElementById('inpStoryGender');
+  const storyPerson = normalizeStoryPerson(
+    storyNameEl ? storyNameEl.value : '',
+    storyGenderEl ? storyGenderEl.value : ''
+  );
 
   game = {
     name,
     pos,
     num,
+    storyPerson,
     talents: [...rolledTalents],
     effects: { ...combinedEffects },
     mode: selectedMode,
@@ -4393,6 +4423,9 @@ function startCareer() {
   game.bond.name = pickBondMateName();
   addLog(`⚔️ 同世代ライバル「${game.rival.name}（${game.rival.pos}）」が現れた。試合のたびに勝負だ！`, '');
   addLog(`🤝 チームメイトの${game.bond.name}と気が合いそうだ。絆を深めればコンビプレーが冴える。スキルポイント1pt所持。`, '');
+  if (game.storyPerson) {
+    addLog(`🌸 物語には${game.storyPerson.name}さんも登場する。どんな場面で顔を出すかは、これからのお楽しみだ。`, '');
+  }
   const tNames = game.talents.map(t => `[${t.rarity}]${t.name}`).join(' / ');
   addLog(
     `才能【${tNames}】を授かり、${game.name}（${game.pos} ${getPositionProfile(game.pos).catch} #${game.num} / 13歳）の中学生活がスタート！${getPositionProfile(game.pos).tendency}若年期は自然成長しやすい。`,
@@ -11350,6 +11383,79 @@ function drawCourt() {
 /* ==================== 人間関係（恋愛込み） ==================== */
 const COACH_NAMES = ['佐々木コーチ','田村監督','岡田コーチ','中村監督','藤原コーチ','森監督','小林コーチ','高木監督'];
 const PARTNER_NAMES = ['葵','凛','美咲','結衣','陽菜','澪','莉子','紬','杏','栞'];
+/* 物語に登場する人物（開始画面で任意入力。空欄なら従来通りランダム名） */
+function normalizeStoryPerson(name, gender) {
+  const cleanName = String(name || '').trim().slice(0, 16);
+  if (!cleanName) return null;
+  return { name: cleanName, gender: ['female', 'male'].includes(gender) ? gender : '' };
+}
+function getStoryPerson() {
+  if (!game || !game.storyPerson) return null;
+  return normalizeStoryPerson(game.storyPerson.name, game.storyPerson.gender);
+}
+function storyPersonPronoun(sp) {
+  return sp && sp.gender === 'female' ? '彼女' : sp && sp.gender === 'male' ? '彼' : 'その人';
+}
+function storyPersonCheer(sp) {
+  return sp && sp.gender === 'female' ? 'がんばってね！' : sp && sp.gender === 'male' ? 'がんばれよ！' : 'がんばって！';
+}
+function pickPartnerIdentity() {
+  const sp = getStoryPerson();
+  if (sp) return { name: sp.name, gender: sp.gender, custom: true };
+  return { name: PARTNER_NAMES[Math.floor(Math.random() * PARTNER_NAMES.length)], gender: 'female', custom: false };
+}
+function createPartner(stage, affection, age) {
+  const identity = pickPartnerIdentity();
+  return { name: identity.name, gender: identity.gender, custom: identity.custom, stage, affection, sinceAge: age };
+}
+function storyPersonEvents() {
+  const sp = getStoryPerson();
+  if (!sp) return [];
+  const r = game.relationships;
+  const p = r.partner || { stage: 'none' };
+  const age = getAge();
+  const isPartner = p.stage !== 'none' && p.name === sp.name;
+  const pronoun = storyPersonPronoun(sp);
+  const cheer = storyPersonCheer(sp);
+  const affectionNote = isPartner ? `（好感度${p.affection}）` : '';
+  const cheerChoice = isPartner ? '／好感度+6' : '';
+  const memoryTitle = isPartner && (p.stage === 'dating' || p.stage === 'engaged' || p.stage === 'married')
+    ? `${sp.name}さんとの記念日` : `${sp.name}さんとの思い出`;
+  return [
+    {
+      id:'storyPersonCheer', kind:'daily', weight:3, title:`${sp.name}さんの応援`, tag:'STORY',
+      desc:`${age < 18 ? '試合の観客席' : '会場の観客席'}に${sp.name}さんの姿が見えた${affectionNote}。「${cheer}」と${pronoun}の声が届く。`,
+      choices:[
+        { text:`手を振って応える（調子+6${cheerChoice}）`, run:()=>{ game.condition=Math.min(100,game.condition+6); if (isPartner) adjustPartnerAffection(6,`${sp.name}さんの応援に応えた`); else addLog(`🌸 ${sp.name}さんの応援が力になった（調子+6）`,'good'); } },
+        { text:'試合に集中して視線を切る（バスケIQ成長）', run:()=>{ const g=adjustStat('iq',1.2*getAgeGrowthMultiplier()*(game.effects.growthMult.iq||1),false); addLog(`集中力を保った（バスケIQ +${g}）`,''); if (isPartner) adjustPartnerAffection(-3,'少し素っ気なかった'); } }
+      ]
+    },
+    {
+      id:'storyPersonReunion', kind:'daily', weight:2.5, title:`${sp.name}さんと再会`, tag:'STORY',
+      desc:`${age < 18 ? '放課後の帰り道' : '移動の合間'}、${sp.name}さんとばったり会った${affectionNote}。${pronoun}とは、話していると不思議と肩の力が抜ける。`,
+      choices:[
+        { text:`ゆっくり近況を話す（調子+5${isPartner ? '／好感度+8' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+5); if (isPartner) adjustPartnerAffection(8,`${sp.name}さんとゆっくり話した`); else addLog(`🌸 ${sp.name}さんと話してリフレッシュできた（調子+5）`,'good'); } },
+        { text:'練習の約束があると伝えて別れる（シュート力成長）', run:()=>{ const g=adjustStat('shoot',1.3*getAgeGrowthMultiplier()*(game.effects.growthMult.shoot||1),false); addLog(`練習へ向かった（シュート力 +${g}）`,''); if (isPartner) adjustPartnerAffection(-4,'短い再会になってしまった'); } }
+      ]
+    },
+    {
+      id:'storyPersonConsult', kind:'daily', weight:2.5, title:`${sp.name}さんへの相談`, tag:'STORY',
+      desc:`最近の悩みを、${sp.name}さんに話すかどうか迷っている${affectionNote}。${pronoun}は事情を察したように、静かに待ってくれている。`,
+      choices:[
+        { text:`正直に話して相談に乗ってもらう（調子+6／士気+3${isPartner ? '／好感度+8' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+6); game.chemistry=Math.min(100,game.chemistry+3); if (isPartner) adjustPartnerAffection(8,`${sp.name}さんに正直に相談した`); else addLog(`🌸 ${sp.name}さんに相談して気持ちが軽くなった（調子+6／士気+3）`,'good'); } },
+        { text:'大丈夫だと強がって練習にぶつける（調子-3／ディフェンス成長）', run:()=>{ game.condition=Math.max(0,game.condition-3); const g=adjustStat('defense',1.3*getAgeGrowthMultiplier()*(game.effects.growthMult.defense||1),false); addLog(`気持ちを練習にぶつけた（ディフェンス +${g}）`,''); if (isPartner) adjustPartnerAffection(-4,'心配をかけてしまった'); } }
+      ]
+    },
+    {
+      id:'storyPersonMemory', kind:'special', weight:2, title:memoryTitle, tag:'STORY',
+      desc:`${sp.name}さんとの${isPartner && p.stage !== 'crush' ? '大切な日' : '何気ない思い出'}を振り返る機会があった${affectionNote}。${pronoun}との時間は、バスケとは違う力をくれる。`,
+      choices:[
+        { text:`一緒に過ごす時間を作る（調子+7${isPartner ? '／好感度+10' : ''}）`, run:()=>{ game.condition=Math.min(100,game.condition+7); if (isPartner) adjustPartnerAffection(10,`${sp.name}さんとの時間を大切にした`); else addLog(`🌸 ${sp.name}さんとの時間が良いリフレッシュになった（調子+7）`,'good'); } },
+        { text:'練習を優先する（ハンドリング＆パス成長／調子-3）', run:()=>{ game.condition=Math.max(0,game.condition-3); const g=adjustStat('playmaking',1.3*getAgeGrowthMultiplier()*(game.effects.growthMult.playmaking||1),false); addLog(`練習を優先した（ハンドリング＆パス +${g}）`,''); if (isPartner) adjustPartnerAffection(-6,'大切な時間を後回しにしてしまった'); } }
+      ]
+    }
+  ];
+}
 const PARTNER_TYPES = [
   { id:'cheer',  label:'応援上手',   affMult:1.20 },
   { id:'calm',   label:'穏やか',     affMult:1.00 },
@@ -11377,7 +11483,13 @@ function ensureRelationshipState() {
     if (prevCoach && game.logs) addLog(`👨‍🏫 新しい監督は${r.coach.name}。信頼関係はこれから築いていく（信頼48）。`, '');
   }
   if (!r.family) r.family = { bond: 65 };
+  game.storyPerson = getStoryPerson();
   if (!r.partner) r.partner = { name: null, stage: 'none', affection: 0, sinceAge: null };
+  if (r.partner.name && !r.partner.gender) {
+    const sp = getStoryPerson();
+    r.partner.gender = sp && r.partner.name === sp.name ? sp.gender : 'female';
+    r.partner.custom = !!(sp && r.partner.name === sp.name);
+  }
   if (r.partner.name && !r.partner.type) {
     r.partner.type = PARTNER_TYPES[Math.floor(Math.random() * PARTNER_TYPES.length)].id;
   }
@@ -11492,6 +11604,7 @@ function relationshipEvents() {
   const r = game.relationships;
   const age = getAge();
   const evs = [];
+  evs.push(...storyPersonEvents());
   const dateCost = [1000, 3000, 50000, 300000][game.stageIdx] || 1000;
   // コーチとの面談
   evs.push({
@@ -11527,7 +11640,7 @@ function relationshipEvents() {
       id:'crushMeet', kind:'special', max:2, title:'応援してくれる存在', tag:'YOUTH',
       desc:'試合のたびに応援に来てくれる同級生がいる。声をかけると、少し照れた様子で笑った。',
       choices:[
-        { text:'勇気を出して話しかける', run:()=>{ const name=PARTNER_NAMES[Math.floor(Math.random()*PARTNER_NAMES.length)]; r.partner={name,stage:'crush',affection:38,sinceAge:age}; game.condition=Math.min(100,game.condition+6); addLog(`💗 ${name}さんと話すようになった。応援が力になる（調子+6）`,'good'); } },
+        { text:'勇気を出して話しかける', run:()=>{ r.partner=createPartner('crush',38,age); game.condition=Math.min(100,game.condition+6); addLog(`💗 ${r.partner.name}さんと話すようになった。応援が力になる（調子+6）`,'good'); } },
         { text:'今はバスケに集中する', run:()=>{ const g=adjustStat('shoot',1.2*getAgeGrowthMultiplier()*(game.effects.growthMult.shoot||1),false); addLog(`バスケに集中した（シュート力 +${g}）`,''); } }
       ]});
   }
@@ -11545,9 +11658,8 @@ function relationshipEvents() {
   // 学生時代の恋愛・青春ドラマ (年齢相応の描写のみ。状態で分岐し矛盾を出さない)
   if (age <= 17) {
     const startCrush = (affection, logText) => {
-      const name = PARTNER_NAMES[Math.floor(Math.random() * PARTNER_NAMES.length)];
-      r.partner = { name, stage:'crush', affection, sinceAge: age };
-      addLog(logText.replace('{name}', name), 'good');
+      r.partner = createPartner('crush', affection, age);
+      addLog(logText.replace('{name}', r.partner.name), 'good');
     };
     if (p.stage === 'crush' || p.stage === 'dating') {
       evs.push({
@@ -11606,7 +11718,7 @@ function relationshipEvents() {
           ? `${p.name}さんから「ずっと応援してる。これからも近くで見ていていい？」と想いを伝えられた。`
           : '応援してくれている同級生から、放課後に想いを伝えられた。',
         choices:[
-          { text:'想いを受け止める（交際へ）', run:()=>{ if (p.stage==='crush'){ r.partner.stage='dating'; r.partner.sinceAge=age; adjustPartnerAffection(12,'想いを受け止め、交際が始まった'); addLog(`💗 ${p.name}さんと交際が始まった。`,'lb'); } else { const name=PARTNER_NAMES[Math.floor(Math.random()*PARTNER_NAMES.length)]; r.partner={name,stage:'dating',affection:48,sinceAge:age}; game.condition=Math.min(100,game.condition+6); addLog(`💗 ${name}さんと交際が始まった（調子+6）`,'lb'); } } },
+          { text:'想いを受け止める（交際へ）', run:()=>{ if (p.stage==='crush'){ r.partner.stage='dating'; r.partner.sinceAge=age; adjustPartnerAffection(12,'想いを受け止め、交際が始まった'); addLog(`💗 ${p.name}さんと交際が始まった。`,'lb'); } else { r.partner=createPartner('dating',48,age); game.condition=Math.min(100,game.condition+6); addLog(`💗 ${r.partner.name}さんと交際が始まった（調子+6）`,'lb'); } } },
           { text:'大事な時期だから少し待ってほしいと伝える（好感度+5）', run:()=>{ if (p.stage==='crush') adjustPartnerAffection(5,'誠実に伝えた'); else startCrush(40,'💗 {name}さんとは、まず応援してくれる存在として距離が縮まった'); } },
           { text:'今はバスケに集中したいと断る（士気-3／シュート力成長）', run:()=>{ game.chemistry=Math.max(0,game.chemistry-3); if (p.stage==='crush') adjustPartnerAffection(-12,'想いに応えられなかった'); const g=adjustStat('shoot',1.3*getAgeGrowthMultiplier()*(game.effects.growthMult.shoot||1),false); addLog(`バスケに集中した（シュート力 +${g}）`,''); } }
         ]});
@@ -11660,7 +11772,7 @@ function relationshipEvents() {
       id:'partnerMeet', kind:'special', max:3, title:'新しい出会い', tag:'ROMANCE',
       desc:'知人の紹介で、バスケとは違う世界で頑張る人と出会った。話が合って、時間があっという間に過ぎた。',
       choices:[
-        { text:'連絡先を交換して、また会う約束をする', run:()=>{ const name=PARTNER_NAMES[Math.floor(Math.random()*PARTNER_NAMES.length)]; r.partner={name,stage:'dating',affection:45,sinceAge:age}; game.condition=Math.min(100,game.condition+6); addLog(`💗 ${name}さんと交際が始まった（調子+6）`,'lb'); } },
+        { text:'連絡先を交換して、また会う約束をする', run:()=>{ r.partner=createPartner('dating',45,age); game.condition=Math.min(100,game.condition+6); addLog(`💗 ${r.partner.name}さんと交際が始まった（調子+6）`,'lb'); } },
         { text:'今は競技に集中する', run:()=>{ const g=adjustStat('defense',1.2*getAgeGrowthMultiplier()*(game.effects.growthMult.defense||1),false); addLog(`競技に集中した（ディフェンス +${g}）`,''); } }
       ]});
   }
@@ -12496,7 +12608,7 @@ function confirmReset() {
     box.innerHTML = `
       <strong>選手作成を最初に戻します。</strong><br>
       現在選んでいる才能・ステータス配分はリセットされます。<br>
-      名前・ポジション・背番号・難易度はそのまま残ります。`;
+      名前・ポジション・背番号・難易度・登場人物はそのまま残ります。`;
   } else {
     ensureSocialState();
     const ovr = calcOvr(game.stats);
@@ -12505,7 +12617,7 @@ function confirmReset() {
       所属: ${game.team} ／ 試合 ${game.totals.games}（${game.totals.wins}勝）<br>
       フォロワー: ${formatFollowers(game.followers)}人（ピーク ${formatFollowers(game.peakFollowers)}人）／ 実績 ${(game.achievements || []).length}/${ACHIEVEMENTS.length}<br>
       <span class="reset-warning">このキャリアの進行は消えます。</span>
-      <br>名前・ポジション・背番号・難易度は引き継ぎます（フォロワー等の特典はありません）。`;
+      <br>名前・ポジション・背番号・難易度・登場人物は引き継ぎます（フォロワー等の特典はありません）。`;
   }
   document.getElementById('resetModal').classList.add('open');
 }
