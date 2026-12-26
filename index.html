@@ -1810,7 +1810,7 @@
               </div>
               <div class="mode-card extreme" id="modeExtreme" onclick="selectMode('extreme')">
                 <h4>エクストリーム（限界突破150）</h4>
-                <p>めちゃくちゃ難しい最高難易度。成長×0.78・自然成長は乏しく・休養回復12・相手はさらに強化され、能力がステージ水準に届かなければ出場時間も使用率も成功率も削られて平均一桁〜10点前後が普通（20点は本当に強い選手だけ）・オファー要求はBリーグ+14／NBA+12・クラブ審査64・代表基準96・フォロワー増加0.24倍（人気補正なし）・スポンサー料0.26倍・価格5倍・年俸0.55倍・技コスト+3pt・怪我/スランプリスク増。ただしSSR/UR才能の効果が増幅され（成長倍率上限2.5倍）、覚醒（+8）やバズ（9倍）など運の上振れも大きい。UR+SSR級の才能を引いても簡単には伝説に届かず、選択と運も噛み合って初めて届く。平均的なプレイではほぼ平凡に終わるが、才能と運と選択が噛み合えば伝説級（LEGEND）にも届く。各能力は100到達後の限界突破で上限<strong>150</strong>になり、120超えの伸びが伝説級への経路になる。</p><div class="mode-short">上限100→限界突破で150・めちゃくちゃ難しい<br>平凡だと出場も得点も削られる／20点は本当に強い選手だけ<br>噛み合えば伝説級、平均では平凡に終わる</div>
+                <p>めちゃくちゃ難しい最高難易度。成長×0.78・自然成長は乏しく・休養回復12・相手はさらに強化され、能力がステージ水準に届かなければ出場時間も使用率も成功率も削られて平均一桁〜10点前後が普通（20点は本当に強い選手だけ）・オファー要求はBリーグ+14／NBA+12・クラブ審査64・代表基準96・フォロワー増加0.24倍（人気補正なし）・スポンサー料0.26倍・価格5倍・年俸0.55倍・技コスト+3pt・怪我/スランプリスク増。ただしSSR/UR才能の効果が大きく増幅され（成長倍率上限3.4倍）、覚醒（+8）やバズ（9倍）など運の上振れも大きい。UR+SSR級の才能を引いても簡単には伝説に届かず、選択と運も噛み合って初めて届く。平均的なプレイではほぼ平凡に終わるが、才能と運と選択が噛み合えば伝説級（LEGEND）にも届く。各能力は100到達後の限界突破で上限<strong>150</strong>になり、120超えの伸びが伝説級への経路になる。</p><div class="mode-short">上限100→限界突破で150・めちゃくちゃ難しい<br>平凡だと出場も得点も削られる／20点は本当に強い選手だけ<br>噛み合えば伝説級、平均では平凡に終わる</div>
               </div>
             </div>
           </div>
@@ -2832,7 +2832,7 @@ function getCombinedTalentEffects(talents) {
   // 厳しい全体バランスの中で、良い才能を引いた時だけ天井が跳ね上がる。
   const extreme = isExtremeMode();
   const ampOf = t => !extreme ? 1
-    : t.rarity === 'UR' ? 1.65 : t.rarity === 'SSR' ? 1.38 : t.rarity === 'SR' ? 1.15 : 1.0;
+    : t.rarity === 'UR' ? 2.00 : t.rarity === 'SSR' ? 1.70 : t.rarity === 'SR' ? 1.30 : 1.0;
   (talents || []).forEach(t => {
     const amp = ampOf(t);
     STAT_KEYS.forEach(k => {
@@ -2852,7 +2852,7 @@ function getCombinedTalentEffects(talents) {
   // 届くよう、セット時のみ上限を引き上げる（通常抽選で1つ当たった
   // 場合は通常上限のまま）。
   const legendSet = (talents || []).filter(t => t && t.legendPlayerId).length >= 3;
-  const growthCap = legendSet ? (extreme ? 3.80 : 2.60) : (extreme ? 2.5 : 1.55);
+  const growthCap = legendSet ? (extreme ? 4.20 : 2.60) : (extreme ? 3.4 : 1.55);
   STAT_KEYS.forEach(k => {
     growthMult[k] = Number(Math.min(growthCap, growthMult[k]).toFixed(2));
   });
@@ -3049,12 +3049,43 @@ function offerMargin(stageIdx) {
   // Bリーグも雑なプレイでは届かない水準 (最弱でノーマル60 / ハード65 / エクストリーム71)。
   return diffPick(stageIdx >= 3 ? -13 : -3, stageIdx >= 3 ? -12 : -8, stageIdx >= 3 ? -12 : -14);
 }
+/* 活躍度評価: スカウト・オファーはOVR(総合値)だけでなく、直近シーズンの
+   実績 (得点・アシスト・リバウンド・スティール・ブロック・勝率・表彰・優勝)
+   を重視する。OVRが少し低くても試合で活躍していれば評価が上がり、
+   OVRが高くても活躍できていなければ評価は伸びない (最大+9 / 最小-7)。 */
+function performanceEval() {
+  const ss = game && game.seasonStats;
+  if (!ss || !ss.games) return { bonus: 0, index: 0, label: '実績なし' };
+  const g = Math.max(1, ss.games);
+  const index = ss.pts / g + (ss.ast / g) * 1.2 + (ss.reb / g) * 0.8
+    + (ss.stl / g) * 1.5 + (ss.blk / g) * 1.5 + (ss.wins / g) * 8;
+  const neutral = [18, 21, 26, 30][ss.stageIdx != null ? ss.stageIdx : game.stageIdx] || 24;
+  let bonus = (index - neutral) * 0.38;
+  if (ss.seasonMvp) bonus += 1.5;
+  if (ss.best5) bonus += 0.8;
+  if (ss.allstar) bonus += 0.5;
+  if (ss.rookie) bonus += 0.5;
+  bonus += Math.min(1.5, (game.championships || 0) * 0.4);
+  bonus *= Math.min(1, ss.games / 12); // 出場が少ないシーズンは実績として割り引く
+  bonus = Math.round(clampN(bonus, -7, 9) * 10) / 10;
+  return { bonus, index: Math.round(index * 10) / 10,
+           label: bonus >= 4 ? '大活躍' : bonus >= 1.5 ? '活躍中' : bonus <= -3 ? '活躍不足' : bonus < 0 ? '物足りない' : '並' };
+}
+/* 調子パフォーマンス倍率: 調子が良いほど試合で活躍できる。
+   調子100%で×1.22 / 70%で×1.09 / 50%で×1.01 / 30%で×0.93 / 0%で×0.80。
+   シュート成功率・使用率 (edge経由)・シーズン平均スタッツに共通で効く。 */
+function conditionPerfMult(cond) {
+  const c = cond == null ? (game ? game.condition : 60) : cond;
+  return 0.80 + clampN(c, 0, 100) * 0.0042;
+}
 function effectiveOvrNow() {
   const fb = getFollowerOfferBonus(game.followers);
   const fit = getPositionFitBonus(game.stats, game.pos);
+  const perf = performanceEval();
   return { ovr: calcOvr(game.stats), followerBonus: fb, positionFit: fit,
-           routeBonus: game.routeOfferBonus || 0,
-           eff: calcOvr(game.stats) + fb.ovrBonus + fit.bonus + (game.routeOfferBonus || 0) };
+           routeBonus: game.routeOfferBonus || 0, performance: perf,
+           eff: Math.round((calcOvr(game.stats) + fb.ovrBonus + fit.bonus
+             + (game.routeOfferBonus || 0) + perf.bonus) * 10) / 10 };
 }
 
 function generateYouthPlayer(stageId, idx) {
@@ -5066,23 +5097,27 @@ function adjustStat(key, delta, allowDecrease = true) {
       const over = before - 100;
       // 100超えは指数的に伸びにくく (150は伝説級)。エクストリームは緩やかで120超えが伝説への経路
       effectiveDelta *= isExtremeMode()
-        ? Math.max(0.12, Math.pow(0.5, over / 32))
+        ? Math.max(0.10, Math.pow(0.5, over / 26))
         : Math.max(0.06, Math.pow(0.5, over / 16));
     }
   }
+  // 端数繰り越し: 小さな伸び (+0.4等) が整数丸めで消えず、倍率の差が
+  // そのまま蓄積されるようにする。表示は整数のままで、端数は次回に持ち越す。
+  if (!game.statFrac) game.statFrac = {};
+  const carry = game.statFrac[key] || 0;
   let after;
   let broke = false;
-  if (effectiveDelta > 0 && canLimitBreak() && !isLimitBroken(key) && before + effectiveDelta > 100) {
+  if (effectiveDelta > 0 && canLimitBreak() && !isLimitBroken(key) && before + carry + effectiveDelta > 100) {
     // 100に到達し、さらに伸びようとした瞬間に限界突破 (上限100→150)
     broke = true;
-    after = Math.min(150, Math.max(101, Math.round(100 + (before + effectiveDelta - 100) * 0.6))); // 突破分は圧縮して反映
-  } else if (effectiveDelta > 0 && before >= 100) {
-    // 100超えは確率丸め: 小さな伸びが四捨五入で最低+1にならないようにする
-    const whole = Math.floor(effectiveDelta);
-    const frac = effectiveDelta - whole;
-    after = clampStat(before + whole + (Math.random() < frac ? 1 : 0), key);
+    after = Math.min(150, Math.max(101, Math.round(100 + (before + carry + effectiveDelta - 100) * 0.6))); // 突破分は圧縮して反映
+    game.statFrac[key] = 0;
   } else {
-    after = clampStat(before + effectiveDelta, key);
+    const total = carry + effectiveDelta;
+    const applied = total >= 0 ? Math.floor(total) : Math.ceil(total);
+    after = clampStat(before + applied, key);
+    // 上限/下限に張り付いた分は端数として残さない
+    game.statFrac[key] = (after === before + applied) ? (total - applied) : 0;
   }
   game.stats[key] = after;
   if (Math.abs(after - before) >= 2) game.lastStatGain = { key, delta: after - before, at: Date.now() };
@@ -5166,9 +5201,9 @@ function performAction(actionId) {
   } else {
     const ageMult = getAgeGrowthMultiplier();
     // 才能は伸びしろ: 調子が良い状態の練習でこそ発揮される。調子を崩したままでは才能も活きない
-    const talentQuality = game.condition >= 70 ? 1.0 : game.condition >= 55 ? 0.75 : game.condition >= 45 ? 0.5 : game.condition >= 30 ? 0.3 : 0.15;
+    const talentQuality = game.condition >= 70 ? 1.0 : game.condition >= 55 ? 0.90 : game.condition >= 45 ? 0.75 : game.condition >= 30 ? 0.55 : 0.35;
     const talentMult = 1 + ((game.effects.growthMult[act.stat] || 1.0) - 1) * talentQuality;
-    const rawGain = (1.7 + Math.random() * 1.9) * diffPick(0.60, 0.76, 0.68) * ageMult * talentMult // 全盛期プラトー化の分、基礎成長量で相殺 * (1 + itemTier('trainer') * 0.03 + itemTier('gym') * 0.02 + equipmentSetBonus().trainPct / 100) * trainingRelationshipMult() * diffPick(1, 1.05, 1.15); // 練習の質が成長を分ける度合い: エクストリームが最大
+    const rawGain = (1.7 + Math.random() * 1.9) * diffPick(0.60, 0.76, 0.80) * ageMult * talentMult // 全盛期プラトー化の分、基礎成長量で相殺 * (1 + itemTier('trainer') * 0.03 + itemTier('gym') * 0.02 + equipmentSetBonus().trainPct / 100) * trainingRelationshipMult() * diffPick(1, 1.05, 1.15); // 練習の質が成長を分ける度合い: エクストリームが最大
     // ハードは調子管理が練習効率を大きく左右する (休養の選択が効く)
     const condFactor = (game.injury ? INJURY_TRAIN_MULT[game.injury.sev] : 1.0)
       * (isExtreme
@@ -6099,7 +6134,7 @@ function applySeasonalAgeAndGrowthEffects() {
     const gains = [];
     STAT_KEYS.forEach(k => {
       const tMult = game.effects.growthMult[k] || 1.0;
-      const baseNatural = (1.5 + Math.random() * 1.6) * ageMult * Math.sqrt(tMult) * diffPick(0.70, 0.68, 0.55); // 自然成長: ノーマル0.70倍 / ハード0.68倍 / エクストリーム0.55倍
+      const baseNatural = (1.5 + Math.random() * 1.6) * ageMult * Math.pow(tMult, 0.8) * diffPick(0.70, 0.68, 0.55); // 自然成長: ノーマル0.70倍 / ハード0.68倍 / エクストリーム0.55倍
       const d = adjustStat(k, baseNatural, false);
       if (d > 0) gains.push(`${STAT_LABELS[k]}+${d}`);
     });
@@ -6123,9 +6158,12 @@ function applySeasonalAgeAndGrowthEffects() {
       const tMult = game.effects.growthMult[k] || 1.0;
       const physAgePenalty = k === 'physical' ? Math.min(2.4, Math.max(0, age - 27) * 0.22) : 0;
       const expBonus = k === 'iq' && age <= 33 ? 0.30 : 0; // 経験で読みは磨かれる
-      let roll = (Math.random() - diffPick(0.54, 0.46, 0.48)) * diffPick(3.6, 4.2, 5.0) * (tMult > 1.3 ? 0.85 : 1.0) // ノーマル成人期は平均では伸びない。エクストリームは変動も大きく、運で跳ねる/沈む
+      let roll = (Math.random() - diffPick(0.54, 0.46, 0.48)) * diffPick(3.6, 4.2, 5.0) // ノーマル成人期は平均では伸びない。エクストリームは変動も大きく、運で跳ねる/沈む
         - agingPressure * ageWeight[k] - physAgePenalty + expBonus;
-      if (roll < 0) roll /= getPositionGrowthMult(game.pos, k);
+      // 才能倍率は上振れを増幅し、下振れを和らげる (以前は高才能ほど変動全体が縮んでいた)
+      const talentSwing = 0.7 + 0.3 * tMult;
+      if (roll > 0) roll *= talentSwing;
+      else roll /= (talentSwing * getPositionGrowthMult(game.pos, k));
       const d = adjustStat(k, roll, true);
       if (d !== 0) {
         flucts.push(`${STAT_LABELS[k]}${d > 0 ? `+${d}` : d}`);
@@ -6189,8 +6227,9 @@ function nbaScoutScore() {
   const age = getAge();
   const expectTable = { 15: 64, 16: 68, 17: 72, 18: 76, 19: 80, 20: 83, 21: 86 };
   const expect = (expectTable[age] || 88) + diffPick(0, 4, 10); // スカウト目安: エクストリーム+10
-  const { eff, followerBonus } = effectiveOvrNow();
-  let score = eff - expect
+  const { eff, followerBonus, performance } = effectiveOvrNow();
+  // スカウトは総合値より活躍度: OVR差は0.6倍に抑え、活躍度補正を1.2倍で見る
+  let score = (eff - expect) * 0.6 + performance.bonus * 1.2
     + Math.min(5, (game.bestGamePts || 0) * 0.12)
     + followerBonus.ovrBonus * 0.6
     + clampN(((game.reputation || 50) - 50) * 0.04, -1, 2);
@@ -6254,7 +6293,7 @@ function maybeScoutEvent() {
     openEventModal({
       title: '🔭 NBAスカウトが試合を見に来ている',
       tag: 'NBA SCOUT',
-      desc: `${game.team}の試合にNBA球団のスカウトが視察に来ている。所属チームの強さに関係なく、個人の突出した能力・成績（評価${eff}／${age}歳の目安${nbaScoutScore().expect}）が目に留まったようだ。現在のスカウト評価は${Math.round(game.scoutHeat)}。`,
+      desc: `${game.team}の試合にNBA球団のスカウトが視察に来ている。所属チームの強さに関係なく、試合での活躍（活躍度補正${performanceEval().bonus >= 0 ? '+' : ''}${performanceEval().bonus}・${performanceEval().label}／評価${eff}／${age}歳の目安${nbaScoutScore().expect}）が目に留まったようだ。現在のスカウト評価は${Math.round(game.scoutHeat)}。`,
       choices: [
         { text: '全力でアピールする（評価大幅↑／調子-6／評判+5）', run: applyVisit(1.0, () => {
             game.condition = Math.max(0, game.condition - 6);
@@ -6716,7 +6755,7 @@ function openReleaseTryout(reason) {
   game.releasedCount = (game.releasedCount || 0) + 1;
   const fromStageIdx = game.stageIdx;
   const ovr = calcOvr(game.stats), age = getAge();
-  const prob = clampN(0.30 + (ovr - 65) * 0.02 - Math.max(0, age - 33) * 0.04
+  const prob = clampN(0.30 + (ovr - 65) * 0.014 + performanceEval().bonus * 0.012 - Math.max(0, age - 33) * 0.04
     - (game.releasedCount - 1) * 0.08 - (isExtremeMode() ? 0.12 : isHardPlusMode() ? 0.05 : 0), 0.05, 0.85);
   openEventModal({
     title: '📄 戦力外通告', tag: 'RELEASED',
@@ -6745,7 +6784,7 @@ function openReleaseTryout(reason) {
 }
 function openContractNegotiation() {
   const ovr = calcOvr(game.stats);
-  const strongProb = clampN(0.35 + (ovr - 75) * 0.015 + (game.followers >= 200000 ? 0.1 : 0)
+  const strongProb = clampN(0.35 + (ovr - 75) * 0.011 + performanceEval().bonus * 0.010 + (game.followers >= 200000 ? 0.1 : 0)
     - (isExtremeMode() ? 0.12 : 0), 0.15, 0.8);
   openEventModal({
     title: '📝 年俸交渉', tag: 'CONTRACT',
@@ -7024,7 +7063,7 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
   const pool = nextStage.id === 'nba' ? NBA_TEAMS : B_LEAGUE_TEAMS;
   ensureSocialState();
   const margin = offerMargin(targetStageIdx);
-  const { followerBonus, positionFit, routeBonus, eff: effectiveOvr } = effectiveOvrNow();
+  const { followerBonus, positionFit, routeBonus, performance, eff: effectiveOvr } = effectiveOvrNow();
   const eligible = pool.filter(t => effectiveOvr >= teamReqOvr(t, targetStageIdx) - margin);
 
   document.getElementById('offerTitle').textContent = opts.comeback
@@ -7032,14 +7071,14 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
     : opts.early
     ? `✈️ ${nextStage.name} 早期オファー（${getAge()}歳・飛び級）`
     : `${nextStage.name} オファー交渉`;
-  document.getElementById('offerOvrInfo').textContent = `OVR ${ovr} + 人気補正${followerBonus.ovrBonus} + ${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}（適性値${positionFit.fit}）+ 進路評価${routeBonus} = 評価${effectiveOvr}`;
+  document.getElementById('offerOvrInfo').textContent = `OVR ${ovr} + 活躍度補正${performance.bonus >= 0 ? '+' : ''}${performance.bonus}（${performance.label}）+ 人気補正${followerBonus.ovrBonus} + ${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}（適性値${positionFit.fit}）+ 進路評価${routeBonus} = 評価${effectiveOvr}（スカウトはOVRより試合での活躍を重視）`;
 
   const list = document.getElementById('offerList');
   list.innerHTML = '';
 
   if (eligible.length === 0) {
     document.getElementById('offerDesc').textContent =
-      `現在の評価（OVR ${ovr}＋人気補正${followerBonus.ovrBonus}＋${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}＝${effectiveOvr}、フォロワー${formatFollowers(game.followers)}人）では、${nextStage.name}からの正式オファーが届きませんでした。育成・テスト生として挑むか、もう1年鍛えて人気も高めて再挑戦できます。`;
+      `現在の評価（OVR ${ovr}＋活躍度補正${performance.bonus >= 0 ? '+' : ''}${performance.bonus}＋人気補正${followerBonus.ovrBonus}＋${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}＝${effectiveOvr}、フォロワー${formatFollowers(game.followers)}人）では、${nextStage.name}からの正式オファーが届きませんでした。育成・テスト生として挑むか、もう1年鍛えて人気も高めて再挑戦できます。`;
 
     const c1 = document.createElement('div');
     c1.className = 'offer-card';
@@ -7067,7 +7106,7 @@ function openTeamOfferModal(targetStageIdx, opts = {}) {
   } else {
     document.getElementById('offerDesc').textContent =
       (opts.comeback ? `下部リーグでの再挑戦が認められ、NBA復帰の正式オファーが届いた！断って現在のチームで鍛え続けることもできます。` : opts.early ? `NBAスカウト評価${Math.round(game.scoutHeat || 0)}が実り、通常より早い${getAge()}歳での正式オファー打診です。断って現在のチームで鍛え続けることもできます。` : '')
-      + `評価（OVR ${ovr}＋人気補正${followerBonus.ovrBonus}＋${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}＝${effectiveOvr}）に基づき、${eligible.length}球団からオファーが届きました。弱いチームは要求が低く出場機会が多い代わりに年俸・注目度は控えめ、強いチームは要求が高く競争が激しい代わりに年俸・注目度が高く優勝に近い。${game.pos}として必要な能力が揃っているほど評価されやすくなります。フォロワー${formatFollowers(game.followers)}人の人気により提示条件は+${followerBonus.salaryPct}%上乗せされています。${isHardPlusMode() ? `${isExtremeMode() ? 'エクストリーム' : 'ハード'}のため実際の年俸は提示条件の${isExtremeMode() ? 55 : 80}%になる。` : ''}`;
+      + `評価（OVR ${ovr}＋活躍度補正${performance.bonus >= 0 ? '+' : ''}${performance.bonus}（${performance.label}）＋人気補正${followerBonus.ovrBonus}＋${game.pos}適性${positionFit.bonus >= 0 ? '+' : ''}${positionFit.bonus}＝${effectiveOvr}）に基づき、${eligible.length}球団からオファーが届きました。弱いチームは要求が低く出場機会が多い代わりに年俸・注目度は控えめ、強いチームは要求が高く競争が激しい代わりに年俸・注目度が高く優勝に近い。${game.pos}として必要な能力が揃っているほど評価されやすくなります。フォロワー${formatFollowers(game.followers)}人の人気により提示条件は+${followerBonus.salaryPct}%上乗せされています。${isHardPlusMode() ? `${isExtremeMode() ? 'エクストリーム' : 'ハード'}のため実際の年俸は提示条件の${isExtremeMode() ? 55 : 80}%になる。` : ''}`;
 
     eligible.forEach(t => {
       const offerSalary = boostedSalary(t.salary, followerBonus.salaryPct);
@@ -8127,7 +8166,7 @@ function renderMetaPanels() {
   const inc = annualIncome();
   const sponsorNames = SPONSORS.filter(s => game.sponsors.includes(s.id)).map(s => s.name).join('／') || 'なし';
   const stateLines = [];
-  stateLines.push(`💪 調子: ${game.condition}%（${conditionLabel(game.condition)}）${game.condition < 45 ? ' ※45%未満は成長減衰・怪我率上昇（調子15%で大体の確率で怪我、0%で怪我確定）' : ''}`);
+  stateLines.push(`💪 調子: ${game.condition}%（${conditionLabel(game.condition)}・試合活躍×${conditionPerfMult().toFixed(2)}）${game.condition < 45 ? ' ※45%未満は成長減衰・怪我率上昇（調子15%で大体の確率で怪我、0%で怪我確定）' : ''}`);
   if (game.injury) stateLines.push(`🚑 ${injuryStatusText()}`);
   if (game.slump > 0) stateLines.push(`😖 スランプ中（残り${game.slump}試合／シュート成功率-3.5%）`);
   stateLines.push(`🤝 絆: ${game.bond.name}（${game.bond.value}/100）`);
@@ -8446,7 +8485,7 @@ function openMatchModal(confirmed = false, matchCtx = null) {
   // 能力差のマイナスが増幅され、使用率・打てる場面・パス回り・成功率の
   // すべてで完全に抑え込まれる (平均一桁〜10点前後が普通)。
   // 水準を大きく上回れば従来通り活躍でき、20点超えもあり得る。
-  const rawEdge = scoringAbility - stageBase - abilityOffset;
+  const rawEdge = scoringAbility - stageBase - abilityOffset + (game.condition - 60) * 0.09; // 調子が良いほど使用率・打てる場面が増える
   const abilityEdge = isExtreme
     ? clampN(rawEdge < 0 ? rawEdge * 1.35 : rawEdge * 1.20, -30, 28)
     : clampN(rawEdge, -18, 22);
@@ -9291,7 +9330,7 @@ function shotMakeProb(shooter, side, is3, distHoop, defDist, isDunk) {
       p += (Math.min(game.stats.iq, 115) - 45) * 0.0013; // シュート選択 (IQ115超えは頭打ち)
       if (defDist < 40) p += clampN(game.stats.iq - 60, 0, 40) * 0.0004; // タフショットでも崩れない判断
       if (game.stats.shoot < 45) p -= (45 - game.stats.shoot) * 0.0035;
-      p *= (0.92 + game.condition * 0.0011) * (game.injury ? INJURY_SHOT_MULT[game.injury.sev] : 1);
+      p *= conditionPerfMult() * (game.injury ? INJURY_SHOT_MULT[game.injury.sev] : 1); // 調子100%で成功率×1.22 / 30%で×0.93
       if (matchSim.tactic === 'attack') p += 0.012;
       p += matchSim.isAway ? -0.006 : 0.006; // ホームの後押し / アウェイの逆風
       if (matchSim.clutchBoost === 'me') {
@@ -10938,7 +10977,7 @@ function simulateBackgroundSeason(featuredBox, featuredWon) {
   const abilityOffset = isExtremeMode() ? (game.stageIdx >= 2 ? 12 : 15)
     : isHardPlusMode() ? (game.stageIdx >= 2 ? 5 : 8)
     : (game.stageIdx >= 2 ? 1 : 5);
-  const rawEdgeBg = scoringAbility - stageBase - abilityOffset;
+  const rawEdgeBg = scoringAbility - stageBase - abilityOffset + (game.condition - 60) * 0.09; // 調子連動 (注目試合と共通)
   const edge = isExtremeMode()
     ? clampN(rawEdgeBg < 0 ? rawEdgeBg * 1.35 : rawEdgeBg * 1.20, -30, 28)
     : clampN(rawEdgeBg, -18, 22);
@@ -10967,7 +11006,7 @@ function simulateBackgroundSeason(featuredBox, featuredWon) {
   const bgGames = Math.max(0, gamesPlayed - (featuredBox ? 1 : 0));
 
   // 期待値 (注目試合の平均と乖離しない水準)
-  const condAdj = (0.92 + game.condition * 0.0011) * 0.99; // 遠征・連戦の疲労でシーズン通して少し削られる
+  const condAdj = conditionPerfMult() * 0.99; // 調子が良いほどシーズン平均も伸びる (遠征・連戦分は少し削られる)
   const injuryAdj = (sev >= 3 ? 0.75 : sev === 2 ? 0.88 : sev === 1 ? 0.95 : 1) * (game.rehabGames > 0 ? 0.85 : 1);
   const basePpg = [10.5, 12.5, 16.5, 20.5][game.stageIdx] || 12;
   // エクストリームはシーズン平均も厳しく: 基礎得点を削り、能力差の傾きを強め、
@@ -10977,7 +11016,7 @@ function simulateBackgroundSeason(featuredBox, featuredWon) {
   const expPpg = clampN(basePpg * extremePpgMult
     * Math.exp(edge * (isExtremeMode() ? 0.034 : 0.026)) * usageAdj * condAdj * injuryAdj
     * (game.slump > 0 ? 0.92 : 1), 1.0, isExtremeMode() ? 34 : 32);
-  const fgPct = clampN(0.44 + edge * (isExtremeMode() ? 0.006 : 0.004) + (game.effects.shootBoost || 0) * 0.5
+  const fgPct = clampN(0.44 + edge * (isExtremeMode() ? 0.006 : 0.004) + (game.condition - 60) * 0.0009 + (game.effects.shootBoost || 0) * 0.5
     - diffPick(0, 0.01, 0.03) + (game.stats.iq - 55) * 0.0006, 0.32, 0.62);
   const threeShare = clampN(0.18 * tendency.three + (game.stats.shoot > 70 ? 0.08 : 0), 0.03, 0.55);
   const threePct = clampN(fgPct - 0.09, 0.25, 0.48);
@@ -10986,12 +11025,13 @@ function simulateBackgroundSeason(featuredBox, featuredWon) {
   const ptsPerFga = 2 * (1 - threeShare) * twoPct + 3 * threeShare * threePct + 0.22 * ftPct;
   const expFga = clampN(expPpg / Math.max(0.6, ptsPerFga), 2, 32);
   const stageStatMult = [0.85, 0.95, 1.05, 1.12][game.stageIdx] || 1;
+  const condStatMult = 0.90 + game.condition * 0.002; // 調子でスタッツ全般が増減 (100%で×1.10 / 30%で×0.96)
   const expAst = clampN((1.2 + (game.stats.playmaking - 45) * 0.055 + (game.stats.iq - 50) * 0.02)
-    * tendency.pass * usageAdj * stageStatMult, 0.3, 12);
-  const expReb = clampN((3.0 + (game.stats.physical - 45) * 0.09) * tendency.reb * stageStatMult, 0.5, 16);
-  const expStl = clampN((0.5 + (game.stats.defense - 45) * 0.012) * tendency.steal, 0.1, 3.2);
+    * tendency.pass * usageAdj * stageStatMult * condStatMult, 0.3, 12);
+  const expReb = clampN((3.0 + (game.stats.physical - 45) * 0.09) * tendency.reb * stageStatMult * condStatMult, 0.5, 16);
+  const expStl = clampN((0.5 + (game.stats.defense - 45) * 0.012) * tendency.steal * condStatMult, 0.1, 3.2);
   const expBlk = clampN((0.25 + (game.stats.defense - 45) * 0.010 + (game.stats.physical - 45) * 0.006)
-    * tendency.block, 0, 3.5);
+    * tendency.block * condStatMult, 0, 3.5);
   const expTo = clampN((2.2 - (game.stats.iq - 45) * 0.012 - (game.stats.playmaking - 45) * 0.008)
     * usageAdj, 0.6, 4.5);
   const expPf = clampN(2.1 - (game.stats.iq - 50) * 0.008, 0.8, 3.5);
@@ -12848,8 +12888,8 @@ function computeCareerRank() {
     { ok: (nat.medals.gold + nat.medals.silver + nat.medals.bronze) >= 1 || nat.selections >= 2, text: '代表メダル or 選出2回以上' },
     { ok: peakOvr >= 92, text: 'ピークOVR92以上' }
   ];
-  const legendMin = diffPick(140, 145, 142); // LEGEND基準: ノーマル140 / ハード145 / エクストリーム142pt (天井は開くが簡単には届かない)
-  const thresholds = [ { rank:'LEGEND', min:legendMin }, { rank:'S', min:125 }, { rank:'A', min:95 }, { rank:'B', min:58 }, { rank:'C', min:30 }, { rank:'D', min:0 } ];
+  const legendMin = diffPick(140, 145, 140); // LEGEND基準: ノーマル140 / ハード145 / エクストリーム140pt (到達自体が困難な分、基準はノーマル並み)
+  const thresholds = [ { rank:'LEGEND', min:legendMin }, { rank:'S', min:diffPick(125, 125, 120) }, { rank:'A', min:95 }, { rank:'B', min:58 }, { rank:'C', min:30 }, { rank:'D', min:0 } ];
   let rank = 'D';
   for (const th of thresholds) {
     if (score >= th.min) {
@@ -13019,7 +13059,7 @@ function openSummaryModal(reason) {
         <h4>📊 ランク判定の内訳</h4>
         ${rankPartsHtml}
         <div class="row"><span class="k">合計</span><span class="v">${careerRank.score}pt → ${rank}</span></div>
-        <div class="list">基準: C 30pt／B 58pt／A 95pt／S 125pt／LEGEND ${diffPick(140, 145, 142)}pt＋NBA正式契約・NBA優勝・代表実績・ピークOVR92以上</div>
+        <div class="list">基準: C 30pt／B 58pt／A 95pt／S ${diffPick(125, 125, 120)}pt／LEGEND ${diffPick(140, 145, 140)}pt＋NBA正式契約・NBA優勝・代表実績・ピークOVR92以上</div>
       </div>
     </div>
     <div class="summary-highlights">
