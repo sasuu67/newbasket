@@ -826,6 +826,52 @@
     78% { opacity: 1; }
     100% { opacity: 0; transform: translateX(-50%) scale(1.02) translateY(-10px); }
   }
+  /* ドパ演出2: コンボ / 数値フロート / 成長跳ね / コレクション */
+  .combo-chip {
+    display: inline-block; padding: 1px 10px; border-radius: 999px; font-weight: 1000;
+    background: linear-gradient(135deg, #f59e0b, #ff6b1a); color: #fff;
+    box-shadow: 0 4px 14px rgba(255,107,26,0.4);
+  }
+  .combo-chip.hot {
+    background: linear-gradient(135deg, #ff6b1a, #e11d48, #7c3aed);
+    animation: comboPulse 0.9s ease-in-out infinite alternate;
+  }
+  @keyframes comboPulse {
+    from { transform: scale(1); } to { transform: scale(1.09); }
+  }
+  #deltaFloat {
+    position: fixed; left: 50%; top: 24%; transform: translateX(-50%);
+    z-index: 396; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .delta-chip {
+    font-weight: 1000; font-size: clamp(14px, 3.6vw, 20px); color: #fff;
+    padding: 5px 16px; border-radius: 999px; white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(15,23,42,0.35);
+    animation: deltaFloatUp 1.7s cubic-bezier(.2,1.2,.4,1) forwards;
+  }
+  .delta-chip.good { background: linear-gradient(135deg, #16a34a, #059669); }
+  .delta-chip.bad { background: linear-gradient(135deg, #e11d48, #9f1239); }
+  @keyframes deltaFloatUp {
+    0% { opacity: 0; transform: translateY(16px) scale(0.8); }
+    16% { opacity: 1; transform: translateY(0) scale(1.07); }
+    28% { transform: translateY(-4px) scale(1); }
+    76% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-34px) scale(1.02); }
+  }
+  .stat-item.jump .stat-num { animation: statJump 0.9s cubic-bezier(.2,1.8,.4,1); display: inline-block; }
+  @keyframes statJump {
+    0% { transform: scale(1); } 35% { transform: scale(1.45); } 100% { transform: scale(1); }
+  }
+  .gain-badge {
+    display: inline-block; margin-left: 6px; padding: 0 8px; border-radius: 999px;
+    font-size: 12px; font-weight: 1000; color: #fff; vertical-align: middle;
+    background: linear-gradient(135deg, #16a34a, #059669);
+    animation: comboPulse 0.5s ease-in-out 3 alternate;
+  }
+  .gain-badge.minus { background: linear-gradient(135deg, #e11d48, #9f1239); }
+  .collection-next { margin-top: 8px; font-size: 12.5px; font-weight: 800; color: var(--muted); }
+  .highlight-line { margin-top: 6px; font-size: 12.5px; font-weight: 700; }
   .talent-card.reveal { animation: talentReveal 0.65s cubic-bezier(.2,1.4,.4,1) both; }
   @keyframes talentReveal {
     0% { opacity: 0; transform: translateY(18px) scale(0.9) rotate(-1.5deg); }
@@ -1617,6 +1663,43 @@
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     html { scroll-behavior: auto; }
   }
+
+  /* セーブ / ロード・結果カード */
+  .continue-box { margin: 0 0 16px; }
+  .continue-card {
+    display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:13px 15px; border-radius:14px; border:1px solid #fed7aa;
+    background:linear-gradient(135deg,#fff7ed,#eff6ff); box-shadow:var(--shadow-sm);
+  }
+  .continue-card strong { font-size:14px; }
+  .continue-card .sub { color:var(--muted); font-size:12.5px; margin-top:2px; }
+  .save-slot-list { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+  .save-slot {
+    display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;
+    padding:13px 14px; border:1px solid var(--border); border-radius:14px;
+    background:linear-gradient(180deg,#fff,var(--panel-2)); box-shadow:var(--shadow-sm);
+  }
+  .save-slot.auto { border-color:#fdba74; background:linear-gradient(135deg,#fff7ed,#fff); }
+  .save-slot-main { min-width:min(100%, 300px); flex:1; }
+  .save-slot-title { font-weight:1000; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .save-slot-meta { color:var(--muted); font-size:12.5px; line-height:1.55; margin-top:3px; }
+  .save-slot-actions { display:flex; gap:7px; flex-wrap:wrap; justify-content:flex-end; }
+  .save-status { min-height:22px; margin-top:10px; font-size:13px; font-weight:800; color:var(--muted); }
+  .save-status.error { color:var(--crimson); }
+  .save-status.ok { color:var(--green); }
+  .result-card-preview {
+    display:block; width:min(100%, 430px); max-height:68dvh; object-fit:contain;
+    margin:0 auto; border-radius:18px; box-shadow:0 20px 50px rgba(22,35,58,.32);
+    background:#0f172a;
+  }
+  .result-card-actions { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
+  @media (max-width:640px) {
+    .save-slot { align-items:stretch; }
+    .save-slot-actions { justify-content:stretch; }
+    .save-slot-actions .btn { flex:1; }
+    .continue-card .btn { width:100%; }
+    .result-card-preview { max-height:62dvh; }
+  }
 </style>
 </head>
 <body>
@@ -1644,6 +1727,7 @@
     </div>
     <div class="top-actions">
       <span id="headerMeta" style="font-size:12px;color:var(--muted);"></span>
+      <button class="btn btn-sm" id="btnSaveLoad" onclick="openSaveModal()" title="セーブデータの保存・読み込み">💾 セーブ/ロード</button>
       <button class="btn btn-sm" id="btnRecommend" onclick="toggleRecommend()" title="おすすめ表示のON/OFF">💡 おすすめON</button>
       <button class="btn btn-sm btn-reset" id="resetBtn" onclick="confirmReset()" title="現在のキャリアを終了して新しい選手を作成">🔄 最初からやり直す</button>
     </div>
@@ -1663,6 +1747,7 @@
         <span>STEP 1: 選手プロフィールと難易度を決める</span>
         <span class="tag">PROFILE & MODE</span>
       </div>
+      <div id="continueBox" class="continue-box"></div>
       <div class="create-grid">
         <div>
           <div class="field">
@@ -1847,6 +1932,9 @@
             </button>
             <button class="btn btn-gold" id="btnRetire" onclick="openSummaryModal()">
               現役引退・キャリア総括へ
+            </button>
+            <button class="btn" id="btnSaveCareer" onclick="openSaveModal()">
+              💾 セーブ / ロード
             </button>
             <button class="btn btn-reset" id="btnResetCareer" onclick="confirmReset()">
               🔄 最初からやり直す
@@ -2038,8 +2126,43 @@
       <span id="rankBadge" class="tag">RANK</span>
     </div>
     <div id="summaryContent" style="font-size:13.5px;line-height:1.75;"></div>
-    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;">
+    <div style="margin-top:16px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="openResultCard()">📸 結果カードを作る</button>
       <button class="btn btn-primary" onclick="confirmReset()">🔄 新しい選手で再挑戦</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- MODAL: SAVE / LOAD -->
+<div class="modal-backdrop" id="saveModal" style="z-index:210;">
+  <div class="modal" style="max-width:720px;">
+    <div class="modal-header">
+      <h3 style="font-size:17px;">💾 セーブ / ロード</h3>
+      <span class="tag">SAVE DATA</span>
+    </div>
+    <p class="modal-note">手動スロットは3つ。オートセーブはキャリア画面が安定した節目に自動更新されます。ロードすると現在の進行は読み込んだデータに置き換わります。</p>
+    <div id="saveSlotList" class="save-slot-list"></div>
+    <div id="saveStatus" class="save-status" role="status" aria-live="polite"></div>
+    <div style="margin-top:14px;display:flex;justify-content:flex-end;">
+      <button class="btn btn-primary" onclick="closeSaveModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: RESULT CARD -->
+<div class="modal-backdrop" id="resultCardModal" style="z-index:220;">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <h3 style="font-size:17px;">📸 キャリア結果カード</h3>
+      <span class="tag">PNG</span>
+    </div>
+    <img id="resultCardPreview" class="result-card-preview" alt="キャリア結果カードのプレビュー">
+    <div id="resultCardStatus" class="save-status" role="status" aria-live="polite"></div>
+    <div class="result-card-actions">
+      <button class="btn btn-gold" onclick="downloadResultCard()">⬇ PNGを保存</button>
+      <button class="btn btn-primary" onclick="shareResultCard()">↗ 共有する</button>
+      <button class="btn" onclick="closeResultCard()">閉じる</button>
     </div>
   </div>
 </div>
@@ -2057,6 +2180,7 @@
   </div>
 </div>
 <div id="dopaToast" aria-hidden="true"></div>
+<div id="deltaFloat" aria-hidden="true"></div>
 
 <script>
 const STAT_KEYS = ['shoot', 'playmaking', 'defense', 'physical', 'iq'];
@@ -2841,6 +2965,746 @@ let draftAlloc = { ...PRESETS.twoWay };
 let game = null;
 
 let matchSim = null;
+
+/* ==================== セーブ / ロード・結果カード ====================
+   ゲーム状態は原則JSON化できるプレーンオブジェクト。才能だけはSVG等の
+   大きな定義を毎回保存せずIDで保存し、ロード時に現在の定義へ復元する。
+   才能効果もロード時に再計算するため、旧データでも表示と計算がずれない。 */
+const SAVE_VERSION = 1;
+const SAVE_KEY_PREFIX = 'hoopsLifeSaveV1:';
+const SAVE_SLOTS = [
+  { id: 'auto', label: 'オートセーブ', auto: true },
+  { id: '1', label: 'スロット1' },
+  { id: '2', label: 'スロット2' },
+  { id: '3', label: 'スロット3' }
+];
+let pendingSaveAction = null;
+let autosaveTimer = null;
+let resultCardState = { blob: null, data: null, url: null };
+
+function escapeHtml(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function saveModeLabel(mode) {
+  return mode === 'extreme' ? 'エクストリーム' : mode === 'hard' ? 'ハード' : 'ノーマル';
+}
+function saveSlotKey(slotId) { return SAVE_KEY_PREFIX + slotId; }
+function saveStorage() {
+  try { return window.localStorage || null; } catch (e) { return null; }
+}
+function storageGet(key) {
+  const st = saveStorage();
+  if (!st) return { ok: false, value: null };
+  try { return { ok: true, value: st.getItem(key) }; }
+  catch (e) { return { ok: false, value: null }; }
+}
+function storageSet(key, value) {
+  const st = saveStorage();
+  if (!st) return false;
+  try { st.setItem(key, value); return true; }
+  catch (e) { return false; }
+}
+function storageRemove(key) {
+  const st = saveStorage();
+  if (!st) return false;
+  try { st.removeItem(key); return true; }
+  catch (e) { return false; }
+}
+function cloneJson(value) { return JSON.parse(JSON.stringify(value)); }
+function formatSaveDate(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '日時不明';
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function saveMetaFromState(state, savedAt) {
+  const stage = STAGES[state.stageIdx] || STAGES[0];
+  const age = stage.startAge + ((state.seasonInStage || 1) - 1) + (state.ageOffset || 0);
+  return {
+    name: state.name,
+    pos: state.pos,
+    num: state.num,
+    age,
+    stage: stage.name,
+    seasonInStage: state.seasonInStage || 1,
+    mode: state.mode || 'normal',
+    team: state.team || '',
+    ovr: calcOvr(state.stats),
+    savedAt
+  };
+}
+function serializeSavePayload() {
+  if (!game) return null;
+  ensureMetaState();
+  ensureRelationshipState();
+  const state = cloneJson(game);
+  state.talents = (game.talents || []).map(t => t.id);
+  const savedAt = new Date().toISOString();
+  return {
+    version: SAVE_VERSION,
+    savedAt,
+    meta: saveMetaFromState(state, savedAt),
+    settings: { recommendOn: typeof recommendOn === 'boolean' ? recommendOn : true },
+    game: state
+  };
+}
+function saveTalentIds(state) {
+  if (!state || !Array.isArray(state.talents)) return [];
+  return state.talents.map(t => typeof t === 'string' ? t : t && t.id).filter(Boolean);
+}
+function validateSavePayload(payload) {
+  if (!payload || typeof payload !== 'object') return 'データ形式が不正です';
+  if (typeof payload.version === 'number' && payload.version > SAVE_VERSION) {
+    return `新しいバージョン（v${payload.version}）のデータです`;
+  }
+  if (payload.version !== 0 && payload.version !== SAVE_VERSION) return '対応していない保存バージョンです';
+  const g = payload.game;
+  if (!g || typeof g !== 'object') return 'キャリアデータがありません';
+  if (typeof g.name !== 'string' || !g.name.trim()) return '選手名が壊れています';
+  if (!POSITION_PROFILES[g.pos]) return 'ポジションが壊れています';
+  if (!['normal', 'hard', 'extreme'].includes(g.mode)) return '難易度が壊れています';
+  if (!Number.isInteger(g.stageIdx) || g.stageIdx < 0 || g.stageIdx >= STAGES.length) return 'ステージが壊れています';
+  if (!Number.isFinite(g.seasonInStage) || g.seasonInStage < 1 || g.seasonInStage > 40) return 'シーズン情報が壊れています';
+  if (!g.stats || STAT_KEYS.some(k => !Number.isFinite(g.stats[k]) || g.stats[k] < 0 || g.stats[k] > 200)) {
+    return 'ステータスが壊れています';
+  }
+  if (!g.totals || typeof g.totals !== 'object') return '通算記録が壊れています';
+  const talentIds = saveTalentIds(g);
+  if (!talentIds.length || talentIds.some(id => !TALENTS.some(t => t.id === id))) {
+    return '才能データが現在のバージョンと合いません';
+  }
+  return null;
+}
+function readSaveSlot(slotId) {
+  const got = storageGet(saveSlotKey(slotId));
+  if (!got.ok) return { status: 'unavailable', error: 'この環境では保存領域を使えません' };
+  if (got.value == null) return { status: 'empty' };
+  let payload;
+  try { payload = JSON.parse(got.value); }
+  catch (e) { return { status: 'broken', error: 'JSONとして読み取れません' }; }
+  const error = validateSavePayload(payload);
+  if (error) return { status: 'broken', payload, error };
+  const meta = payload.meta && payload.meta.name
+    ? payload.meta
+    : saveMetaFromState(payload.game, payload.savedAt || '');
+  return { status: 'ok', payload, meta };
+}
+function setSaveStatus(text, kind = '') {
+  const el = document.getElementById('saveStatus');
+  if (el) { el.textContent = text || ''; el.className = `save-status ${kind}`; }
+}
+function saveSlotMetaHtml(slot, info) {
+  if (info.status === 'empty') return '空きスロット';
+  if (info.status === 'unavailable') return escapeHtml(info.error);
+  if (info.status === 'broken') return `読み込めないデータです（${escapeHtml(info.error)}）。削除して新規開始できます。`;
+  const m = info.meta;
+  return `${escapeHtml(m.name)}（${escapeHtml(m.pos)} #${escapeHtml(m.num)}）／ ${m.age}歳 ／ ${escapeHtml(m.stage)} ${m.seasonInStage}年目<br>`
+    + `${saveModeLabel(m.mode)} ／ OVR ${m.ovr} ／ ${escapeHtml(m.team)}<br>保存: ${formatSaveDate(m.savedAt || info.payload.savedAt)}`;
+}
+function renderSaveSlots() {
+  const box = document.getElementById('saveSlotList');
+  if (!box) return;
+  box.innerHTML = SAVE_SLOTS.map(slot => {
+    const info = readSaveSlot(slot.id);
+    const saveKey = `save:${slot.id}`;
+    const loadKey = `load:${slot.id}`;
+    const deleteKey = `delete:${slot.id}`;
+    const saveLabel = pendingSaveAction === saveKey ? '本当に上書きする' : 'ここにセーブ';
+    const loadLabel = pendingSaveAction === loadKey ? '現在の進行を置き換えてロード' : 'ロード';
+    const deleteLabel = pendingSaveAction === deleteKey ? '本当に削除する' : '削除';
+    return `
+      <div class="save-slot ${slot.auto ? 'auto' : ''}">
+        <div class="save-slot-main">
+          <div class="save-slot-title">${slot.auto ? '⏱️' : '💾'} ${slot.label}${slot.auto ? '<span class="tag">AUTO</span>' : ''}</div>
+          <div class="save-slot-meta">${saveSlotMetaHtml(slot, info)}</div>
+        </div>
+        <div class="save-slot-actions">
+          ${slot.auto ? '' : `<button class="btn btn-sm" onclick="requestSaveSlot('${slot.id}')" ${game ? '' : 'disabled'}>${saveLabel}</button>`}
+          <button class="btn btn-sm btn-primary" onclick="requestLoadSlot('${slot.id}')" ${info.status === 'ok' ? '' : 'disabled'}>${loadLabel}</button>
+          <button class="btn btn-sm" onclick="requestDeleteSlot('${slot.id}')" ${info.status === 'empty' || info.status === 'unavailable' ? 'disabled' : ''}>${deleteLabel}</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+function renderContinueBox() {
+  const box = document.getElementById('continueBox');
+  if (!box) return;
+  const entries = SAVE_SLOTS.map(slot => ({ slot, info: readSaveSlot(slot.id) }));
+  const okEntries = entries.filter(x => x.info.status === 'ok')
+    .sort((a, b) => String(b.info.meta.savedAt || b.info.payload.savedAt || '')
+      .localeCompare(String(a.info.meta.savedAt || a.info.payload.savedAt || '')));
+  if (okEntries.length) {
+    const { slot, info } = okEntries[0];
+    const m = info.meta;
+    box.innerHTML = `
+      <div class="continue-card">
+        <div>
+          <strong>▶ つづきから遊べます（${slot.label}）</strong>
+          <div class="sub">${escapeHtml(m.name)}（${escapeHtml(m.pos)} #${escapeHtml(m.num)}）／ ${m.age}歳 ／ ${escapeHtml(m.stage)} ${m.seasonInStage}年目 ／ ${saveModeLabel(m.mode)} ／ 保存 ${formatSaveDate(m.savedAt || info.payload.savedAt)}</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="loadSaveSlot('${slot.id}')">つづきから</button>
+          <button class="btn" onclick="openSaveModal()">セーブデータ一覧</button>
+        </div>
+      </div>`;
+    return;
+  }
+  const broken = entries.some(x => x.info.status === 'broken');
+  const unavailable = entries.every(x => x.info.status === 'unavailable');
+  box.innerHTML = `
+    <div class="continue-card">
+      <div>
+        <strong>${unavailable ? '💾 この環境ではセーブ機能を使えません' : broken ? '💾 読み込めないセーブデータがあります' : '💾 セーブデータはまだありません'}</strong>
+        <div class="sub">${unavailable ? 'ブラウザの保存領域が無効でも、ゲーム自体はそのまま遊べます。' : broken ? '古い／壊れたデータは一覧から削除できます。新規キャリアもそのまま始められます。' : 'キャリア開始後は手動スロットとオートセーブに保存できます。'}</div>
+      </div>
+      <button class="btn" onclick="openSaveModal()">セーブデータ一覧</button>
+    </div>`;
+}
+function openSaveModal() {
+  pendingSaveAction = null;
+  renderSaveSlots();
+  setSaveStatus(game ? '現在のキャリアを手動スロットへ保存できます。' : '読み込みたいデータを選んでください。');
+  document.getElementById('saveModal').classList.add('open');
+}
+function closeSaveModal() {
+  pendingSaveAction = null;
+  document.getElementById('saveModal').classList.remove('open');
+}
+function writeSaveSlot(slotId, options = {}) {
+  if (!game) {
+    if (!options.silent) setSaveStatus('保存できるキャリアがありません。', 'error');
+    return false;
+  }
+  let payload;
+  try { payload = serializeSavePayload(); }
+  catch (e) {
+    if (!options.silent) setSaveStatus('セーブデータの作成に失敗しました。', 'error');
+    return false;
+  }
+  if (!storageSet(saveSlotKey(slotId), JSON.stringify(payload))) {
+    if (!options.silent) setSaveStatus('保存できませんでした。ブラウザの保存領域が無効か、容量不足の可能性があります。', 'error');
+    return false;
+  }
+  pendingSaveAction = null;
+  renderSaveSlots();
+  renderContinueBox();
+  if (!options.silent) {
+    const slot = SAVE_SLOTS.find(s => s.id === slotId);
+    setSaveStatus(`${slot ? slot.label : 'スロット'}に保存しました（${formatSaveDate(payload.savedAt)}）。`, 'ok');
+    if (typeof showDopaToast === 'function') showDopaToast('💾 セーブしました');
+  }
+  return true;
+}
+function requestSaveSlot(slotId) {
+  if (!game) { setSaveStatus('保存できるキャリアがありません。', 'error'); return; }
+  const info = readSaveSlot(slotId);
+  const key = `save:${slotId}`;
+  if ((info.status === 'ok' || info.status === 'broken') && pendingSaveAction !== key) {
+    pendingSaveAction = key;
+    renderSaveSlots();
+    setSaveStatus('既存データを上書きします。よければ「本当に上書きする」を押してください。', 'error');
+    return;
+  }
+  writeSaveSlot(slotId);
+}
+function requestDeleteSlot(slotId) {
+  const key = `delete:${slotId}`;
+  if (pendingSaveAction !== key) {
+    pendingSaveAction = key;
+    renderSaveSlots();
+    setSaveStatus('このセーブデータを削除します。よければ「本当に削除する」を押してください。', 'error');
+    return;
+  }
+  if (!storageRemove(saveSlotKey(slotId))) {
+    setSaveStatus('削除できませんでした。保存領域を確認してください。', 'error');
+    return;
+  }
+  pendingSaveAction = null;
+  renderSaveSlots();
+  renderContinueBox();
+  setSaveStatus('セーブデータを削除しました。', 'ok');
+}
+function requestLoadSlot(slotId) {
+  const info = readSaveSlot(slotId);
+  if (info.status !== 'ok') {
+    setSaveStatus(info.status === 'broken'
+      ? `このデータは読み込めません（${info.error}）。削除するか、新規キャリアを始めてください。`
+      : '読み込めるデータがありません。', 'error');
+    return;
+  }
+  const key = `load:${slotId}`;
+  if (game && pendingSaveAction !== key) {
+    pendingSaveAction = key;
+    renderSaveSlots();
+    setSaveStatus('現在の進行は読み込んだデータに置き換わります。よければもう一度ロードを押してください。', 'error');
+    return;
+  }
+  loadSaveSlot(slotId);
+}
+function restoreSavePayload(payload) {
+  const error = validateSavePayload(payload);
+  if (error) throw new Error(error);
+  const state = cloneJson(payload.game);
+  const talentIds = saveTalentIds(state);
+  state.talents = talentIds.map(id => TALENTS.find(t => t.id === id)).filter(Boolean);
+  if (!state.talents.length) throw new Error('才能データが現在のバージョンと合いません');
+
+  if (typeof stopVoiceCommentary === 'function') stopVoiceCommentary();
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  matchSim = null;
+  selectedMode = state.mode;
+  game = state;
+  rolledTalents = [...game.talents];
+  combinedEffects = getCombinedTalentEffects(rolledTalents);
+  game.effects = { ...combinedEffects };
+  draftAlloc = { shoot: 42, playmaking: 42, defense: 42, physical: 42, iq: 42 };
+
+  const nameEl = document.getElementById('inpName');
+  const posEl = document.getElementById('inpPos');
+  const numEl = document.getElementById('inpNum');
+  if (nameEl) nameEl.value = game.name;
+  if (posEl) posEl.value = game.pos;
+  if (numEl) numEl.value = game.num;
+  selectMode(game.mode);
+  renderPositionInfo();
+
+  if (payload.settings && typeof payload.settings.recommendOn === 'boolean') {
+    recommendOn = payload.settings.recommendOn;
+    storageSet('hoopsLifeRecommend', recommendOn ? 'on' : 'off');
+    applyRecommendVisibility();
+  }
+
+  ensureMetaState();
+  ensureRelationshipState();
+  ['saveModal', 'resultCardModal', 'resetModal', 'summaryModal', 'eventModal', 'offerModal', 'matchModal', 'skillModal', 'shopModal']
+    .forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
+    });
+  document.getElementById('createScreen').classList.add('hidden');
+  document.getElementById('gameScreen').classList.remove('hidden');
+  pendingSaveAction = null;
+  renderGame();
+  renderContinueBox();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof showDopaToast === 'function') showDopaToast('💾 ロードしました');
+  if (game.retireReason) openSummaryModal(game.retireReason);
+}
+function loadSaveSlot(slotId) {
+  const info = readSaveSlot(slotId);
+  if (info.status !== 'ok') {
+    setSaveStatus(info.status === 'broken'
+      ? `このデータは読み込めません（${info.error}）。削除するか、新規キャリアを始めてください。`
+      : '読み込めるデータがありません。', 'error');
+    renderSaveSlots();
+    renderContinueBox();
+    return false;
+  }
+  try {
+    restoreSavePayload(info.payload);
+    return true;
+  } catch (e) {
+    setSaveStatus(`ロードに失敗しました（${e && e.message ? e.message : '不明なエラー'}）。新規キャリアを始めてください。`, 'error');
+    const modal = document.getElementById('saveModal');
+    if (modal && !game) modal.classList.add('open');
+    renderSaveSlots();
+    renderContinueBox();
+    return false;
+  }
+}
+function scheduleAutosave() {
+  if (!game) return;
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(() => {
+    autosaveTimer = null;
+    if (!game) return;
+    // 選択モーダル表示中は、選択前の状態で上書きしない。
+    if (document.querySelector('.modal-backdrop.open')) return;
+    writeSaveSlot('auto', { silent: true });
+  }, 80);
+}
+function clearAutosave() {
+  if (autosaveTimer) clearTimeout(autosaveTimer);
+  autosaveTimer = null;
+  storageRemove(saveSlotKey('auto'));
+}
+
+/* ---------- 結果カード ---------- */
+function buildResultCardData() {
+  if (!game) return null;
+  ensureMetaState();
+  ensureRelationshipState();
+  checkAchievements();
+  const careerRank = computeCareerRank();
+  const rank = careerRank.rank;
+  const ovr = calcOvr(game.stats);
+  const peakOvr = Math.max(game.peakOvr || 0, ovr);
+  const games = game.totals.games || 0;
+  const avg = v => games ? (v / games).toFixed(1) : '0.0';
+  const pct = (m, a) => a ? ((m / a) * 100).toFixed(1) + '%' : '-';
+  const winPct = games ? Math.round(game.totals.wins / games * 100) : 0;
+  const tier = getFollowerTier(game.followers || 0);
+  const awards = game.awards || { best5: 0, rookie: 0, allstar: 0 };
+  const nat = game.national || { selections: 0, caps: 0, points: 0, medals: { gold: 0, silver: 0, bronze: 0 }, bestFinish: null };
+  const medals = (nat.medals.gold || 0) + (nat.medals.silver || 0) + (nat.medals.bronze || 0);
+  const hallOfFame = rank === 'LEGEND' || rank === 'S'
+    || (rank === 'A' && ((game.championships || 0) >= 2 || game.totals.mvps >= 2));
+  const rarityOrder = { UR: 0, SSR: 1, SR: 2, R: 3 };
+  const sortedTalents = [...(game.talents || [])]
+    .sort((a, b) => (rarityOrder[a.rarity] ?? 9) - (rarityOrder[b.rarity] ?? 9));
+  const talentText = sortedTalents.length > 6
+    ? `${sortedTalents.length >= TALENTS.length ? `全${sortedTalents.length}才能（特別枠）` : `才能${sortedTalents.length}個`}：`
+      + sortedTalents.slice(0, 6).map(t => `[${t.rarity}]${t.name}`).join(' / ') + ` / 他${sortedTalents.length - 6}個`
+    : sortedTalents.map(t => `[${t.rarity}]${t.name}`).join(' / ') || 'なし';
+  return {
+    name: game.name,
+    pos: game.pos,
+    num: game.num,
+    age: getAge(),
+    mode: saveModeLabel(game.mode),
+    stage: STAGES[game.stageIdx].name,
+    team: game.team,
+    retireReason: game.retireReason || (getAge() >= 40 ? '40歳の節目で引退' : '自らの決断で引退'),
+    rank,
+    score: careerRank.score,
+    hallOfFame,
+    peakOvr,
+    finalOvr: ovr,
+    talentText,
+    statsGrid: [
+      { label: 'PPG', value: avg(game.totals.pts) },
+      { label: 'APG', value: avg(game.totals.ast) },
+      { label: 'RPG', value: avg(game.totals.reb) },
+      { label: 'SPG', value: avg(game.totals.stl) },
+      { label: 'BPG', value: avg(game.totals.blk) },
+      { label: 'PEAK OVR', value: String(peakOvr) },
+      { label: 'FG%', value: pct(game.totals.fgm, game.totals.fga) },
+      { label: '3P%', value: pct(game.totals.tpm, game.totals.tpa) },
+      { label: 'FT%', value: pct(game.totals.ftm || 0, game.totals.fta || 0) }
+    ],
+    rows: [
+      { label: '通算試合', value: `${games}試合（${game.totals.wins}勝・勝率${winPct}%）` },
+      { label: '通算得点 / 最高', value: `${game.totals.pts}点 / 1試合${game.bestGamePts || 0}点` },
+      { label: '優勝・表彰', value: `優勝${game.championships || 0}回 / MVP級${game.totals.mvps}回 / ベスト5 ${awards.best5 || 0}回 / 新人王${awards.rookie || 0}回 / AS ${awards.allstar || 0}回` },
+      { label: '日本代表', value: `選出${nat.selections}回（${nat.caps}試合・${nat.points}得点）/ メダル${medals}個${nat.bestFinish ? ` / 最高${nat.bestFinish}位` : ''}` },
+      { label: 'フォロワー', value: `${formatFollowers(game.followers || 0)}人（ピーク${formatFollowers(game.peakFollowers || 0)}人）/ ${tier.icon}${tier.title}` },
+      { label: '実績・最終OVR', value: `${(game.achievements || []).length}/${ACHIEVEMENTS.length} / OVR ${ovr}` }
+    ],
+    finalStats: STAT_KEYS.map(k => `${STAT_LABELS[k]} ${game.stats[k]}`).join('　'),
+    generatedAt: new Date()
+  };
+}
+function resultRankPalette(rank) {
+  return {
+    D: ['#334155', '#64748b', '#cbd5e1'],
+    C: ['#134e4a', '#0f766e', '#5eead4'],
+    B: ['#1e3a8a', '#0284c7', '#7dd3fc'],
+    A: ['#581c87', '#9333ea', '#e9d5ff'],
+    S: ['#7c2d12', '#ea580c', '#fde68a'],
+    LEGEND: ['#111827', '#7c3aed', '#fbbf24']
+  }[rank] || ['#1e3a8a', '#0284c7', '#7dd3fc'];
+}
+function canvasRoundRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+function fitCanvasFont(ctx, text, maxWidth, startSize, weight = 900) {
+  let size = startSize;
+  while (size > 18) {
+    ctx.font = `${weight} ${size}px sans-serif`;
+    if (ctx.measureText(text).width <= maxWidth) break;
+    size -= 2;
+  }
+  return size;
+}
+function drawWrappedCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+  const chars = Array.from(String(text || ''));
+  const lines = [];
+  let line = '';
+  chars.forEach(ch => {
+    const next = line + ch;
+    if (line && ctx.measureText(next).width > maxWidth) {
+      lines.push(line);
+      line = ch;
+    } else line = next;
+  });
+  if (line) lines.push(line);
+  lines.slice(0, maxLines).forEach((l, i) => {
+    let out = l;
+    if (i === maxLines - 1 && lines.length > maxLines) {
+      while (out && ctx.measureText(out + '…').width > maxWidth) out = out.slice(0, -1);
+      out += '…';
+    }
+    ctx.fillText(out, x, y + i * lineHeight);
+  });
+  return Math.min(lines.length, maxLines);
+}
+function drawResultCard(data) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 1500;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvasを使えません');
+  const [dark, main, light] = resultRankPalette(data.rank);
+  const bg = ctx.createLinearGradient(0, 0, 1200, 1500);
+  bg.addColorStop(0, dark);
+  bg.addColorStop(0.55, '#0f172a');
+  bg.addColorStop(1, main);
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 1200, 1500);
+
+  // コート風の装飾
+  ctx.save();
+  ctx.globalAlpha = 0.16;
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(1040, 190, 250, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(1040, 190, 105, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 430); ctx.lineTo(1200, 250); ctx.stroke();
+  ctx.beginPath(); ctx.arc(90, 1420, 300, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = data.rank === 'LEGEND' ? '#fbbf24' : 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = data.rank === 'LEGEND' ? 8 : 4;
+  canvasRoundRect(ctx, 28, 28, 1144, 1444, 42);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'left';
+  ctx.font = '1000 54px sans-serif';
+  ctx.fillText('HOOPS LIFE', 70, 102);
+  ctx.textAlign = 'right';
+  ctx.font = '900 28px sans-serif';
+  ctx.fillStyle = light;
+  ctx.fillText('CAREER RESULT', 1130, 98);
+
+  // ランクヒーロー
+  const heroGrad = ctx.createLinearGradient(70, 145, 1130, 455);
+  heroGrad.addColorStop(0, 'rgba(255,255,255,0.20)');
+  heroGrad.addColorStop(1, 'rgba(255,255,255,0.07)');
+  ctx.fillStyle = heroGrad;
+  canvasRoundRect(ctx, 70, 145, 1060, 310, 34);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.38)';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#ffffff';
+  fitCanvasFont(ctx, data.name, 650, 68, 1000);
+  ctx.fillText(data.name, 105, 238);
+  ctx.font = '800 31px sans-serif';
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText(`${data.pos} #${data.num} ／ ${data.age}歳で引退 ／ ${data.mode}`, 108, 292);
+  ctx.font = '700 28px sans-serif';
+  ctx.fillStyle = '#cbd5e1';
+  fitCanvasFont(ctx, `${data.stage} ／ 最終所属 ${data.team}`, 650, 28, 700);
+  ctx.fillText(`${data.stage} ／ 最終所属 ${data.team}`, 108, 342);
+  if (data.hallOfFame) {
+    ctx.fillStyle = '#fbbf24';
+    canvasRoundRect(ctx, 108, 372, 250, 52, 26);
+    ctx.fill();
+    ctx.fillStyle = '#451a03';
+    ctx.font = '1000 27px sans-serif';
+    ctx.fillText('🏛️ 殿堂入り', 132, 408);
+  }
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = light;
+  ctx.font = '900 25px sans-serif';
+  ctx.fillText('CAREER RANK', 930, 205);
+  if (data.rank === 'LEGEND') {
+    const rg = ctx.createLinearGradient(760, 220, 1100, 360);
+    rg.addColorStop(0, '#fbbf24');
+    rg.addColorStop(0.5, '#f472b6');
+    rg.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = rg;
+    ctx.font = '1000 92px sans-serif';
+  } else {
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '1000 150px sans-serif';
+  }
+  ctx.fillText(data.rank, 930, data.rank === 'LEGEND' ? 330 : 365);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '900 34px sans-serif';
+  ctx.fillText(`${data.score} pt`, 930, 420);
+
+  // 主要スタッツ 3x3
+  data.statsGrid.forEach((item, i) => {
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const x = 70 + col * 360;
+    const y = 495 + row * 132;
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    canvasRoundRect(ctx, x, y, 340, 116, 24);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#64748b';
+    ctx.font = '900 24px sans-serif';
+    ctx.fillText(item.label, x + 170, y + 38);
+    ctx.fillStyle = '#0f172a';
+    fitCanvasFont(ctx, item.value, 300, 50, 1000);
+    ctx.fillText(item.value, x + 170, y + 94);
+  });
+
+  // 実績・記録
+  ctx.fillStyle = 'rgba(15,23,42,0.72)';
+  canvasRoundRect(ctx, 70, 915, 1060, 330, 30);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.stroke();
+  data.rows.forEach((row, i) => {
+    const y = 972 + i * 46;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = light;
+    ctx.font = '900 25px sans-serif';
+    ctx.fillText(row.label, 105, y);
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#ffffff';
+    fitCanvasFont(ctx, row.value, 720, 27, 850);
+    ctx.fillText(row.value, 1095, y);
+    if (i < data.rows.length - 1) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(105, y + 17); ctx.lineTo(1095, y + 17); ctx.stroke();
+    }
+  });
+
+  // 才能・最終能力
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  canvasRoundRect(ctx, 70, 1275, 1060, 130, 28);
+  ctx.fill();
+  ctx.textAlign = 'left';
+  ctx.fillStyle = light;
+  ctx.font = '900 24px sans-serif';
+  ctx.fillText('才能', 105, 1318);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = '750 25px sans-serif';
+  drawWrappedCanvasText(ctx, data.talentText, 105, 1355, 990, 34, 1);
+  ctx.fillStyle = '#e2e8f0';
+  fitCanvasFont(ctx, data.finalStats, 990, 24, 800);
+  ctx.fillText(data.finalStats, 105, 1394);
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = 'rgba(255,255,255,0.82)';
+  ctx.font = '700 23px sans-serif';
+  drawWrappedCanvasText(ctx, data.retireReason, 70, 1448, 760, 30, 1);
+  ctx.textAlign = 'right';
+  ctx.fillText('HOOPS LIFE', 1130, 1448);
+  return canvas;
+}
+function canvasToPngBlob(canvas) {
+  return new Promise((resolve, reject) => {
+    if (canvas.toBlob) {
+      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG生成に失敗しました')), 'image/png');
+      return;
+    }
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const bin = atob(dataUrl.split(',')[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      resolve(new Blob([bytes], { type: 'image/png' }));
+    } catch (e) { reject(e); }
+  });
+}
+function setResultCardStatus(text, kind = '') {
+  const el = document.getElementById('resultCardStatus');
+  if (el) { el.textContent = text || ''; el.className = `save-status ${kind}`; }
+}
+async function generateResultCard() {
+  const data = buildResultCardData();
+  if (!data) throw new Error('結果カードを作れるキャリアがありません');
+  const canvas = drawResultCard(data);
+  const blob = await canvasToPngBlob(canvas);
+  if (resultCardState.url) URL.revokeObjectURL(resultCardState.url);
+  const url = URL.createObjectURL(blob);
+  resultCardState = { blob, data, url };
+  const img = document.getElementById('resultCardPreview');
+  if (img) img.src = url;
+  return resultCardState;
+}
+async function openResultCard() {
+  if (!game) return;
+  document.getElementById('resultCardModal').classList.add('open');
+  setResultCardStatus('結果カードを生成しています…');
+  try {
+    await generateResultCard();
+    setResultCardStatus('PNGとして保存したり、対応端末ではそのまま共有できます。', 'ok');
+  } catch (e) {
+    setResultCardStatus(`生成に失敗しました（${e && e.message ? e.message : '不明なエラー'}）。`, 'error');
+  }
+}
+function closeResultCard() {
+  document.getElementById('resultCardModal').classList.remove('open');
+}
+function resultCardFilename(data) {
+  const safeName = String(data.name || 'player').replace(/[\\/:*?"<>|]/g, '_').slice(0, 32);
+  return `HOOPS_LIFE_${safeName}_${data.rank}.png`;
+}
+function triggerResultCardDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function downloadResultCard() {
+  try {
+    const card = resultCardState.blob ? resultCardState : await generateResultCard();
+    triggerResultCardDownload(card.blob, resultCardFilename(card.data));
+    setResultCardStatus('PNGを保存しました。スマホではダウンロード先を確認してください。', 'ok');
+  } catch (e) {
+    setResultCardStatus(`保存に失敗しました（${e && e.message ? e.message : '不明なエラー'}）。`, 'error');
+  }
+}
+async function shareResultCard() {
+  let card;
+  try {
+    card = resultCardState.blob ? resultCardState : await generateResultCard();
+    const filename = resultCardFilename(card.data);
+    const file = new File([card.blob], filename, { type: 'image/png' });
+    const shareData = {
+      title: 'HOOPS LIFE キャリア結果',
+      text: `${card.data.name}のキャリア評価は${card.data.rank}（${card.data.score}pt）でした！`,
+      files: [file]
+    };
+    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
+      await navigator.share(shareData);
+      setResultCardStatus('共有しました。', 'ok');
+      return;
+    }
+    triggerResultCardDownload(card.blob, filename);
+    setResultCardStatus('この環境では画像共有に対応していないため、PNGを保存しました。', 'ok');
+  } catch (e) {
+    if (e && e.name === 'AbortError') {
+      setResultCardStatus('共有をキャンセルしました。');
+      return;
+    }
+    if (card && card.blob) {
+      triggerResultCardDownload(card.blob, resultCardFilename(card.data));
+      setResultCardStatus('共有できなかったため、PNGを保存しました。', 'ok');
+    } else {
+      setResultCardStatus(`共有に失敗しました（${e && e.message ? e.message : '不明なエラー'}）。`, 'error');
+    }
+  }
+}
+
 
 /* ---------- 難易度ヘルパー ----------
    normal / hard の数値は従来通り。extreme は hard を土台に一段厳しくし、
@@ -3649,7 +4513,13 @@ function addFollowers(amount, reason = '', silent = false) {
   }
   if (afterTier.index > beforeTier.index) {
     addLog(`🎉 人気ランクアップ！「${afterTier.icon} ${afterTier.title}」になった！オファー評価にもプラス補正が付く。`, 'lb');
+    celebrateMilestone(`tier${afterTier.index}`, `人気ランクアップ「${afterTier.icon} ${afterTier.title}」！`, `フォロワー${formatFollowers(game.followers)}人`);
   }
+  [1000, 10000, 50000, 100000, 500000, 1000000, 5000000].forEach(m => {
+    if (before < m && game.followers >= m) {
+      celebrateMilestone(`fans${m}`, `フォロワー${formatFollowers(m)}人突破！`, '応援してくれる人が増え続けている');
+    }
+  });
   checkSponsorMilestones();
   checkAchievements();
   return actual;
@@ -3686,6 +4556,8 @@ function checkAchievements() {
       game.peakFollowers = Math.max(game.peakFollowers || 0, game.followers);
       addLog(`📱 実績が話題になりフォロワー +${bonus.toLocaleString('ja-JP')}人（現在 ${formatFollowers(game.followers)}人）`, 'good');
       gainSkillPoints(1, '実績解除');
+      bumpCombo('実績解除');
+      pushHighlight(`実績「${a.name}」解除`);
     }
   });
 }
@@ -3731,6 +4603,8 @@ function renderSocialPanels() {
         ${unlocked.slice(-8).map(a => `<span class="achievement-chip">${a.icon} ${a.name}</span>`).join('')}
         ${locked.map(a => `<span class="achievement-chip locked">🔒 ${a.name}</span>`).join('')}
       </div>
+      <div class="collection-next">🧩 コレクション: 実績あと${ACHIEVEMENTS.length - unlocked.length}個${locked.length ? `（次は「${locked[0].icon} ${locked[0].name}」）` : '（コンプリート！）'}／技あと${SKILLS.length - game.skills.length}個／スポンサーあと${SPONSORS.length - game.sponsors.length}社／所有才能${game.talents.length}種</div>
+      ${(game.highlights && game.highlights.length) ? `<div class="highlight-line">🎬 最近のハイライト: ${game.highlights.slice(-3).join(' ／ ')}</div>` : ''}
     </div>`;
 }
 
@@ -3772,6 +4646,171 @@ function showDopaToast(text) {
     if (dopaToastTimer) clearTimeout(dopaToastTimer);
     dopaToastTimer = setTimeout(() => el.classList.remove('show'), 1550);
   } catch (e) { /* 演出失敗でゲームを止めない */ }
+}
+
+/* ---------- ドパ要素2: コンボ / 節目祝福 / 抽選 / ベストプレー / 即時フィードバック ----------
+   興奮は演出・頻度・フィードバックで作る。数値報酬は抽選の小額のみで、
+   難易度係数付き・能力インフレなし (難易度設計を崩さない)。 */
+function ensureDopaState() {
+  if (!game) return;
+  if (typeof game.dopaCombo !== 'number') game.dopaCombo = 0;
+  if (typeof game.dopaBestCombo !== 'number') game.dopaBestCombo = 0;
+  if (!game.milestonesHit) game.milestonesHit = {};
+  if (!Array.isArray(game.highlights)) game.highlights = [];
+  if (game.lastStatGain === undefined) game.lastStatGain = null;
+}
+function bumpCombo(reason) {
+  if (!game) return;
+  ensureDopaState();
+  game.dopaCombo += 1;
+  game.dopaBestCombo = Math.max(game.dopaBestCombo, game.dopaCombo);
+  const n = game.dopaCombo;
+  if (n === 3) { showDopaToast('🔥 3コンボ！勢いが付いてきた'); if (typeof sfx === 'function') sfx('fire'); }
+  else if (n === 5) { showDopaToast('🔥🔥 5コンボ！！止まらない！'); if (typeof sfx === 'function') sfx('fire'); }
+  else if (n === 8) { showRareEffect('🔥🔥🔥 8コンボ！！', '絶好調の波に乗っている'); }
+  else if (n > 8 && n % 4 === 0) { showDopaToast(`🔥 ${n}コンボ継続中！！`); if (typeof sfx === 'function') sfx('clutch'); }
+}
+function breakCombo() {
+  if (!game) return;
+  ensureDopaState();
+  if (game.dopaCombo >= 3) showDopaToast(`💨 ${game.dopaCombo}コンボで途切れた…また積み上げよう`);
+  game.dopaCombo = 0;
+}
+function pushHighlight(text) {
+  if (!game || !text) return;
+  ensureDopaState();
+  if (game.highlights[game.highlights.length - 1] === text) return;
+  game.highlights.push(text);
+  while (game.highlights.length > 15) game.highlights.shift();
+}
+function celebrateMilestone(key, title, sub) {
+  if (!game || !key) return false;
+  ensureDopaState();
+  if (game.milestonesHit[key]) return false;
+  game.milestonesHit[key] = true;
+  addLog(`🎉 ${title}${sub ? `（${sub}）` : ''}`, 'lb');
+  showRareEffect(`🎉 ${title}`, sub || '');
+  pushHighlight(title);
+  try {
+    if (typeof voiceOn !== 'undefined' && voiceOn && typeof speakCommentary === 'function') {
+      speakCommentary(`${title}！おめでとうございます！`, 2, 'analyst');
+    }
+  } catch (e) { /* 音声が使えなくても祝いは届く */ }
+  return true;
+}
+function checkCareerMilestones() {
+  if (!game || !game.totals) return;
+  const t = game.totals;
+  [50, 100, 200, 300, 400, 500].forEach(m => {
+    if ((t.games || 0) >= m) celebrateMilestone(`games${m}`, `通算${m}試合出場！`, '積み重ねてきたキャリアの証');
+  });
+  [500, 1000, 2000, 3000].forEach(m => {
+    if ((t.ast || 0) >= m) celebrateMilestone(`ast${m}`, `通算${m}アシスト！`, '味方を活かす司令塔');
+    if ((t.reb || 0) >= m) celebrateMilestone(`reb${m}`, `通算${m}リバウンド！`, 'ゴール下の支配者');
+  });
+  [100, 300, 500].forEach(m => {
+    if ((t.stl || 0) + (t.blk || 0) >= m) celebrateMilestone(`def${m}`, `通算スティール+ブロック${m}！`, '守備の要');
+  });
+}
+/* 大当たり抽選: シーズン終了時に稀に発生。報酬はフォロワー/お金/士気のみで
+   難易度係数付き・ミッション報酬より小さい規模 (期待値も控えめ)。 */
+function maybeLuckyLottery() {
+  if (!game) return false;
+  ensureDopaState();
+  const key = currentSeasonKey();
+  if (game.lotterySeasonKey === key) return false;
+  if (Math.random() >= 0.30) return false;
+  game.lotterySeasonKey = key;
+  const fanBase = [1500, 6000, 50000, 250000][game.stageIdx] || 1500;
+  const moneyBase = [5000, 30000, 800000, 8000000][game.stageIdx] || 5000;
+  const diffFan = diffPick(1, 0.5, 0.24);
+  const names = ['スポンサー抽選会', 'ファン投票アワード', '地元商店街の大抽選会', 'SNSキャンペーン抽選'];
+  const name = names[Math.floor(Math.random() * names.length)];
+  const roll = Math.random();
+  if (roll < 0.10) {
+    const fans = Math.round(fanBase * 2.5 * diffFan);
+    const money = Math.round(moneyBase * 1.5);
+    game.money += money; game.lifetimeEarnings += money;
+    game.chemistry = Math.min(100, game.chemistry + 5);
+    addLog(`🎰【大当たり！】${name}で特賞を当てた！報酬: ${formatMoney(money)}・士気+5`, 'lb');
+    showRareEffect('🎰 大当たり！！', `${name}で特賞ゲット！`);
+    addFollowers(fans, `${name}の大当たりが話題に！`);
+    pushHighlight(`${name}で大当たり`);
+    bumpCombo('抽選大当たり');
+  } else if (roll < 0.40) {
+    const fans = Math.round(fanBase * diffFan);
+    const money = Math.round(moneyBase * 0.5);
+    game.money += money; game.lifetimeEarnings += money;
+    game.chemistry = Math.min(100, game.chemistry + 3);
+    addLog(`🎰 ${name}で当たり！報酬: ${formatMoney(money)}・士気+3`, 'good');
+    showDopaToast(`🎰 ${name}で当たり！`);
+    if (typeof sfx === 'function') sfx('score');
+    addFollowers(fans, `${name}の当選が話題に。`);
+    bumpCombo('抽選当たり');
+  } else {
+    const fans = Math.round(fanBase * 0.5 * diffFan);
+    game.chemistry = Math.min(100, game.chemistry + 2);
+    addLog(`🎰 ${name}で小当たり。士気+2`, 'good');
+    showDopaToast(`🎰 ${name}で小当たり！`);
+    addFollowers(fans, `${name}で小当たり。`);
+  }
+  return true;
+}
+function recordBestPlay(score, label) {
+  if (!matchSim || !label) return;
+  if (!matchSim.bestPlay || score > matchSim.bestPlay.score) {
+    matchSim.bestPlay = { score, label };
+  }
+}
+/* 選択結果の即時フィードバック: 前後の差分をフロートチップで返す */
+function snapshotState() {
+  if (!game) return null;
+  return {
+    followers: game.followers || 0, money: game.money || 0,
+    condition: game.condition || 0, chemistry: game.chemistry || 0,
+    reputation: game.reputation || 0,
+    stats: { ...(game.stats || {}) }
+  };
+}
+function floatDeltas(chips) {
+  try {
+    const box = document.getElementById('deltaFloat');
+    if (!box || !chips.length) return;
+    chips.slice(0, 6).forEach((c, i) => {
+      const el = document.createElement('div');
+      el.className = `delta-chip ${c.good ? 'good' : 'bad'}`;
+      el.textContent = c.text;
+      el.style.animationDelay = `${i * 0.12}s`;
+      box.appendChild(el);
+      setTimeout(() => { try { el.remove(); } catch (e) {} }, 2100 + i * 120);
+    });
+  } catch (e) { /* 演出失敗でゲームを止めない */ }
+}
+function diffFeedback(before) {
+  if (!game || !before) return 0;
+  const chips = [];
+  let score = 0;
+  STAT_KEYS.forEach(k => {
+    const d = (game.stats[k] || 0) - (before.stats[k] || 0);
+    if (d !== 0) { chips.push({ text: `${STAT_LABELS[k]} ${d > 0 ? '+' : ''}${d}`, good: d > 0 }); score += d * 2; }
+  });
+  const df = (game.followers || 0) - before.followers;
+  if (df !== 0) { chips.push({ text: `📱 フォロワー ${df > 0 ? '+' : ''}${df.toLocaleString('ja-JP')}`, good: df > 0 }); score += Math.sign(df); }
+  const dm = (game.money || 0) - before.money;
+  if (dm !== 0) { chips.push({ text: `💰 ${dm > 0 ? '+' : '-'}${formatMoney(Math.abs(dm))}`, good: dm > 0 }); score += Math.sign(dm); }
+  const dc = (game.condition || 0) - before.condition;
+  if (dc !== 0) { chips.push({ text: `💪 調子 ${dc > 0 ? '+' : ''}${dc}`, good: dc > 0 }); score += dc * 0.3; }
+  const dch = (game.chemistry || 0) - before.chemistry;
+  if (dch !== 0) { chips.push({ text: `🤝 士気 ${dch > 0 ? '+' : ''}${dch}`, good: dch > 0 }); score += dch * 0.3; }
+  const dr = (game.reputation || 0) - before.reputation;
+  if (dr !== 0) { chips.push({ text: `⭐ 評判 ${dr > 0 ? '+' : ''}${dr}`, good: dr > 0 }); score += dr * 0.5; }
+  if (chips.length) {
+    floatDeltas(chips);
+    if (typeof sfx === 'function') sfx(score > 0 ? 'score' : score < 0 ? 'rim' : 'steal');
+  }
+  if (score > 1.5) bumpCombo('良い選択');
+  else if (score < -1.5) breakCombo();
+  return score;
 }
 
 function showLimitBreakEffect(key) {
@@ -3837,6 +4876,7 @@ function adjustStat(key, delta, allowDecrease = true) {
     after = clampStat(before + effectiveDelta, key);
   }
   game.stats[key] = after;
+  if (Math.abs(after - before) >= 2) game.lastStatGain = { key, delta: after - before, at: Date.now() };
   if (broke) triggerLimitBreak(key, after);
   return after - before;
 }
@@ -3904,6 +4944,7 @@ function performAction(actionId) {
     if (viral) {
       addLog('ハイライト動画が拡散され、チームの士気も上がった！', 'good');
       showDopaToast('🔥 バズった！！ フォロワー急増中');
+      bumpCombo('SNSバズ');
       if (typeof sfx === 'function') sfx('fire');
     }
   } else if (act.stat === 'rest') {
@@ -3934,6 +4975,7 @@ function performAction(actionId) {
     if (isCrit) {
       if (typeof sfx === 'function') sfx('fire');
       showDopaToast(`🔥 練習大成功！ ${STAT_LABELS[act.stat]} +${d1}`);
+      bumpCombo('練習大成功');
     }
     const posMult = getPositionGrowthMult(game.pos, act.stat);
     let msg = `${isCrit ? '🔥【大成功！】' : ''}${act.label}を実施（${STAT_LABELS[act.stat]} +${d1} / 年齢成長補正 ${Math.round(ageMult * 100)}%${posMult >= 1.07 ? ` / ${game.pos}適性×${posMult.toFixed(2)}` : ''}）`;
@@ -4822,7 +5864,9 @@ function openEventModal(ev) {
     btn.textContent = ch.text;
     btn.onclick = () => {
       document.getElementById('eventModal').classList.remove('open');
+      const beforeSnap = snapshotState();
       ch.run();
+      diffFeedback(beforeSnap);
       // 軽傷・中程度のまま運動系の選択をすると悪化リスク (重傷時は抽選自体から除外済み)
       if (ev.kind && game && game.injury && game.injury.sev >= 1 && game.injury.sev <= 2
           && PHYSICAL_CHOICE_RE.test(ch.text)
@@ -5352,6 +6396,7 @@ function checkSeasonMissions(ss) {
       game.chemistry = Math.min(100, game.chemistry + 3);
       addLog(`🎯 シーズンミッション達成「${mis.label}」！報酬: フォロワー増・${formatMoney(moneyBase)}・士気+3`, 'lb');
       showDopaToast(`🎯 ミッション達成！ ${mis.label}`);
+      bumpCombo('ミッション達成');
       if (typeof sfx === 'function') sfx('score');
     }
   });
@@ -5509,6 +6554,8 @@ function advanceSeason() {
     seasonRelationshipUpkeep();
     paySeasonIncome();
     gainSkillPoints(1, 'シーズン終了');
+    maybeLuckyLottery(); // 稀な大当たり抽選 (報酬は小額・難易度係数付き)
+    game.dopaCombo = 0; // コンボはシーズン内の勢い (来季はゼロから積み上げる)
     if (game.injury) progressInjuryRecovery(2, 'シーズン経過');
     if (game.stageIdx >= 2 && game.contractYearsLeft > 0) {
       game.contractYearsLeft -= 1;
@@ -6067,6 +7114,7 @@ function ensureMetaState() {
   if (typeof game.releasedCount !== 'number') game.releasedCount = 0;
   if (!Array.isArray(game.seasonHistory)) game.seasonHistory = [];
   ensureRelationshipState();
+  ensureDopaState();
   game.injured = !!game.injury;
 }
 
@@ -6501,6 +7549,7 @@ function maybeCareerEndingInjury(inj, context) {
 
 function startInjury(source, preset) {
   ensureMetaState();
+  breakCombo(); // 怪我で勢いは途切れる
   game.lastInjurySeasonKey = currentSeasonKey();
   if (game.injury) { worsenInjury(source); return true; }
   game.injury = preset || rollInjuryType();
@@ -6721,6 +7770,7 @@ function renderMetaPanels() {
   if (game.slump > 0) stateLines.push(`😖 スランプ中（残り${game.slump}試合／シュート成功率-3.5%）`);
   stateLines.push(`🤝 絆: ${game.bond.name}（${game.bond.value}/100）`);
   if (game.zoneActive) stateLines.push('🔥 ゾーン突入中！（シュート成功率+2%）');
+  if ((game.dopaCombo || 0) >= 2) stateLines.push(`<span class="combo-chip${game.dopaCombo >= 5 ? ' hot' : ''}">🔥 ${game.dopaCombo}コンボ中！</span>（最高${game.dopaBestCombo || 0}）`);
   stateLines.push(seasonMissionLine());
   stateLines.push(`<span class="rel-line">${relationshipSummaryLine()}</span>`);
   if (game.championships || (game.national && game.national.selections)) {
@@ -8026,6 +9076,7 @@ function resolveShot(shot) {
     shot.blockBy.stats.blk += 1;
     setCallout(shot.blockBy.isMe && hasSkill('chase') ? '🏃 CHASEDOWN BLOCK!' : 'BLOCK!', shot.blockBy.isMe ? '#ffd166' : '#ff3b6b', hoop.x, hoop.y - 40);
     if (shot.blockBy.isMe && hasSkill('chase')) { matchSim.skillUsedCount = (matchSim.skillUsedCount || 0) + 1; game.skillUses = (game.skillUses || 0) + 1; }
+    if (shot.blockBy.isMe) recordBestPlay(45, '🧱 ブロックショット');
     pushPlay(`#${shot.blockBy.label}（${shot.blockBy.name}）がブロック！ボールがこぼれる。`);
     matchSim.momentum = clampN(matchSim.momentum + (side === 'home' ? -1.8 : 1.8), -10, 10);
     beginReboundContest(side, hoop);
@@ -8073,6 +9124,13 @@ function resolveShot(shot) {
       matchSim.slowBeat = Math.max(matchSim.slowBeat || 0, 0.38);
       matchSim.crowdEnergy = 1;
       sfx('clutch');
+    }
+    if (shot.byMe) {
+      const isBuzzer = shot.releasedQuarter >= 4 && shot.releasedClock < 2.6;
+      const isClutch = !isBuzzer && shot.releasedQuarter >= 4 && shot.releasedClock < 36 && diffAfter <= 3;
+      recordBestPlay(
+        (shot.isDunk ? 50 : shot.is3 ? 35 : 20) + (isBuzzer ? 60 : isClutch ? 35 : 0) + (shot.fouled ? 10 : 0),
+        isBuzzer ? '🚨 ブザービーター！' : isClutch ? '🎯 クラッチショット' : shot.isDunk ? '💥 豪快ダンク' : shot.is3 ? '🎯 3Pシュート' : '🏀 得点プレー');
     }
     pushPlay(`イン！！#${shot.shooter.label}（${shot.shooter.name}）の${shot.isDunk ? 'ダンク' : shot.is3 ? '3P' : 'シュート'}が決まった！${shot.assistBy ? `（アシスト: ${shot.assistBy.name}）` : ''}`);
     if (game.bond && game.bond.value >= 50 && shot.assistBy
@@ -8177,6 +9235,7 @@ function decisionTick() {
   if (Math.random() < stlP) {
     setCallout('STEAL!', nd.def.isMe ? '#38bdf8' : '#ff3b6b', handler.x, handler.y - 28);
     sfx('steal');
+    if (nd.def.isMe) recordBestPlay(40, '⚡ スティール');
     pushPlay(`#${nd.def.label}（${nd.def.name}）がスティール！`);
     turnover(side, handler, 'steal', nd.def);
     return;
@@ -9753,6 +10812,7 @@ function finishMatchAndClose() {
   ensureSocialState();
   if (b.pts > (game.bestGamePts || 0) && b.pts >= 20) {
     showDopaToast(`📈 自己ベスト更新！ ${b.pts}得点`);
+    pushHighlight(`自己ベスト${b.pts}得点`);
     addLog(`📈 自己ベスト更新！1試合${b.pts}得点（従来${game.bestGamePts || 0}得点）。`, 'lb');
   }
   game.bestGamePts = Math.max(game.bestGamePts || 0, b.pts);
@@ -9822,6 +10882,16 @@ function finishMatchAndClose() {
     game.zoneStreak = 0;
     game.zoneActive = false;
   }
+  if (matchSim.bestPlay && matchSim.bestPlay.score >= 35) {
+    addLog(`🎬 今日のベストプレー: ${matchSim.bestPlay.label}`, 'lb');
+    if (matchSim.bestPlay.score >= 70) {
+      showDopaToast(`🎬 ベストプレー ${matchSim.bestPlay.label}`);
+      pushHighlight(matchSim.bestPlay.label);
+    }
+  }
+  if (grade === 'S' || grade === 'A' || (won && b.pts >= 20)) bumpCombo('好成績');
+  else if (grade === 'D') breakCombo();
+  checkCareerMilestones();
   checkAchievements();
   const dramaAfter = postMatchMeta({ won, grade, b });
   if (matchCtx && matchCtx.type === 'playoff') handlePlayoffResult(won, b);
@@ -11442,13 +12512,14 @@ function confirmReset() {
 
 function resetGame() {
   stopVoiceCommentary();
+  clearAutosave();
   game = null;
   matchSim = null;
   rolledTalents = [];
   combinedEffects = getCombinedTalentEffects([]);
   resetAllocToBase();
   if (animFrameId) cancelAnimationFrame(animFrameId);
-  ['resetModal', 'summaryModal', 'eventModal', 'offerModal', 'matchModal', 'skillModal', 'shopModal'].forEach(id => {
+  ['resetModal', 'summaryModal', 'eventModal', 'offerModal', 'matchModal', 'skillModal', 'shopModal', 'saveModal', 'resultCardModal'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.remove('open');
   });
@@ -11456,6 +12527,7 @@ function resetGame() {
   document.getElementById('gameScreen').classList.add('hidden');
   document.getElementById('createScreen').classList.remove('hidden');
   renderPositionInfo();
+  renderContinueBox();
   setWizardStep(1);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -11515,6 +12587,10 @@ function renderGame() {
       : (!canLimitBreak() && val >= 100 ? '<span class="lb-tag">上限100</span>'
       : (isDebuff ? '<span class="debuff-tag">DEBUFF</span>' : ''));
     const numClass = isLb ? 'lb' : (isDebuff ? 'debuff' : '');
+    const recentGain = (game.lastStatGain && game.lastStatGain.key === k && Date.now() - game.lastStatGain.at < 6000)
+      ? game.lastStatGain.delta : 0;
+    const gainBadge = recentGain
+      ? `<span class="gain-badge${recentGain < 0 ? ' minus' : ''}">${recentGain > 0 ? '+' : ''}${recentGain}</span>` : '';
     const barClass = isLb ? 'lb' : (isDebuff ? 'debuff' : '');
 
     const posGrowth = getPositionGrowthMult(game.pos, k);
@@ -11528,10 +12604,10 @@ function renderGame() {
       : (isDebuff ? `${STAT_PERKS[k]}（⚠️ ${STAT_DEBUFF_TEXT[k]}）` : STAT_PERKS[k])) + posNote;
 
     return `
-      <div class="stat-item">
+      <div class="stat-item${recentGain ? ' jump' : ''}">
         <div class="stat-header">
           <span>${STAT_LABELS[k]}${badgeHtml}</span>
-          <span class="stat-num ${numClass}">${isLb ? '★' : ''}${val} / ${statCap}</span>
+          <span class="stat-num ${numClass}">${isLb ? '★' : ''}${val} / ${statCap}${gainBadge}</span>
         </div>
         <div class="stat-sub">${subText}</div>
         <div class="bar-bg">
@@ -11613,10 +12689,12 @@ function renderGame() {
       <div>${l.text}</div>
     </div>
   `).join('');
+  scheduleAutosave();
 }
 
 renderPositionInfo();
 applyRecommendVisibility();
+renderContinueBox();
 setWizardStep(1);
 </script>
 </body>
